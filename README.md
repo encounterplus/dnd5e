@@ -1,6 +1,81 @@
-![DND5e Game System Encounter+](images/banner.jpg)
+![D&D 5E Game System Encounter+](images/banner.jpg)
 
-# dnd5e
-Game system for the world's greatest roleplaying game
+# D&D 5E game system for Encounter+
 
+The fifth edition game system for Encounter+. It supports both the 2014 ruleset (5e) and the 2024 ruleset (5.5e), and comes with the System Reference Document 5.2.1 content already loaded.
 
+## Features
+
+- **Entity types:** characters, monsters, NPCs, vehicles, spells, items, feats, backgrounds, species (and the older races), classes, subclasses, rules and tables.
+- **Two rulesets:** choose the default ruleset in the system settings. Each entry records the ruleset it was written for.
+- **SRD 5.2.1 content:** 335 monsters, 339 spells, 1,372 items, 12 classes with 12 subclasses, 9 species, 4 backgrounds, 17 feats, 85 rules entries and 48 tables. 73 of the monsters have tokens.
+- **Combat tracker:** hit point bars, AC, passive scores and challenge rating shown on each combatant, with automatic initiative rolls for hostile and neutral combatants.
+- **Languages:** English, French and Swedish.
+
+## Installation
+
+Install the system from within Encounter+ using the manifest URL:
+
+```
+https://github.com/encounterplus/dnd5e/releases/latest/download/manifest.json
+```
+
+Alternatively, download `dnd5e.system` from the [latest release](https://github.com/encounterplus/dnd5e/releases/latest) and open it with Encounter+.
+
+## Layout
+
+| Path | Contents |
+| --- | --- |
+| `system.json` | System metadata shown in Encounter+ (name, author, banner, version) |
+| `manifest.json` | Install manifest: id, version, download URL, minimum app version |
+| `entities.json`, `types.json`, `collections.json`, `filters.json` | Data model: entity definitions, value labels, enumerations and list filters |
+| `config.json` | System configuration: how each entity type appears in lists and in the combat tracker |
+| `forms/` | Editor forms, including the system settings (`settings.json`) |
+| `views/` | Entity views, partials and value transforms |
+| `monsters.json`, `spells.json`, `items.json`, `classes.json`, `subclasses.json`, `species.json`, `backgrounds.json`, `feats.json`, `rules.json`, `tables.json` | SRD 5.2.1 content |
+| `monsters/tokens/` | Monster tokens |
+| `assets/`, `themes/`, `fonts/`, `images/`, `icons/` | Presentation assets |
+| `lang/` | Localization strings (`en.json`, `fr.json`, `sv.json`) |
+| `migrations/` | Data migrations between versions |
+| `scripts/` | Build, release and localization scripts |
+
+`rules/` (the SRD converted to Markdown, used as a reference while editing) and `cache/` (written by the app) are local only and not committed.
+
+## Localization
+
+`en.json` is the reference language. To list the localization keys the system uses that are missing from it:
+
+```bash
+./scripts/extract-strings.py
+```
+
+To add a language, copy `lang/en.json` to a new file named after the language code and translate the values.
+
+## Building
+
+`scripts/build.sh` packs the working tree, uncommitted changes included, into a `.system` archive. It leaves out the paths that `.gitattributes` marks `export-ignore`, as the release workflow does:
+
+```bash
+./scripts/build.sh dnd5e.system
+```
+
+## Releasing
+
+Version numbers live in both `manifest.json` and `system.json`, and the `download` URL in `manifest.json` must point at the tag being released. `scripts/bump-version.sh` keeps all three in sync:
+
+```bash
+./scripts/bump-version.sh 0.9.17            # edit files only
+./scripts/bump-version.sh 0.9.17 --commit   # + git commit
+./scripts/bump-version.sh 0.9.17 --tag      # + git commit + annotated tag
+git push origin main && git push origin 0.9.17
+```
+
+Pushing a `major.minor.patch` tag triggers the [Release workflow](.github/workflows/release.yml). It checks that the versions match the tag, packs the repository as `dnd5e.system`, and publishes it with `manifest.json` as a GitHub release. To rebuild an existing tag, run the workflow manually (*workflow_dispatch*).
+
+If the check fails, run `./scripts/bump-version.sh <tag>`, commit the fix, and tag again.
+
+## Credits and license
+
+This work includes material from the System Reference Document 5.2.1 ("SRD 5.2.1") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.
+
+Monster tokens are free tokens by [Forgotten Adventures](https://www.forgotten-adventures.net).
