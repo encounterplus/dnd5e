@@ -2,13 +2,13 @@
 
 # D&D 5E game system for Encounter+
 
-The fifth edition game system for Encounter+. It supports both the 2014 ruleset (5e) and the 2024 ruleset (5.5e), and comes with the System Reference Document 5.2.1 content already loaded.
+The fifth edition game system for Encounter+. It supports both the 2014 ruleset (5e) and the 2024 ruleset (5.5e). The System Reference Document 5.2.1 content is a separate module, [D&D 5E SRD](https://github.com/encounterplus/dnd5e-srd).
 
 ## Features
 
 - **Entity types:** characters, monsters, NPCs, vehicles, spells, items, feats, backgrounds, species (and the older races), classes, subclasses, rules and tables.
 - **Two rulesets:** choose the default ruleset in the system settings. Each entry records the ruleset it was written for, and monsters show the stat block of their ruleset: the 2014 parchment one or the 2024 one.
-- **SRD 5.2.1 content:** 335 monsters, 339 spells, 1,372 items, 12 classes with 12 subclasses, 9 species, 4 backgrounds, 17 feats, 85 rules entries and 48 tables. 73 of the monsters have tokens.
+- **SRD 5.2.1 content** in the [dnd5e-srd](https://github.com/encounterplus/dnd5e-srd) module: 335 monsters, 339 spells, 1,372 items, 12 classes with 12 subclasses, 9 species, 4 backgrounds, 17 feats, 85 rules entries and 48 tables.
 - **Combat tracker:** hit point bars, AC, passive scores and challenge rating shown on each combatant, with automatic initiative rolls for hostile and neutral combatants.
 - **Languages:** English, French and Swedish.
 
@@ -34,8 +34,6 @@ Alternatively, download `dnd5e.system` from the [latest release](https://github.
 | `forms/` | Editor forms, including the system settings (`settings.json`) |
 | `views/` | Entity views in HTML (`<type>.html`), their partials, and value transforms. The character view is still native (`character.json`) |
 | `styles/` | Stylesheets of the HTML views: Pico and `default.css` |
-| `monsters.json`, `spells.json`, `items.json`, `classes.json`, `subclasses.json`, `species.json`, `backgrounds.json`, `feats.json`, `rules.json`, `tables.json` | SRD 5.2.1 content |
-| `monsters/tokens/` | Monster tokens |
 | `themes/`, `fonts/`, `images/`, `icons/` | Presentation assets: the native theme (forms and the character view), fonts, stat block images, icons |
 | `lang/` | Localization strings (`en.json`, `fr.json`, `sv.json`) |
 | `migrations/` | Data migrations between versions |
@@ -79,5 +77,3 @@ If the check fails, run `./scripts/bump-version.sh <tag>`, commit the fix, and t
 ## Credits and license
 
 This work includes material from the System Reference Document 5.2.1 ("SRD 5.2.1") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.
-
-Monster tokens are free tokens by [Forgotten Adventures](https://www.forgotten-adventures.net).
