@@ -7,14 +7,14 @@ The fifth edition game system for Encounter+. It supports both the 2014 ruleset 
 ## Features
 
 - **Entity types:** characters, monsters, NPCs, vehicles, spells, items, feats, backgrounds, species (and the older races), classes, subclasses, rules and tables.
-- **Two rulesets:** choose the default ruleset in the system settings. Each entry records the ruleset it was written for.
+- **Two rulesets:** choose the default ruleset in the system settings. Each entry records the ruleset it was written for, and monsters show the stat block of their ruleset: the 2014 parchment one or the 2024 one.
 - **SRD 5.2.1 content:** 335 monsters, 339 spells, 1,372 items, 12 classes with 12 subclasses, 9 species, 4 backgrounds, 17 feats, 85 rules entries and 48 tables. 73 of the monsters have tokens.
 - **Combat tracker:** hit point bars, AC, passive scores and challenge rating shown on each combatant, with automatic initiative rolls for hostile and neutral combatants.
 - **Languages:** English, French and Swedish.
 
 ## Installation
 
-Install the system from within Encounter+ using the manifest URL:
+Requires Encounter+ 5.3.0 or later. Install the system from within Encounter+ using the manifest URL:
 
 ```
 https://github.com/encounterplus/dnd5e/releases/latest/download/manifest.json
@@ -30,11 +30,13 @@ Alternatively, download `dnd5e.system` from the [latest release](https://github.
 | `manifest.json` | Install manifest: id, version, download URL, minimum app version |
 | `entities.json`, `types.json`, `collections.json`, `filters.json` | Data model: entity definitions, value labels, enumerations and list filters |
 | `config.json` | System configuration: how each entity type appears in lists and in the combat tracker |
+| `schemas/` | Model schemas: the data each entity type stores, checked on every save (`partials/common.json` holds the shared types) |
 | `forms/` | Editor forms, including the system settings (`settings.json`) |
-| `views/` | Entity views, partials and value transforms |
+| `views/` | Entity views in HTML (`<type>.html`), their partials, and value transforms. The character view is still native (`character.json`) |
+| `styles/` | Stylesheets of the HTML views: Pico and `default.css` |
 | `monsters.json`, `spells.json`, `items.json`, `classes.json`, `subclasses.json`, `species.json`, `backgrounds.json`, `feats.json`, `rules.json`, `tables.json` | SRD 5.2.1 content |
 | `monsters/tokens/` | Monster tokens |
-| `assets/`, `themes/`, `fonts/`, `images/`, `icons/` | Presentation assets |
+| `themes/`, `fonts/`, `images/`, `icons/` | Presentation assets: the native theme (forms and the character view), fonts, stat block images, icons |
 | `lang/` | Localization strings (`en.json`, `fr.json`, `sv.json`) |
 | `migrations/` | Data migrations between versions |
 | `scripts/` | Build, release and localization scripts |

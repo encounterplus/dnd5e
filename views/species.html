@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+{# species, and races through extends: races store no creature type, so species-primary.md
+   leaves that line out when it's missing #}
+<main id="species" class="container-fluid">
+
+  <header class="entity-header">
+    <hgroup>
+      <h1 class="title">{{name}}</h1>
+    </hgroup>
+    {% if token %}
+    <a class="token small" href="{{token|resolvePath}}" target="_blank"><img src="{{token|resolvePath}}" alt="" /></a>
+    {% endif %}
+  </header>
+
+  {% if descr %}
+  <div class="descr">
+  {{descr|md}}
+  </div>
+  {% endif %}
+
+  <hr>
+
+  <div class="traits">
+  {% markdown -%}
+  {% include 'species-primary.md' %}
+  {% endmarkdown %}
+  </div>
+
+  {% include "notes-artwork.html" %}
+  {% include "footer.html" %}
+</main>
+{% endblock %}

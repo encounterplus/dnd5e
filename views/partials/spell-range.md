@@ -1,1 +1,1 @@
-{%if rangeType != nil %}{{rangeType|map: 'SpellRange'}} {% else %}{{range|units: 'ft'}}{% endif %}
+{%if rangeType != nil %}{{rangeType|map: 'SpellRange'}} {% elif rangeUnits == 'miles' %}{{range|units: 'mi'}}{% else %}{{range|units: 'ft'}}{% endif %}

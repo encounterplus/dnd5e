@@ -1,0 +1,13 @@
+{
+  "data": {
+    "abilities": ["Ability"],
+    // Markdown link to the feat, such as "[Alert](feat)"
+    "feat": "string",
+    "skills": ["Skill"],
+    // Markdown text, such as "Choose one kind of [Gaming Set](item)"
+    "tools": ["string"],
+    "languages": ["Language"],
+    "equipment": "text",
+    "entries": ["Feature"]
+  }
+}

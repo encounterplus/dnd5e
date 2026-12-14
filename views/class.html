@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block content %}
+<main id="class" class="container-fluid">
+
+  <header class="entity-header">
+    <hgroup>
+      <h1 class="title">{{name}}</h1>
+      {% if data.shortDesc %}<p class="subtitle">{{data.shortDesc}}</p>{% endif %}
+    </hgroup>
+    {% if token %}
+    <a class="token medium" href="{{token|resolvePath}}" target="_blank"><img src="{{token|resolvePath}}" alt="" /></a>
+    {% endif %}
+  </header>
+
+  {# core traits, tableStyles.class. The @name in the localized strings is filled in with split:
+     the localize filter evaluates it as a number #}
+  <table class="class core-traits">
+    <tbody>
+      {% if data.ability %}
+      <tr><td>{{'Class.PrimaryAbility'|l}}</td><td>{{data.ability|map: 'Ability'}}</td></tr>
+      {% endif %}
+      <tr><td>{{'Class.HitPointDie'|l}}</td><td>d{{data.hd|default: 10}} {% for part in 'Class.PerClassLevel'|l|split:"@name" %}{{part}}{% if not forloop.last %}{{name}}{% endif %}{% endfor %}</td></tr>
+      {% if data.savingThrows %}
+      <tr><td>{{'Class.SavingThrowProficiencies'|l}}</td><td>{{data.savingThrows|map: 'Ability'}}</td></tr>
+      {% endif %}
+      {% if data.skills or data.skillsNumber %}
+      <tr><td>{{'Class.SkillProficiencies'|l}}</td><td>{% markdown -%}_Choose_ {% if data.skills %}_{{data.skillsNumber|default: 'any'}}:_ {{data.skills|map: 'Skill'}}{% else %}_any {{data.skillsNumber}} {{'Class.Skills'|l|lowercase}}_{% endif %}{% endmarkdown %}</td></tr>
+      {% endif %}
+      {% if data.weapons %}
+      <tr><td>{{'Class.WeaponProficiencies'|l}}</td><td>{{data.weapons|map: 'Weapon'|md}}</td></tr>
+      {% endif %}
+      {% if data.tools %}
+      <tr><td>{{'Class.ToolProficiencies'|l}}</td><td>{{data.tools|join: ', '|md}}</td></tr>
+      {% endif %}
+      {% if data.armor %}
+      <tr><td>{{'Class.ArmorTraining'|l}}</td><td>{{data.armor|map: 'Armor'}}</td></tr>
+      {% endif %}
+      {% if data.equipment %}
+      <tr><td>{{'Class.StartingEquipment'|l}}</td><td>{{data.equipment|md}}</td></tr>
+      {% endif %}
+    </tbody>
+  </table>
+
+  {% if descr %}
+  <div class="descr">
+  {{descr|md}}
+  </div>
+  {% endif %}
+
+  {% if data.spellcasting.levels %}
+  <h3 class="section">{{'Class.SpellcastingRules'|l}}</h3>
+  <div class="table-responsive">
+  <table class="spell-slots">
+    <thead>
+      <tr>
+        <th>{{'Common.Level'|l}}</th>
+        <th>{{'Class.CantripsKnown'|l}}</th>
+        <th>{{'Class.SpellsKnown'|l}}</th>
+        {% for slot in 1...9 %}<th>{{slot|ordinal}}</th>{% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for level in data.spellcasting.levels %}
+      <tr>
+        <td>{{forloop.counter}}</td>
+        <td>{{level.cantrips|default: '—'}}</td>
+        <td>{{level.spells|default: '—'}}</td>
+        <td>{{level.spellSlots.1|default: '—'}}</td>
+        <td>{{level.spellSlots.2|default: '—'}}</td>
+        <td>{{level.spellSlots.3|default: '—'}}</td>
+        <td>{{level.spellSlots.4|default: '—'}}</td>
+        <td>{{level.spellSlots.5|default: '—'}}</td>
+        <td>{{level.spellSlots.6|default: '—'}}</td>
+        <td>{{level.spellSlots.7|default: '—'}}</td>
+        <td>{{level.spellSlots.8|default: '—'}}</td>
+        <td>{{level.spellSlots.9|default: '—'}}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
+
+  {% if data.features %}
+  <h3 class="section">{{'Class.ClassFeatures'|l}}</h3>
+  <p>{% for part in 'Class.YouGainFollowingClassFeatures'|l|split:"@name" %}{{part}}{% if not forloop.last %}{{name}}{% endif %}{% endfor %}</p>
+
+  {% for feature in data.features %}
+  <div class="feature">
+  {% markdown -%}
+  ### {{'Common.Level'|l}} {{feature.level}} : {{feature.name}}
+
+  {% if feature.optional %}*{{'Common.Optional'|l}}*{% endif %}{% if feature.prerequisite %} • *{{'ClassFeature.Prerequisite'|l}} : {{feature.prerequisite}}*{% endif %}
+
+  {{feature.text}}
+  {% endmarkdown %}
+  </div>
+  {% endfor %}
+  {% endif %}
+
+  {# subclasses: stored with the class name, with or without its source #}
+  {% query subclasses entity="Subclass" filter="data.class ==[c] $nameWithSource OR data.class ==[c] $name" %}
+  {% if subclasses %}
+  <h3 class="section">{{'Entity.Subclass.many'|l}}</h3>
+  {% for subclass in subclasses %}
+  <details class="subclass">
+    <summary>{{subclass.name}}{% if subclass.source %}<span class="source">{{subclass.source}}</span>{% endif %}</summary>
+    {% if subclass.descr %}{{subclass.descr|md}}{% endif %}
+    {% for feature in subclass.data.features %}
+    {% markdown -%}
+    ### {{'Common.Level'|l}} {{feature.level}}: {{feature.name}}
+
+    {{feature.text}}
+    {% endmarkdown %}
+    {% endfor %}
+  </details>
+  {% endfor %}
+  {% endif %}
+
+  {% include "notes-artwork.html" %}
+  {% include "footer.html" %}
+</main>
+{% endblock %}

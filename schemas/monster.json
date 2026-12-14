@@ -1,0 +1,40 @@
+// NPC uses this schema through extends. Computed values (data.xp, data.armor, data.initiativeValue
+// and the defaults in views/transforms/monster.json) are not declared.
+{
+  "data": {
+    "size": "Size",
+    "type": "MonsterType",
+    "typeDetail": "string",
+    "alignment": "Alignment",
+    // free text with the number first: "17 (natural armor)", "135 (18d10 + 36)".
+    // The transform reads the number into data.armor; the HP bar reads data.hp
+    "ac": "string",
+    "hp": "string",
+    "speed": "Speed",
+    "abilities": { "map": { "type": "integer", "min": 0, "max": 30 }, "keys": "Ability" },
+    "savingThrows": { "map": "integer", "keys": "Ability" },
+    "skills": { "map": "integer", "keys": "Skill" },
+    "damageVulnerabilities": ["Damage"],
+    "damageResistances": ["Damage"],
+    "damageImmunities": ["Damage"],
+    // condition names from the Rule picker ("Charmed")
+    "conditionImmunities": ["string"],
+    "senses": "Senses",
+    // stored only when it differs from 10 + Wisdom modifier; the transform computes the rest
+    "passivePerception": { "type": "integer", "min": 0 },
+    "languages": ["Language"],
+    // "0", "1/8", "1/4", "1/2", "1" … "30": collections.json ChallengeRating, not a types.json set
+    "cr": "string",
+    "initiativeBonus": "integer",
+    "proficiencyBonus": { "type": "integer", "min": 0 },
+    "environments": ["Environment"],
+    // 2024 stat blocks only
+    "gear": "string",
+    "traits": ["MonsterFeature"],
+    "actions": ["MonsterFeature"],
+    "bonusActions": ["MonsterFeature"],
+    "reactions": ["MonsterFeature"],
+    "legendaryActions": ["MonsterFeature"],
+    "mythicActions": ["MonsterFeature"]
+  }
+}

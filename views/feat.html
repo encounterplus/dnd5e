@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<main id="feat" class="container-fluid">
+
+  <header class="entity-header">
+    <hgroup>
+      <h1 class="title">{{name}}</h1>
+      <p class="subtitle">{{data.category|map: 'FeatCategory'}} {{'Entity.Feat'|l}} {% if data.prerequisite %}({{'Feat.Prerequisite'|l}}: {{data.prerequisite}}){% endif %}</p>
+    </hgroup>
+  </header>
+
+  {% if descr %}
+  <div class="descr">
+  {{descr|md}}
+  </div>
+  {% endif %}
+
+  {% include "notes-artwork.html" %}
+  {% include "footer.html" %}
+</main>
+{% endblock %}

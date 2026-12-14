@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<main id="background" class="container-fluid">
+
+  <header class="entity-header">
+    <hgroup>
+      <h1 class="title">{{name}}</h1>
+    </hgroup>
+  </header>
+
+  <div class="primary">
+  {% markdown -%}
+  {% include 'background-primary.md' %}
+  {% endmarkdown %}
+  </div>
+
+  <hr>
+
+  {% if descr %}
+  <div class="descr">
+  {{descr|md}}
+  </div>
+  {% endif %}
+
+  {% for entry in data.entries %}
+  <div class="entry">
+    {% if entry.name %}<h3 class="section">{{entry.name}}</h3>{% endif %}
+    {{entry.text|md}}
+  </div>
+  {% endfor %}
+
+  {% include "notes-artwork.html" %}
+  {% include "footer.html" %}
+</main>
+{% endblock %}

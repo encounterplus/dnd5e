@@ -1,0 +1,6 @@
+{
+  "data": {
+    "category": "FeatCategory",
+    "prerequisite": "string"
+  }
+}

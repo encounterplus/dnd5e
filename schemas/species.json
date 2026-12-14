@@ -1,0 +1,9 @@
+// Race uses this schema through extends; its form writes a subset.
+{
+  "data": {
+    "creatureType": "CreatureType",
+    "size": "Size",
+    "speed": "Speed",
+    "traits": ["Feature"]
+  }
+}

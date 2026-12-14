@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block content %}
+<main id="vehicle" class="container-fluid">
+
+<section class="stat-block parchment">
+  <header class="entity-header">
+    <hgroup>
+      <h1 class="title">{{name}}</h1>
+      <p class="subtitle">{% if data.upgrade != nil %}{{data.type|map: 'VehicleType'}} Upgrade, {{data.upgrade|map: 'VehicleComponent'}}{% else %}{{data.size|map: 'Size'}} {{data.type|map: 'VehicleType'}} {{data.dimensions|brackets}}{% endif %}</p>
+    </hgroup>
+  </header>
+
+  <hr class="rectangle">
+
+  <div class="stats primary">
+  {% markdown -%}
+  {% include "vehicle-primary.md" %}
+  {% endmarkdown %}
+  </div>
+
+  {% if data.type != 'spelljammerShip' %}
+  <hr class="rectangle">
+
+  <div class="abilities">
+    <span><strong>{{'Ability.STR'|l}}</strong>{{data.abilities.str}} ({{data.abilities.str|modifier|signed}})</span>
+    <span><strong>{{'Ability.DEX'|l}}</strong>{{data.abilities.dex}} ({{data.abilities.dex|modifier|signed}})</span>
+    <span><strong>{{'Ability.CON'|l}}</strong>{{data.abilities.con}} ({{data.abilities.con|modifier|signed}})</span>
+    <span><strong>{{'Ability.INT'|l}}</strong>{{data.abilities.int}} ({{data.abilities.int|modifier|signed}})</span>
+    <span><strong>{{'Ability.WIS'|l}}</strong>{{data.abilities.wis}} ({{data.abilities.wis|modifier|signed}})</span>
+    <span><strong>{{'Ability.CHA'|l}}</strong>{{data.abilities.cha}} ({{data.abilities.cha|modifier|signed}})</span>
+  </div>
+  {% endif %}
+
+  <hr class="rectangle">
+
+  <div class="stats secondary">
+  {% markdown -%}
+  {% include "vehicle-secondary.md" %}
+  {% endmarkdown %}
+  </div>
+
+  <hr class="rectangle">
+
+  {% if data.traits %}
+  {% for feature in data.traits %}
+  <div class="feature">
+  {% markdown -%}
+  {% if feature.name %}***{{feature.name}}.***{% endif %} {{feature.text}}
+  {% endmarkdown %}
+  </div>
+  {% endfor %}
+  {% endif %}
+  {% if data.actions %}
+  <h3 class="stats-section">{{'Monster.Actions'|l}}</h3>
+  {% for feature in data.actions %}
+  <div class="feature">
+  {% markdown -%}
+  {% if feature.name %}***{{feature.name}}.***{% endif %} {{feature.text}}
+  {% endmarkdown %}
+  </div>
+  {% endfor %}
+  {% endif %}
+  {% if data.reactions %}
+  <h3 class="stats-section">{{'Monster.Reactions'|l}}</h3>
+  {% for feature in data.reactions %}
+  <div class="feature">
+  {% markdown -%}
+  {% if feature.name %}***{{feature.name}}.***{% endif %} {{feature.text}}
+  {% endmarkdown %}
+  </div>
+  {% endfor %}
+  {% endif %}
+  {% for station in data.hull %}
+  <div class="station">
+    <h4>{{station.name}}</h4>
+    {% markdown -%}
+    {% include "vehicle-component.md" station %}
+    {% endmarkdown %}
+    {% for feature in station.features %}
+    <div class="feature">
+    {% markdown -%}
+    {% if feature.name %}***{{feature.name}}.***{% endif %} {{feature.text}}
+    {% endmarkdown %}
+    </div>
+    {% endfor %}
+    {% if station.descr %}<div class="feature">{{station.descr|md}}</div>{% endif %}
+  </div>
+  {% endfor %}
+  {% if data.type != 'infernalWarMachine' %}
+  {% for station in data.controls %}
+  <div class="station">
+    <h4>{% include "vehicle-control.md" station %}</h4>
+    {% markdown -%}
+    {% include "vehicle-component.md" station %}
+    {% endmarkdown %}
+    {% for feature in station.features %}
+    <div class="feature">
+    {% markdown -%}
+    {% if feature.name %}***{{feature.name}}.***{% endif %} {{feature.text}}
+    {% endmarkdown %}
+    </div>
+    {% endfor %}
+    {% if station.descr %}<div class="feature">{{station.descr|md}}</div>{% endif %}
+  </div>
+  {% endfor %}
+  {% endif %}
+  {% if data.type != 'infernalWarMachine' %}
+  {% for station in data.movements %}
+  <div class="station">
+    <h4>{% include "vehicle-movement.md" station %}</h4>
+    {% markdown -%}
+    {% include "vehicle-component.md" station %}
+    {% endmarkdown %}
+    {% for feature in station.features %}
+    <div class="feature">
+    {% markdown -%}
+    {% if feature.name %}***{{feature.name}}.***{% endif %} {{feature.text}}
+    {% endmarkdown %}
+    </div>
+    {% endfor %}
+    {% if station.descr %}<div class="feature">{{station.descr|md}}</div>{% endif %}
+  </div>
+  {% endfor %}
+  {% endif %}
+  {% if data.type != 'infernalWarMachine' %}
+  {% for station in data.weapons %}
+  <div class="station">
+    <h4>{% include "vehicle-weapon.md" station %}</h4>
+    {% markdown -%}
+    {% include "vehicle-component.md" station %}
+    {% endmarkdown %}
+    {% for feature in station.features %}
+    <div class="feature">
+    {% markdown -%}
+    {% if feature.name %}***{{feature.name}}.***{% endif %} {{feature.text}}
+    {% endmarkdown %}
+    </div>
+    {% endfor %}
+    {% if station.descr %}<div class="feature">{{station.descr|md}}</div>{% endif %}
+  </div>
+  {% endfor %}
+  {% endif %}
+
+  {% if data.type == 'infernalWarMachine' %}
+  <h3 class="stats-section">Action Stations</h3>
+  {% for station in data.controls %}<div class="feature">{% markdown -%}{% include "vehicle-action-station.md" station %}{% endmarkdown %}</div>{% endfor %}
+  {% for station in data.movements %}<div class="feature">{% markdown -%}{% include "vehicle-action-station.md" station %}{% endmarkdown %}</div>{% endfor %}
+  {% for station in data.weapons %}<div class="feature">{% markdown -%}{% include "vehicle-action-station.md" station %}{% endmarkdown %}</div>{% endfor %}
+  {% endif %}
+</section>
+
+  {% if descr %}
+  <div class="descr">
+  {{descr|md}}
+  </div>
+  {% endif %}
+
+  {% include "notes-artwork.html" %}
+  {% include "footer.html" %}
+</main>
+{% endblock %}

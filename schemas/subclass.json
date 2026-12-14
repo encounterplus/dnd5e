@@ -1,0 +1,7 @@
+{
+  "data": {
+    // the class name, as the class picker stores it ("Wizard" or "Wizard|XPHB")
+    "class": "string",
+    "features": ["ClassFeature"]
+  }
+}

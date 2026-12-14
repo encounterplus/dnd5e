@@ -1,0 +1,82 @@
+// Definitions shared by every dnd5e schema. Written with the character schema in mind too:
+// Speed, Senses, Activation, Feature and Modifier are what its sheet will reuse.
+{
+  // a named block of text: species traits, background entries, vehicle traits and actions
+  "Feature": {
+    "name": "string",
+    "text": "text"
+  },
+
+  // a monster trait or action, as forms/partials/monster-feature.json writes it.
+  // usage is the bracketed limit after the name, such as "Recharge 5–6" or "3/Day"
+  "MonsterFeature": {
+    "name": "string",
+    "usage": "string",
+    "text": "text"
+  },
+
+  // a rule modifier, as the form's modifiers field writes it
+  "Modifier": {
+    "id": "string",
+    "enabled": "boolean",
+    "name": "string",
+    // override, add, multiply, upgrade, downgrade, custom
+    "mode": "string",
+    "attribute": "string",
+    "value": "string",
+    // self, global
+    "scope": "string"
+  },
+
+  // a class or subclass feature, as forms/partials/class-feature.json writes it
+  "ClassFeature": {
+    "name": "string",
+    "level": { "type": "integer", "min": 1, "max": 20 },
+    "prerequisite": "string",
+    "optional": "boolean",
+    "modifiers": ["Modifier"],
+    "text": "text"
+  },
+
+  // speeds in feet, as forms/partials/movement.json writes them; other is free text after them
+  "Speed": {
+    "walk": { "type": "number", "min": 0 },
+    "burrow": { "type": "number", "min": 0 },
+    "climb": { "type": "number", "min": 0 },
+    "fly": { "type": "number", "min": 0 },
+    "swim": { "type": "number", "min": 0 },
+    "hover": "boolean",
+    "other": "string"
+  },
+
+  // sense ranges in feet, as forms/partials/senses.json writes them
+  "Senses": {
+    "blindsight": { "type": "number", "min": 0 },
+    "darkvision": { "type": "number", "min": 0 },
+    "tremorsense": { "type": "number", "min": 0 },
+    "truesight": { "type": "number", "min": 0 },
+    "other": "string"
+  },
+
+  // casting time or an action's cost; condition is the trigger of a reaction
+  "Activation": {
+    "time": { "type": "integer", "min": 0 },
+    "unit": "ActivationUnit",
+    "condition": "string"
+  },
+
+  // a vehicle's hull, control, movement or weapon, as forms/partials/vehicle-component.json writes it.
+  // ac, hp, speed and cost are free text. Named Station because VehicleComponent is a types.json set
+  "Station": {
+    "name": "string",
+    "descr": "text",
+    "count": { "type": "integer", "min": 0 },
+    "crew": { "type": "integer", "min": 0 },
+    "ac": "string",
+    "hp": "string",
+    "speed": "string",
+    "cost": "string",
+    "cover": "Cover",
+    "features": ["Feature"]
+  }
+}

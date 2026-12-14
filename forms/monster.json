@@ -205,6 +205,11 @@
           "attribute": "data.environments",
           "attributeType": "Environment"
         },
+        {
+          "title": "Monster.Gear",
+          "placeholder": "Common.None",
+          "attribute": "data.gear"
+        },
       ]
     },
     {

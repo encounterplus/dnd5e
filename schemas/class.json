@@ -1,0 +1,34 @@
+{
+  "data": {
+    "shortDesc": "text",
+    // primary ability
+    "ability": "Ability",
+    // numeric keys: 6, 8, 10, 12
+    "hd": "HitDie",
+    "savingThrows": ["Ability"],
+    "skills": ["Skill"],
+    "skillsNumber": { "type": "integer", "min": 0 },
+    // simple, martial, or free text
+    "weapons": ["Weapon"],
+    // Markdown text, as in backgrounds
+    "tools": ["string"],
+    "armor": ["Armor"],
+    "equipment": "text",
+    "spellcasting": {
+      "properties": {
+        "ability": "Ability",
+        "ritualCaster": "boolean",
+        // one entry per class level, the first is level 1
+        "levels": [{
+          "properties": {
+            "cantrips": { "type": "integer", "min": 0 },
+            "spells": { "type": "integer", "min": 0 },
+            // keys "1"–"9", as the form writes them (not the SpellSlotLevel keys)
+            "spellSlots": { "map": { "type": "integer", "min": 0 } }
+          }
+        }]
+      }
+    },
+    "features": ["ClassFeature"]
+  }
+}

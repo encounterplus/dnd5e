@@ -1,0 +1,38 @@
+{
+  "data": {
+    "size": "Size",
+    "dimensions": "string",
+    "type": "VehicleType",
+    // set on an upgrade entry, not on a whole vehicle
+    "upgrade": "VehicleComponent",
+    "ac": "string",
+    "hp": "string",
+    // thresholds: the form writes dt and mt, the view reads damageThreshold and mishapThreshold.
+    // Both pairs are declared until that is fixed
+    "dt": "string",
+    "mt": "string",
+    "damageThreshold": "string",
+    "mishapThreshold": "string",
+    "speed": "string",
+    "pace": "string",
+    // lb
+    "cargo": { "type": "number", "min": 0 },
+    "crew": "string",
+    "passengers": "string",
+    // gp
+    "cost": { "type": "number", "min": 0 },
+    "weight": { "type": "number", "min": 0 },
+    "abilities": { "map": { "type": "integer", "min": 0, "max": 30 }, "keys": "Ability" },
+    "conditionImmunities": ["string"],
+    "damageImmunities": ["Damage"],
+    "damageVulnerabilities": ["Damage"],
+    "damageResistances": ["Damage"],
+    "traits": ["Feature"],
+    "actions": ["Feature"],
+    "reactions": ["Feature"],
+    "hull": ["Station"],
+    "controls": ["Station"],
+    "movements": ["Station"],
+    "weapons": ["Station"]
+  }
+}

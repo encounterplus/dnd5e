@@ -1,0 +1,135 @@
+{# 2024 stat block (attributes.ruleset 5.5e): the native statBlock, clean style #}
+<section class="stat-block clean">
+  <header class="entity-header">
+    <hgroup>
+      <h1 class="title"><a href="https://www.google.com/search?tbm=isch&q=dnd+5e+{{name|urlencode}}" target="_blank">{{name}}</a></h1>
+      <hr class="rectangle">
+      <p class="subtitle">{{data.size|map: 'Size'}} {% if data.type %}{{data.type|map: 'MonsterType'}}{% if data.typeDetail %} ({{data.typeDetail}}){% endif %}{% else %}{{data.typeDetail}}{% endif %}{% if data.alignment %}, {{data.alignment|map: 'Alignment'}}{% endif %}</p>
+    </hgroup>
+    {% if token %}
+    <a class="token" href="{{token|resolvePath}}" target="_blank"><img src="{{token|resolvePath}}" alt="" /></a>
+    {% endif %}
+  </header>
+
+  <div class="stats primary">
+    <div>
+    {% markdown -%}
+    {% include "monster-primary-new.md" %}
+    {% endmarkdown %}
+    </div>
+    <div>
+    {% markdown -%}
+    **{{'Common.Initiative'|l}}** {{data.initiativeBonus|signed}} {{data.initiativeValue|brackets}}
+    {% endmarkdown %}
+    </div>
+  </div>
+
+  <div class="abilities">
+    <div class="ability-head"><span></span><span></span><span>{{'Common.Mod'|l|uppercase}}</span><span>{{'Common.Save'|l|uppercase}}</span></div>
+    <div class="ability-head"><span></span><span></span><span>{{'Common.Mod'|l|uppercase}}</span><span>{{'Common.Save'|l|uppercase}}</span></div>
+    <div class="ability-head"><span></span><span></span><span>{{'Common.Mod'|l|uppercase}}</span><span>{{'Common.Save'|l|uppercase}}</span></div>
+    <div class="ability">
+      <a href="/roll/d20{{data.abilities.str|default: 8|modifier|signed}}/strength/check">{{'Ability.STR'|l}}</a>
+      <a href="/roll/d20{{data.abilities.str|default: 8|modifier|signed}}/strength/check">{{data.abilities.str|default: 8}}</a>
+      <a href="/roll/d20{{data.abilities.str|default: 8|modifier|signed}}/strength/check">{{data.abilities.str|default: 8|modifier|signed}}</a>
+      <a href="/roll/d20{% if data.savingThrows.str %}{{data.savingThrows.str|signed}}{% else %}{{data.abilities.str|default: 8|modifier|signed}}{% endif %}/strength/save">{% if data.savingThrows.str %}{{data.savingThrows.str|signed}}{% else %}{{data.abilities.str|default: 8|modifier|signed}}{% endif %}</a>
+    </div>
+    <div class="ability">
+      <a href="/roll/d20{{data.abilities.dex|default: 8|modifier|signed}}/dexterity/check">{{'Ability.DEX'|l}}</a>
+      <a href="/roll/d20{{data.abilities.dex|default: 8|modifier|signed}}/dexterity/check">{{data.abilities.dex|default: 8}}</a>
+      <a href="/roll/d20{{data.abilities.dex|default: 8|modifier|signed}}/dexterity/check">{{data.abilities.dex|default: 8|modifier|signed}}</a>
+      <a href="/roll/d20{% if data.savingThrows.dex %}{{data.savingThrows.dex|signed}}{% else %}{{data.abilities.dex|default: 8|modifier|signed}}{% endif %}/dexterity/save">{% if data.savingThrows.dex %}{{data.savingThrows.dex|signed}}{% else %}{{data.abilities.dex|default: 8|modifier|signed}}{% endif %}</a>
+    </div>
+    <div class="ability">
+      <a href="/roll/d20{{data.abilities.con|default: 8|modifier|signed}}/constitution/check">{{'Ability.CON'|l}}</a>
+      <a href="/roll/d20{{data.abilities.con|default: 8|modifier|signed}}/constitution/check">{{data.abilities.con|default: 8}}</a>
+      <a href="/roll/d20{{data.abilities.con|default: 8|modifier|signed}}/constitution/check">{{data.abilities.con|default: 8|modifier|signed}}</a>
+      <a href="/roll/d20{% if data.savingThrows.con %}{{data.savingThrows.con|signed}}{% else %}{{data.abilities.con|default: 8|modifier|signed}}{% endif %}/constitution/save">{% if data.savingThrows.con %}{{data.savingThrows.con|signed}}{% else %}{{data.abilities.con|default: 8|modifier|signed}}{% endif %}</a>
+    </div>
+    <div class="ability">
+      <a href="/roll/d20{{data.abilities.int|default: 8|modifier|signed}}/intelligence/check">{{'Ability.INT'|l}}</a>
+      <a href="/roll/d20{{data.abilities.int|default: 8|modifier|signed}}/intelligence/check">{{data.abilities.int|default: 8}}</a>
+      <a href="/roll/d20{{data.abilities.int|default: 8|modifier|signed}}/intelligence/check">{{data.abilities.int|default: 8|modifier|signed}}</a>
+      <a href="/roll/d20{% if data.savingThrows.int %}{{data.savingThrows.int|signed}}{% else %}{{data.abilities.int|default: 8|modifier|signed}}{% endif %}/intelligence/save">{% if data.savingThrows.int %}{{data.savingThrows.int|signed}}{% else %}{{data.abilities.int|default: 8|modifier|signed}}{% endif %}</a>
+    </div>
+    <div class="ability">
+      <a href="/roll/d20{{data.abilities.wis|default: 8|modifier|signed}}/wisdom/check">{{'Ability.WIS'|l}}</a>
+      <a href="/roll/d20{{data.abilities.wis|default: 8|modifier|signed}}/wisdom/check">{{data.abilities.wis|default: 8}}</a>
+      <a href="/roll/d20{{data.abilities.wis|default: 8|modifier|signed}}/wisdom/check">{{data.abilities.wis|default: 8|modifier|signed}}</a>
+      <a href="/roll/d20{% if data.savingThrows.wis %}{{data.savingThrows.wis|signed}}{% else %}{{data.abilities.wis|default: 8|modifier|signed}}{% endif %}/wisdom/save">{% if data.savingThrows.wis %}{{data.savingThrows.wis|signed}}{% else %}{{data.abilities.wis|default: 8|modifier|signed}}{% endif %}</a>
+    </div>
+    <div class="ability">
+      <a href="/roll/d20{{data.abilities.cha|default: 8|modifier|signed}}/charisma/check">{{'Ability.CHA'|l}}</a>
+      <a href="/roll/d20{{data.abilities.cha|default: 8|modifier|signed}}/charisma/check">{{data.abilities.cha|default: 8}}</a>
+      <a href="/roll/d20{{data.abilities.cha|default: 8|modifier|signed}}/charisma/check">{{data.abilities.cha|default: 8|modifier|signed}}</a>
+      <a href="/roll/d20{% if data.savingThrows.cha %}{{data.savingThrows.cha|signed}}{% else %}{{data.abilities.cha|default: 8|modifier|signed}}{% endif %}/charisma/save">{% if data.savingThrows.cha %}{{data.savingThrows.cha|signed}}{% else %}{{data.abilities.cha|default: 8|modifier|signed}}{% endif %}</a>
+    </div>
+  </div>
+
+  <div class="stats secondary">
+  {% markdown -%}
+  {% include "monster-secondary-new.md" %}
+  {% endmarkdown %}
+  </div>
+
+  {% if data.traits %}
+  <h3 class="stats-section">{{'Monster.Traits'|l}}</h3>
+  {% for feature in data.traits %}
+  <div class="feature">
+  {% markdown -%}
+  {% if feature.name %}***{{feature.name}}{{feature.usage|brackets|prefix: ' '}}.***{% endif %} {{feature.text}}
+  {% endmarkdown %}
+  </div>
+  {% endfor %}
+  {% endif %}
+  {% if data.actions %}
+  <h3 class="stats-section">{{'Monster.Actions'|l}}</h3>
+  {% for feature in data.actions %}
+  <div class="feature">
+  {% markdown -%}
+  {% if feature.name %}***{{feature.name}}{{feature.usage|brackets|prefix: ' '}}.***{% endif %} {{feature.text}}
+  {% endmarkdown %}
+  </div>
+  {% endfor %}
+  {% endif %}
+  {% if data.bonusActions %}
+  <h3 class="stats-section">{{'Monster.BonusActions'|l}}</h3>
+  {% for feature in data.bonusActions %}
+  <div class="feature">
+  {% markdown -%}
+  {% if feature.name %}***{{feature.name}}{{feature.usage|brackets|prefix: ' '}}.***{% endif %} {{feature.text}}
+  {% endmarkdown %}
+  </div>
+  {% endfor %}
+  {% endif %}
+  {% if data.reactions %}
+  <h3 class="stats-section">{{'Monster.Reactions'|l}}</h3>
+  {% for feature in data.reactions %}
+  <div class="feature">
+  {% markdown -%}
+  {% if feature.name %}***{{feature.name}}{{feature.usage|brackets|prefix: ' '}}.***{% endif %} {{feature.text}}
+  {% endmarkdown %}
+  </div>
+  {% endfor %}
+  {% endif %}
+  {% if data.legendaryActions %}
+  <h3 class="stats-section">{{'Monster.LegendaryActions'|l}}</h3>
+  {% for feature in data.legendaryActions %}
+  <div class="feature">
+  {% markdown -%}
+  {% if feature.name %}***{{feature.name}}{{feature.usage|brackets|prefix: ' '}}.***{% endif %} {{feature.text}}
+  {% endmarkdown %}
+  </div>
+  {% endfor %}
+  {% endif %}
+  {% if data.mythicActions %}
+  <h3 class="stats-section">{{'Monster.MythicActions'|l}}</h3>
+  {% for feature in data.mythicActions %}
+  <div class="feature">
+  {% markdown -%}
+  {% if feature.name %}***{{feature.name}}{{feature.usage|brackets|prefix: ' '}}.***{% endif %} {{feature.text}}
+  {% endmarkdown %}
+  </div>
+  {% endfor %}
+  {% endif %}
+</section>

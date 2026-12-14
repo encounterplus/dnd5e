@@ -24,9 +24,8 @@
         },
         {
           "title": "Background.ToolProficiencies",
-          "type": "multiPicker",
-          "attribute": "data.tools",
-          "attributeType": "Tool"
+          "type": "tags",
+          "attribute": "data.tools"
         },
         {
           "title": "Background.Languages",

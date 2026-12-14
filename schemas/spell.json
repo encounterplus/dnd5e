@@ -1,0 +1,23 @@
+{
+  "data": {
+    // numeric keys: stored as 0–9
+    "level": "SpellLevel",
+    "school": "SpellSchool",
+    "activation": "Activation",
+    // set for self, touch, sight…; unset for a distance
+    "rangeType": "SpellRange",
+    "range": { "type": "number", "min": 0 },
+    // "feet" or "miles"; written by the SRD import only, feet when unset
+    "rangeUnits": "string",
+    "areaEffectShape": "AreaEffectShape",
+    "areaEffectSize": { "type": "number", "min": 0 },
+    "components": ["SpellComponent"],
+    "componentsDetail": "string",
+    "durationType": "SpellDuration",
+    "duration": { "type": "integer", "min": 0 },
+    "durationUnit": "SpellDurationUnit",
+    "ritual": "boolean",
+    // class names from the tags field ("Wizard" or "Wizard|XPHB")
+    "classes": ["string"]
+  }
+}

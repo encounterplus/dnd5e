@@ -1,5 +1,5 @@
 {% if data.skills -%}
-**{{'Monster.Skills'|l}}** {% for key, value in data.skills %}{{key|map: 'Skill'}} [{{value|signed}}](</roll/d20{{value|signed}}/{{key|map: 'Skill'}}/check>), {% endfor %}
+**{{'Monster.Skills'|l}}** {% for key, value in data.skills %}{{key|map: 'Skill'}} [{{value|signed}}](</roll/d20{{value|signed}}/{{key|map: 'Skill'}}/check>){% if not forloop.last %}, {% endif %}{% endfor %}
 {% endif -%}
 {% if data.gear -%}
 **{{'Monster.Gear'|l}}** {{data.gear}}
@@ -17,4 +17,6 @@
 {% if data.languages -%}
 **{{'Monster.Languages'|l}}** {{data.languages|map: 'Language'}}
 {% endif -%}
+{% if data.cr -%}
 **{{'Common.CR'|l}}** {{data.cr}} ({{'Common.XP'|l}} {{data.cr|map:'ChallengeRatingToXP', '0'}}; {{'Common.PB'|l}} [{{data.proficiencyBonus|signed}}](roll "Proficiency"))
+{% endif -%}

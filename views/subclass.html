@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<main id="subclass" class="container-fluid">
+
+  <header class="entity-header">
+    <hgroup>
+      <h1 class="title">{{name}}</h1>
+      <p class="subtitle">{{data.class|nameWithSource: 'long'}} {{'Entity.Subclass'|l}}</p>
+    </hgroup>
+  </header>
+
+  {% if descr %}
+  <div class="descr">
+  {{descr|md}}
+  </div>
+  {% endif %}
+
+  {% for feature in data.features %}
+  <div class="feature">
+  {% markdown -%}
+  ### {{'Common.Level'|l}} {{feature.level}}: {{feature.name}}
+
+  {{feature.text}}
+  {% endmarkdown %}
+  </div>
+  {% endfor %}
+
+  {% include "notes-artwork.html" %}
+  {% include "footer.html" %}
+</main>
+{% endblock %}

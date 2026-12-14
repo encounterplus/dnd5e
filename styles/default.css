@@ -1,0 +1,851 @@
+/*
+ D&D 5E for Encounter+
+ ----------------
+ styles of the HTML views (views/*.html)
+
+ The look is the native views' (themes/default.json), value for value: fonts, sizes, colors,
+ the stat block parchment and bars, the dividers. Native sizes are points on a 14 pt body, so a
+ native size n is n / 14 rem here (the root is 14 px, scaled by the app's --font-scale).
+
+ contents
+   1. fonts
+   2. variables
+   3. color schemes
+   4. page layout
+   5. typography: native textStyles
+   6. content elements: lists, blockquote, tables
+   7. generic components: dividers, header with token, notes, artwork, footer, tags
+   8. stat block: 2014 (statBlockStyles.default) and 2024 (statBlockStyles.clean)
+   9. entity views: spell, class, vehicle
+
+ rules are in cascade order: many share a specificity, so moving one can change which wins
+ */
+
+/******** 1. Fonts ********/
+
+@font-face {
+  font-family: "Noto Sans";
+  src: url("../fonts/NotoSans-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "Noto Sans";
+  src: url("../fonts/NotoSans-Italic.ttf") format("truetype");
+  font-weight: 400;
+  font-style: italic;
+}
+
+@font-face {
+  font-family: "Noto Sans";
+  src: url("../fonts/NotoSans-Medium.ttf") format("truetype");
+  font-weight: 500;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "Noto Sans";
+  src: url("../fonts/NotoSans-MediumItalic.ttf") format("truetype");
+  font-weight: 500;
+  font-style: italic;
+}
+
+@font-face {
+  font-family: "Noto Sans";
+  src: url("../fonts/NotoSans-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "Noto Sans";
+  src: url("../fonts/NotoSans-BoldItalic.ttf") format("truetype");
+  font-weight: 700;
+  font-style: italic;
+}
+
+@font-face {
+  font-family: "Noto Sans";
+  src: url("../fonts/NotoSans-Black.ttf") format("truetype");
+  font-weight: 900;
+  font-style: normal;
+}
+
+
+/******** 2. Variables ********/
+
+:root {
+  /* body: native "body" style, Noto Sans 14 */
+  --pico-font-family: "Noto Sans", sans-serif;
+  --pico-font-weight: 400;
+  --pico-typography-spacing-vertical: 0.5rem;
+
+  /* default font size, scaled by the app's --font-scale */
+  --font-size: 87.5%;
+  --pico-font-size: calc(var(--font-size, 100%) * var(--font-scale, 1));
+
+  /* native padding [16] */
+  --pico-spacing: 1.1429rem;
+
+  line-height: 1.35;
+
+  /* prevent horizontal bounce */
+  overscroll-behavior-x: none;
+
+  /* titles and headings: Hoefler Text ships with Apple platforms, the web client falls back */
+  --heading-font-family: "Hoefler Text", "HoeflerText-Regular", "Iowan Old Style", Georgia, serif;
+
+  /* themes/default.json */
+  --tint-color: #58180D;          /* tintColor: titles, headings, stat block text, links */
+  --primary-color: #9C2B1B;       /* primaryColor and dividerColor */
+  --text-color: #000000;          /* textColor */
+  --muted-color: #808080;         /* body-muted, stats-label-small */
+  --subtitle2-color: #555555;     /* subtitle2 */
+  --bg-color: #FFFFFF;            /* bgColor */
+
+  /* tableStyles */
+  --table-row-color: #9C2B1B33;   /* default */
+  --class-row-color: #84A5D633;   /* class: odd rows */
+
+  /* the 2024 ability table's cells (views/partials/monster-ability-scores-compact.json) */
+  --ability-cell-color: #EDE6D9;
+  --ability-mod-color: #DED4CC;
+}
+
+
+/******** 3. Color Schemes ********/
+
+/* the native views keep their light paper look in the dark appearance too, so the text and links
+   are the light ones in either scheme; only the canvas follows the system, it colors the app's
+   navigation bar */
+:root:not([data-theme=dark]),
+[data-theme=light],
+[data-theme=dark] {
+  --pico-color: var(--text-color);
+  --pico-muted-color: var(--muted-color);
+
+  --pico-h1-color: var(--tint-color);
+  --pico-h2-color: var(--tint-color);
+  --pico-h3-color: var(--tint-color);
+  --pico-h4-color: var(--tint-color);
+  --pico-h5-color: var(--tint-color);
+  --pico-h6-color: var(--tint-color);
+
+  --pico-primary: var(--tint-color);
+  --pico-primary-underline: transparent;
+  --pico-primary-hover: var(--primary-color);
+  --pico-primary-hover-underline: transparent;
+
+  --pico-muted-border-color: var(--primary-color);
+  --pico-table-border-color: var(--primary-color);
+
+  --pico-background-color: Canvas;
+}
+
+
+/******** 4. Page Layout ********/
+
+/* bgImage: paper behind the content only, as tall as the content; below it the canvas shows */
+main {
+  padding: var(--pico-spacing);
+  color: var(--text-color);
+  background-color: var(--bg-color);
+  background-image: url("../images/paper.jpg");
+  background-repeat: repeat;
+
+  /* content wider than the page (e.g. a table that can't shrink further) is cut off instead of widening the page,
+     which would zoom out the whole page on mobile; clip, unlike hidden, doesn't make main a scroll container */
+  overflow-x: clip;
+
+  /* views size their parts to the panel they're shown in, as the native -compact views did */
+  container-type: inline-size;
+}
+
+/* body size is not calculated properly without this */
+p:last-child {
+  margin: 0;
+}
+
+a {
+  text-decoration: none;
+}
+
+
+/******** 5. Typography ********/
+
+/* markdown headings: native heading1–heading6, Hoefler Text in the tint color, capitals to heading4 */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--heading-font-family);
+  --pico-font-weight: 400;
+  --pico-line-height: 1.2;
+  margin-bottom: 0.4rem;
+}
+
+h1 {
+  --pico-font-size: 1.7857rem;  /* 25 */
+  --pico-typography-spacing-top: 0.8rem;
+  text-transform: uppercase;
+}
+
+/* heading2 has a divider under it */
+h2 {
+  --pico-font-size: 1.5714rem;  /* 22 */
+  --pico-typography-spacing-top: 1.2rem;
+  text-transform: uppercase;
+  padding-bottom: 0.15rem;
+  border-bottom: 1px solid var(--primary-color);
+}
+
+h3 {
+  --pico-font-size: 1.4286rem;  /* 20 */
+  --pico-typography-spacing-top: 1rem;
+  text-transform: uppercase;
+}
+
+h4 {
+  --pico-font-size: 1.2857rem;  /* 18 */
+  --pico-typography-spacing-top: 0.8rem;
+  text-transform: uppercase;
+}
+
+h5 {
+  --pico-font-size: 1.2143rem;  /* 17 */
+  --pico-typography-spacing-top: 0.6rem;
+}
+
+h6 {
+  --pico-font-size: 0.9286rem;  /* 13 */
+  --pico-typography-spacing-top: 0.5rem;
+}
+
+/* the entity's name: native "title", Hoefler Text 28 in capitals */
+h1.title {
+  --pico-font-size: 2rem;
+  --pico-line-height: 1.1;
+  --pico-typography-spacing-top: 0;
+  margin-bottom: 0;
+  text-transform: uppercase;
+  color: var(--tint-color);
+
+  a {
+    color: inherit;
+  }
+}
+
+/* native "subtitle": Noto Sans italic 14, body color */
+.subtitle {
+  margin: 0;
+  font-style: italic;
+  font-size: 1rem;
+  line-height: 1.3;
+  color: var(--text-color);
+}
+
+/* :last-child to outrank Pico's muted hgroup subtitle rule */
+hgroup>.subtitle:last-child {
+  --pico-color: var(--text-color);
+  color: var(--text-color);
+  font-size: 1rem;
+}
+
+hgroup {
+  margin-bottom: 0;
+}
+
+/* native "section": Noto Sans 18 in capitals, the tint color; a text view's title (Notes) */
+.section {
+  margin: 0.4rem 0 0.25rem;
+  font-family: var(--pico-font-family);
+  font-size: 1.2857rem;
+  font-weight: 400;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--tint-color);
+}
+
+/* native "label" */
+.label {
+  color: var(--tint-color);
+}
+
+
+/******** 6. Content Elements ********/
+
+ul,
+ol {
+  margin: 0 0 var(--pico-typography-spacing-vertical);
+  padding-left: 1.5em;
+
+  li {
+    margin-bottom: calc(var(--pico-typography-spacing-vertical) * 0.25);
+  }
+}
+
+ul li {
+  list-style-type: disc;
+}
+
+/* blockQuoteStyles.default: padding 10, tinted background, rules above and below */
+blockquote {
+  margin: 0 0 var(--pico-typography-spacing-vertical);
+  padding: 0.7143rem;
+  border: none;
+  border-top: 3px solid var(--text-color);
+  border-bottom: 3px solid var(--text-color);
+  background-color: #58180D1A;
+  font-style: normal;
+}
+
+/* tableStyles.default: every other row tinted with the primary color */
+table {
+  --pico-background-color: transparent;
+  width: 100%;
+  margin-bottom: var(--pico-spacing);
+
+  td,
+  th {
+    padding: 0.3rem 0.5rem;
+    border: none;
+    background-color: transparent;
+    color: var(--text-color);
+  }
+
+  th,
+  thead td {
+    font-weight: 700;
+  }
+
+  tbody tr:nth-child(odd) {
+    background-color: var(--table-row-color);
+  }
+}
+
+/* tableStyles.clean: thin lines between rows, no tint */
+table.clean {
+  tbody tr:nth-child(odd) {
+    background-color: transparent;
+  }
+
+  tr + tr td,
+  tr + tr th {
+    border-top: 0.5px solid currentColor;
+  }
+}
+
+/* tableStyles.class: odd rows tinted blue */
+table.class {
+  tbody tr:nth-child(odd) {
+    background-color: var(--class-row-color);
+  }
+
+  td:first-child {
+    width: 40%;
+  }
+}
+
+/* scroll box for a table wider than the page, e.g. <div class="table-responsive"><table>…</table></div> */
+.table-responsive {
+  margin-bottom: var(--pico-spacing);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+
+  >table {
+    margin-bottom: 0;
+  }
+}
+
+
+/******** 7. Generic Components ********/
+
+/* dividers: <hr> is the native plain divider, .triangle and .rectangle the two dividerStyles */
+hr {
+  height: 1px;
+  margin: 0.5rem 0;
+  border: none;
+  background-color: var(--primary-color);
+}
+
+/* the stat block rule, thick at the left and tapering to a point at the right, 5 high */
+hr.triangle {
+  height: 5px;
+  margin: 0;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+hr.rectangle {
+  height: 2px;
+  margin: 0;
+}
+
+/* title and subtitle beside the token, the token at the right as in the native hStack */
+.entity-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5714rem;
+  margin-bottom: 0.5714rem;
+
+  hgroup {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .token,
+  .icon {
+    flex: none;
+    display: block;
+
+    img {
+      display: block;
+      height: 5rem;  /* 70 */
+      width: auto;
+    }
+  }
+
+  /* the spell school icon, 52 high */
+  .icon img {
+    height: 3.7143rem;
+  }
+}
+
+/* text below the stats: description, notes */
+.descr,
+.notes {
+  margin-bottom: var(--pico-typography-spacing-vertical);
+}
+
+/* the entity's image below its text, centered, opens full size on tap */
+.artwork {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 1rem;
+
+  img {
+    max-height: 512px;
+  }
+}
+
+/* views/partials/footer.html: the token beside the source and location, then the tags */
+footer {
+  margin-top: var(--pico-typography-spacing-vertical);
+
+  .source {
+    display: flex;
+    gap: 0.8rem;
+    align-items: center;
+    margin-bottom: 0.4rem;
+
+    > a {
+      flex: none;
+    }
+
+    img {
+      display: block;
+      height: 50px;
+      width: auto;
+    }
+
+    p {
+      margin-bottom: 0;
+    }
+  }
+}
+
+/* native "tags": small capsules in the tint color */
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+
+  .tag {
+    display: inline-block;
+    padding: 0.2rem 0.5rem;
+    border: 1px solid var(--tint-color);
+    border-radius: 6px;
+    background-color: var(--bg-color);
+    font-size: 0.7143rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--tint-color);
+  }
+}
+
+
+/******** 8. Stat Block ********/
+
+/* monsters and vehicles. Everything inside is native "stats-body", Noto Sans 14 in the tint
+   color, except feature text, which is "body" */
+.stat-block {
+  --pico-typography-spacing-vertical: 0.5714rem;  /* spacing 8 */
+  position: relative;
+  margin-bottom: var(--pico-spacing);
+  color: var(--tint-color);
+  line-height: 1.3;
+
+  > * + * {
+    margin-top: 0.5714rem;
+  }
+
+  p {
+    margin-bottom: 0;
+  }
+
+  a {
+    color: inherit;
+  }
+
+  /* pico colors p with --pico-color, so the tint goes there */
+  .stats {
+    --pico-color: var(--tint-color);
+    color: var(--tint-color);
+  }
+
+  /* stats-ability: label over score, centered, six in a row */
+  .abilities {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 1px;
+    text-align: center;
+
+    a {
+      display: block;
+      color: var(--tint-color);
+    }
+
+    strong {
+      display: block;
+    }
+  }
+
+  /* a trait, action… : "***Name.*** text" in the body color */
+  .feature {
+    color: var(--text-color);
+
+    p + p {
+      margin-top: 0.3rem;
+    }
+
+    a {
+      color: var(--tint-color);
+    }
+  }
+
+  .feature + .feature {
+    margin-top: 0.5714rem;
+  }
+
+  /* native "stats-section": Noto Sans 18 in capitals with a divider under it */
+  h3.stats-section {
+    margin: 0.8rem 0 0.5714rem;
+    padding-bottom: 0.1rem;
+    border-bottom: 1px solid var(--primary-color);
+    font-family: var(--pico-font-family);
+    --pico-font-size: 1.2857rem;
+    --pico-font-weight: 400;
+    --pico-line-height: 1.2;
+    text-transform: uppercase;
+    color: var(--tint-color);
+  }
+}
+
+/* statBlockStyles.default (2014): parchment (paper3.png) with its top and bottom fades
+   (top.png, bottom.png) and a gold bar (bar.jpg) along the top and bottom edges */
+.stat-block.parchment {
+  padding: var(--pico-spacing);
+  background:
+    url("../images/top.png") center top / 100% 60px no-repeat,
+    url("../images/bottom.png") center bottom / 100% 60px no-repeat,
+    url("../images/paper3.png") repeat;
+  box-shadow: 0 0 4px rgb(0 0 0 / 0.25);
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    left: -2px;
+    right: -2px;
+    height: 5px;
+    background: url("../images/bar.jpg") center / cover;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+  }
+
+  &::before {
+    top: -3px;
+  }
+
+  &::after {
+    bottom: -3px;
+  }
+
+  /* the token, 70 high */
+  .entity-header {
+    margin-bottom: 0;
+  }
+
+  .entity-header + hr.triangle {
+    margin-top: 0.5714rem;
+  }
+}
+
+/* statBlockStyles.clean (2024): near white, a double grey border with rounded corners, a soft
+   shadow down and right */
+.stat-block.clean {
+  padding: 0 0.8571rem 0.4286rem;  /* [0, 12, 6, 12] */
+  border: 3px double #888888;
+  border-radius: 10px;
+  background-color: #FFFEFD;
+  box-shadow: 3px 3px 3px #00000033;
+
+  /* title2 over a rectangle divider over subtitle2, token 64 at the right */
+  .entity-header {
+    margin-bottom: 0;
+
+    .token img {
+      height: 4.5714rem;
+      width: 4.5714rem;
+      object-fit: contain;
+    }
+  }
+
+  /* native "title2": Noto Sans bold 22 in capitals */
+  h1.title {
+    font-family: var(--pico-font-family);
+    --pico-font-size: 1.5714rem;
+    --pico-font-weight: 700;
+    --pico-line-height: 1.2;
+  }
+
+  hgroup hr.rectangle {
+    height: 1.5px;
+    margin: 2px 0;
+    background-color: var(--tint-color);
+  }
+
+  /* native "subtitle2": Noto Sans italic 15, grey */
+  hgroup>.subtitle:last-child {
+    --pico-color: var(--subtitle2-color);
+    color: var(--subtitle2-color);
+    font-size: 1.0714rem;
+  }
+
+  /* AC, HP and Speed at the left, Initiative at the right, each half the width */
+  .primary {
+    display: flex;
+    gap: 0.5714rem;
+
+    > * {
+      flex: 1;
+    }
+  }
+
+  /* the ability table: STR DEX CON over INT WIS CHA in three groups when there's room (the
+     book's layout), two columns of three in a narrow panel (the native view). Each ability is a
+     row of four cells: name and score on the light tint, MOD and SAVE on the darker one */
+  .abilities {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    column-gap: 0.5714rem;
+    row-gap: 2px;
+    padding-bottom: 0.5714rem;
+    text-align: center;
+
+    .ability,
+    .ability-head {
+      display: grid;
+      grid-template-columns: 2.6em 1fr 1fr 1fr;
+      align-items: center;
+    }
+
+    .ability > * {
+      padding: 2px 0;
+      background-color: var(--ability-cell-color);
+    }
+
+    .ability > :nth-child(n+3) {
+      background-color: var(--ability-mod-color);
+    }
+
+    .ability > :first-child {
+      padding-right: 4px;
+      font-weight: 700;
+    }
+
+    /* native "stats-label-small": Noto Sans 10, grey */
+    .ability-head {
+      font-size: 0.7143rem;
+      color: var(--muted-color);
+    }
+
+    a {
+      display: block;
+      color: inherit;
+    }
+  }
+}
+
+/* narrow panel: the native compact layout, two columns of three; the third heading goes */
+@container (max-width: 420px) {
+  .stat-block.clean .abilities {
+    grid-template-columns: repeat(2, 1fr);
+
+    .ability-head:nth-child(3) {
+      display: none;
+    }
+
+    .ability-head:nth-child(1) { grid-area: 1 / 1; }
+    .ability-head:nth-child(2) { grid-area: 1 / 2; }
+    .ability:nth-child(4) { grid-area: 2 / 1; }
+    .ability:nth-child(5) { grid-area: 3 / 1; }
+    .ability:nth-child(6) { grid-area: 4 / 1; }
+    .ability:nth-child(7) { grid-area: 2 / 2; }
+    .ability:nth-child(8) { grid-area: 3 / 2; }
+    .ability:nth-child(9) { grid-area: 4 / 2; }
+  }
+
+  /* the 2014 scores wrap to two rows of three */
+  .stat-block.parchment .abilities {
+    grid-template-columns: repeat(3, 1fr);
+    row-gap: 0.4rem;
+  }
+
+  .entity-header .token img {
+    height: 3.5rem;
+  }
+}
+
+
+/******** 9. Entity Views ********/
+
+/* spell: casting time, range, components and duration above the divider */
+main#spell .primary {
+  margin-bottom: 0;
+}
+
+/* class: the core traits table, then features by level; subclasses fold out */
+main#class {
+  .core-traits {
+    margin: 0.5714rem 0;
+
+    td:first-child {
+      font-weight: 700;
+    }
+  }
+
+  .feature-meta {
+    font-style: italic;
+  }
+
+  .spell-slots {
+    font-size: 0.9286rem;
+
+    th,
+    td {
+      padding: 0.2rem 0.3rem;
+      text-align: center;
+    }
+  }
+
+  details.subclass {
+    margin-bottom: 0.5rem;
+    padding: 0.25rem 0;
+    border-bottom: 1px solid var(--primary-color);
+
+    summary {
+      font-family: var(--heading-font-family);
+      font-size: 1.2857rem;
+      text-transform: uppercase;
+      color: var(--tint-color);
+
+      .source {
+        margin-left: 0.5rem;
+        font-family: var(--pico-font-family);
+        font-size: 0.8571rem;
+        text-transform: none;
+        color: var(--muted-color);
+      }
+    }
+
+    summary::after {
+      float: right;
+    }
+  }
+}
+
+/* species, race: traits */
+main#species,
+main#race {
+  .traits h3 {
+    margin-top: 0.8rem;
+  }
+}
+
+/* background: each entry's title, native text title */
+main#background .entry h3 {
+  margin-top: 0.6rem;
+}
+
+/* vehicle: themes/vehicle.json, the darker paper (paper4.png) and the second bars (top2, bottom2, bar2) */
+main#vehicle .stat-block.parchment {
+  background:
+    url("../images/top2.png") center top / 100% 60px no-repeat,
+    url("../images/bottom2.png") center bottom / 100% 60px no-repeat,
+    url("../images/paper4.png") repeat;
+
+  &::before,
+  &::after {
+    background-image: url("../images/bar2.jpg");
+  }
+
+  /* a station's name, native "stats-section" without the rule */
+  .station > h4 {
+    margin: 0.8rem 0 0.3rem;
+    font-family: var(--pico-font-family);
+    --pico-font-size: 1.2857rem;
+    --pico-font-weight: 400;
+    text-transform: uppercase;
+    color: var(--tint-color);
+  }
+
+  .station .feature {
+    margin-top: 0.3rem;
+  }
+}
+
+/* small tokens beside a title: species 30, class 50, rounded, cropped to fill (native aspectFill) */
+.entity-header {
+  align-items: flex-start;
+
+  .token.small img,
+  .token.medium img {
+    object-fit: cover;
+    border-radius: 8px;
+  }
+
+  .token.small img {
+    width: 30px;
+    height: 30px;
+  }
+
+  .token.medium img {
+    width: 50px;
+    height: 50px;
+  }
+}
+
+.stat-block .entity-header {
+  align-items: center;
+}
+
+/* class and subclass features: each one's heading clears the text above it */
+main:is(#class, #subclass) {
+  .feature h3,
+  details.subclass h3 {
+    --pico-typography-spacing-top: 0;
+    margin-top: 1rem;
+  }
+}

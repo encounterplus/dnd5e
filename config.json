@@ -1,6 +1,9 @@
 {
   "entities": {
     "Default": {
+      "view": {
+        "renderer": "html"
+      },
       "combatant": {
         "bars": [
           {
@@ -23,6 +26,10 @@
     },
     "Character": {
       "role": "friendly",
+      // native until the character sheet replaces views/character.json
+      "view": {
+        "renderer": "native"
+      },
       "collection": {
         "detail": "{% if data.species.name %}{{data.species.name}} {% elif data.race.name %}{{data.race.name}} {% endif %}{% for class in data.classes %}{{class.name}} {{class.level}}{% if forloop.last == false  %} | {% endif %}{% endfor %}",
       },

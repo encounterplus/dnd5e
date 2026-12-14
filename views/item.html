@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<main id="item" class="container-fluid">
+
+  <header class="entity-header">
+    <hgroup>
+      <h1 class="title">{{name}}</h1>
+      <p class="subtitle">{{data.type|map: 'ItemType'}}{% if data.typeDetail %} ({{data.typeDetail}}){% endif %}{% if data.rarity %}, {{data.rarity|map: 'ItemRarity'}}{% endif %}{%if data.attunement and data.attunementDetail %} {{data.attunementDetail|lowercase|brackets}}{% elif data.attunement %} {{'Item.RequiresAttunement'|l|brackets}}{% endif %}</p>
+    </hgroup>
+  </header>
+
+  <div class="primary">
+  {% markdown -%}
+  {% include 'item-primary.md' %}
+  {% endmarkdown %}
+  </div>
+
+  <hr>
+
+  {% if descr %}
+  <div class="descr">
+  {{descr|md}}
+  </div>
+  {% endif %}
+
+  {% include "notes-artwork.html" %}
+  {% include "footer.html" %}
+</main>
+{% endblock %}

@@ -1,0 +1,101 @@
+{# 2014 stat block (attributes.ruleset 5e or none): the native statBlock, default style #}
+<section class="stat-block parchment">
+  <header class="entity-header">
+    <hgroup>
+      <h1 class="title"><a href="https://www.google.com/search?tbm=isch&q=dnd+5e+{{name|urlencode}}" target="_blank">{{name}}</a></h1>
+      <p class="subtitle">{{data.size|map: 'Size'}} {% if data.type %}{{data.type|map: 'MonsterType'}}{% if data.typeDetail %} ({{data.typeDetail}}){% endif %}{% else %}{{data.typeDetail}}{% endif %}{% if data.alignment %}, {{data.alignment|map: 'Alignment'}}{% endif %}</p>
+    </hgroup>
+    {% if token %}
+    <a class="token" href="{{token|resolvePath}}" target="_blank"><img src="{{token|resolvePath}}" alt="" /></a>
+    {% endif %}
+  </header>
+
+  <hr class="triangle">
+
+  <div class="stats primary">
+  {% markdown -%}
+  {% include "monster-primary.md" %}
+  {% endmarkdown %}
+  </div>
+
+  <hr class="triangle">
+
+  <div class="abilities">
+    <a href="/roll/d20{{data.abilities.str|modifier|signed}}/strength/check"><strong>{{'Ability.STR'|l}}</strong>{{data.abilities.str}} ({{data.abilities.str|modifier|signed}})</a>
+    <a href="/roll/d20{{data.abilities.dex|modifier|signed}}/dexterity/check"><strong>{{'Ability.DEX'|l}}</strong>{{data.abilities.dex}} ({{data.abilities.dex|modifier|signed}})</a>
+    <a href="/roll/d20{{data.abilities.con|modifier|signed}}/constitution/check"><strong>{{'Ability.CON'|l}}</strong>{{data.abilities.con}} ({{data.abilities.con|modifier|signed}})</a>
+    <a href="/roll/d20{{data.abilities.int|modifier|signed}}/intelligence/check"><strong>{{'Ability.INT'|l}}</strong>{{data.abilities.int}} ({{data.abilities.int|modifier|signed}})</a>
+    <a href="/roll/d20{{data.abilities.wis|modifier|signed}}/wisdom/check"><strong>{{'Ability.WIS'|l}}</strong>{{data.abilities.wis}} ({{data.abilities.wis|modifier|signed}})</a>
+    <a href="/roll/d20{{data.abilities.cha|modifier|signed}}/charisma/check"><strong>{{'Ability.CHA'|l}}</strong>{{data.abilities.cha}} ({{data.abilities.cha|modifier|signed}})</a>
+  </div>
+
+  <hr class="triangle">
+
+  <div class="stats secondary">
+  {% markdown -%}
+  {% include "monster-secondary.md" %}
+  {% endmarkdown %}
+  </div>
+
+  <hr class="triangle">
+
+  {% if data.traits %}
+  {% for feature in data.traits %}
+  <div class="feature">
+  {% markdown -%}
+  {% if feature.name %}***{{feature.name}}.***{% endif %} {{feature.text}}
+  {% endmarkdown %}
+  </div>
+  {% endfor %}
+  {% endif %}
+  {% if data.actions %}
+  <h3 class="stats-section">{{'Monster.Actions'|l}}</h3>
+  {% for feature in data.actions %}
+  <div class="feature">
+  {% markdown -%}
+  {% if feature.name %}***{{feature.name}}.***{% endif %} {{feature.text}}
+  {% endmarkdown %}
+  </div>
+  {% endfor %}
+  {% endif %}
+  {% if data.bonusActions %}
+  <h3 class="stats-section">{{'Monster.BonusActions'|l}}</h3>
+  {% for feature in data.bonusActions %}
+  <div class="feature">
+  {% markdown -%}
+  {% if feature.name %}***{{feature.name}}.***{% endif %} {{feature.text}}
+  {% endmarkdown %}
+  </div>
+  {% endfor %}
+  {% endif %}
+  {% if data.reactions %}
+  <h3 class="stats-section">{{'Monster.Reactions'|l}}</h3>
+  {% for feature in data.reactions %}
+  <div class="feature">
+  {% markdown -%}
+  {% if feature.name %}***{{feature.name}}.***{% endif %} {{feature.text}}
+  {% endmarkdown %}
+  </div>
+  {% endfor %}
+  {% endif %}
+  {% if data.legendaryActions %}
+  <h3 class="stats-section">{{'Monster.LegendaryActions'|l}}</h3>
+  {% for feature in data.legendaryActions %}
+  <div class="feature">
+  {% markdown -%}
+  {% if feature.name %}***{{feature.name}}.***{% endif %} {{feature.text}}
+  {% endmarkdown %}
+  </div>
+  {% endfor %}
+  {% endif %}
+  {% if data.mythicActions %}
+  <h3 class="stats-section">{{'Monster.MythicActions'|l}}</h3>
+  {% for feature in data.mythicActions %}
+  <div class="feature">
+  {% markdown -%}
+  {% if feature.name %}***{{feature.name}}.***{% endif %} {{feature.text}}
+  {% endmarkdown %}
+  </div>
+  {% endfor %}
+  {% endif %}
+</section>

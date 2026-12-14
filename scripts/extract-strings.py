@@ -32,7 +32,9 @@ def search(directory):
     try:
         title_regex = re.compile(r'"title": ?"([\w\.]+)"')
         placeholder_regex = re.compile(r'"placeholder": ?"([\w\.]+)"')
-        template_regex = re.compile(r'\{\{["\']([\w\d\.]+)["\']\|(l|localize)\}\}')
+        # a quoted key piped to l or localize, with or without filters after it:
+        # {{'Common.Mod'|l|uppercase}}, {% for part in 'Class.PerClassLevel'|l|split:"@name" %}
+        template_regex = re.compile(r'["\']([\w\d\.]+)["\']\s*\|\s*(l|localize)\b')
         type_regex = re.compile(r'"[\w\d]+": ?"([A-Z][\w\.\-]+)"')
     except Exception as e:
         print('Regex does not compile')
@@ -58,8 +60,8 @@ def search(directory):
                     print(f"{name}:{i}: {line.strip()}")
                     yield match.group(1).strip()
 
-    # regex search in markdown json files
-    for f in glob.glob(f"{directory}/**/*.md", recursive=True):
+    # regex search in markdown partials and html views
+    for f in glob.glob(f"{directory}/**/*.md", recursive=True) + glob.glob(f"{directory}/views/**/*.html", recursive=True):
         # if "character" in f:
         #     continue
 

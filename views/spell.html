@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<main id="spell" class="container-fluid">
+
+  <header class="entity-header">
+    <hgroup>
+      <h1 class="title"><a href="https://www.google.com/search?tbm=isch&q=dnd+5e+{{name|urlencode}}" target="_blank">{{name}}</a></h1>
+      <p class="subtitle">{% if data.level > 0 %}{{'Common.Level'|l}} {{data.level}} {{data.school|map: 'SpellSchool'}}{% else %}{{data.school|map: 'SpellSchool'}} {{'SpellLevel.Cantrip'|l}}{% endif %}{{data.classes|nameWithSource: 'none'|join: ', '|brackets|prefix: ' '}}</p>
+    </hgroup>
+    {% if data.school %}
+    <span class="icon"><img src="{{env.systemURL|default: '/'}}icons/spell/{{data.school}}.png" alt="" /></span>
+    {% endif %}
+  </header>
+
+  <div class="primary">
+  {% markdown -%}
+  {% include 'spell-primary.md' %}
+  {% endmarkdown %}
+  </div>
+
+  <hr>
+
+  {% if descr %}
+  <div class="descr">
+  {{descr|md}}
+  </div>
+  {% endif %}
+
+  {% include "notes-artwork.html" %}
+  {% include "footer.html" %}
+</main>
+{% endblock %}

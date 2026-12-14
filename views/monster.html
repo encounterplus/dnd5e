@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<main id="monster" class="container-fluid">
+
+  {% if attributes.ruleset == "5.5e" %}
+  {% include "monster-stats-2024.html" %}
+  {% else %}
+  {% include "monster-stats-2014.html" %}
+  {% endif %}
+
+  {% if descr %}
+  <div class="descr">
+  {{descr|md}}
+  </div>
+  {% endif %}
+
+  {% include "notes-artwork.html" %}
+
+  {% include "footer.html" %}
+</main>
+{% endblock %}

@@ -1,0 +1,13 @@
+{# below every view's own content: the notes under their title, then the image #}
+{% if notes %}
+<div class="notes">
+  <h3 class="section">{{'Common.Notes'|l}}</h3>
+  {{notes|md}}
+</div>
+{% endif %}
+
+{% if image %}
+<div class="artwork">
+  <a href="{{image|resolvePath}}" target="_blank"><img src="{{image|resolvePath}}" alt="" /></a>
+</div>
+{% endif %}

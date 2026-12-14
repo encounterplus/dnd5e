@@ -1,0 +1,2 @@
+{# a vehicle control's heading. A partial so that count is its own key: in a loop, station.count would be the number of keys #}
+{% if count == nil and crew == nil %}Control: {{name}}{% else %}{{count}} {{name}} {% if count == nil %}{{crew|prefix: 'Crew: '|brackets}}{% else %}{{crew|prefix: 'Crew: '|suffix: ' Each'|brackets}}{% endif %}{% endif %}

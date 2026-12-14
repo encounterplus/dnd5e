@@ -2759,13 +2759,7 @@
         "psychic"
       ],
       "conditionImmunities": [
-        {
-          "conditionImmune": [
-            "charmed"
-          ],
-          "note": "(with Mind Blank)",
-          "cond": true
-        }
+        "Charmed"
       ],
       "environments": [
         "any"
@@ -11285,11 +11279,6 @@
         "darkvision": 60
       },
       "passivePerception": 15,
-      "damageResistances": [
-        {
-          "special": "Damage type chosen for the Draconic Origin trait below"
-        }
-      ],
       "environments": [
         "any"
       ],
@@ -19058,7 +19047,7 @@
         "insight": 4,
         "investigation": 5,
         "perception": 6,
-        "sleight of hand": 4,
+        "sleightOfHand": 4,
         "stealth": 6
       },
       "languages": [
@@ -20947,13 +20936,7 @@
         "necrotic"
       ],
       "conditionImmunities": [
-        {
-          "conditionImmune": [
-            "charmed"
-          ],
-          "note": "(except from its vampire master)",
-          "cond": true
-        }
+        "Charmed"
       ],
       "environments": [
         "underdark",
@@ -21689,10 +21672,7 @@
       "hp": "135 (18d8 + 54)",
       "speed": {
         "walk": 30,
-        "climb": {
-          "number": 30,
-          "condition": "(bear form only)"
-        }
+        "other": "40 ft. (bear form only), climb 30 ft. (bear form only)"
       },
       "cr": "5",
       "abilities": {
@@ -23779,13 +23759,7 @@
     },
     "data": {
       "size": "L",
-      "type": {
-        "choose": [
-          "celestial",
-          "fey",
-          "fiend"
-        ]
-      },
+      "typeDetail": "Celestial, Fey, or Fiend (Your Choice)",
       "alignment": "NN",
       "ac": "[object Object]",
       "hp": "undefined",
