@@ -1,4 +1,7 @@
 {
+  "Roll.Advantage": "Advantage",
+  "Roll.Critical": "Critical Damage",
+  "Roll.Disadvantage": "Disadvantage",
   "Ability.CHA": "CHA",
   "Ability.CON": "CON",
   "Ability.Charisma": "Charisma",

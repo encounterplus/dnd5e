@@ -52,7 +52,8 @@
     "Spell": {
       "collection": {
         "detail": "{% if data.level > 0 %}{{'Common.Level'|l}} {{data.level}} {{data.school|map: 'SpellSchool'}}{% else %}{{data.school|map: 'SpellSchool'}} {{'SpellLevel.Cantrip'|l}}{% endif %}",
-      }
+      },
+      "load": ["statusEffect", "areaEffect"]
     },
     "Vehicle": {
       "collection": {
@@ -62,6 +63,13 @@
   },
   "statusEffects": {
     "menuProvider": ["Rule:condition"]
+  },
+  "dice": {
+    "options": [
+      { "id": "advantage", "label": "Roll.Advantage", "when": { "faces": [20] }, "transform": "advantage" },
+      { "id": "disadvantage", "label": "Roll.Disadvantage", "when": { "faces": [20] }, "transform": "disadvantage" },
+      { "id": "critical", "label": "Roll.Critical", "when": { "faces": [4, 6, 8, 10, 12] }, "transform": "critical" }
+    ]
   },
   "measurement": {
     "imperial": {

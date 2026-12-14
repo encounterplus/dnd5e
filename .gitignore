@@ -24,3 +24,9 @@ Icon
 Network Trash Folder
 Temporary Items
 .apdisk
+
+# Local app cache
+cache/
+
+# Rulebook conversions for reference while editing: stay local
+rules/
