@@ -1,0 +1,8 @@
+{# the GM card's lines under the abilities, as the sheet's Equipment Training & Proficiencies:
+   senses with the other passives, languages, armor, weapons and tools. Items of a .list are
+   <span>s, which default.css separates with commas; a .list without any is hidden #}
+<p><strong>{{'Monster.Senses'|l}}</strong> {% include "senses.md" data.senses %}{{'Sense.PassiveInvestigation'|l}} {{data.passiveInvestigation}}, {{'Sense.PassiveInsight'|l}} {{data.passiveInsight}}</p>
+<p class="list"><strong>{{'Monster.Languages'|l}}</strong> {% for language in data.languages %}<span>{{language|map: 'Language'}}</span>{% endfor %}</p>
+<p class="list"><strong>{{'Class.Armor'|l}}</strong> {% for armor in data.armorProficiencies %}<span>{{armor|map: 'Armor'}}</span>{% endfor %}</p>
+<p class="list"><strong>{{'Class.Weapons'|l}}</strong> {% for weapon in data.weaponProficiencies %}<span>{{weapon|map: 'Weapon'}}</span>{% endfor %}</p>
+<p class="list"><strong>{{'Class.Tools'|l}}</strong> {% for tool in data.toolProficiencies %}<span>{{tool}}</span>{% endfor %}</p>

@@ -849,3 +849,359 @@ main:is(#class, #subclass) {
     margin-top: 1rem;
   }
 }
+
+
+/******** 10. Character Card ********/
+
+/* the character's GM card (views/character.html), laid out as the 2024 character sheet: header
+   band, defense row, ability boxes with their saves and skills, then the lists. The classes here
+   (.defenses, .shield, .box, .ability-box, .checks, .mark) are the pieces the sheet will reuse,
+   so its look and the card's stay the same */
+.character-card {
+  --card-line-color: var(--primary-color);
+  --card-fill: var(--ability-cell-color);
+  --card-fill-dark: var(--ability-mod-color);
+
+  margin-bottom: var(--pico-spacing);
+  padding: 0.8571rem;
+  border: 3px double #888888;
+  border-radius: 10px;
+  background-color: #FFFEFD;
+  box-shadow: 3px 3px 3px #00000033;
+  color: var(--tint-color);
+  line-height: 1.3;
+
+  > * + * {
+    margin-top: 0.7143rem;
+  }
+
+  p {
+    margin-bottom: 0;
+  }
+
+  a {
+    color: inherit;
+  }
+
+  /* the lists' names link in the tint, the text around them in the body color */
+  .feature,
+  .details,
+  .list {
+    color: var(--text-color);
+
+    a {
+      color: var(--tint-color);
+    }
+  }
+
+  .feature + .feature {
+    margin-top: 0.4rem;
+  }
+
+  /* section headings: native "stats-section", Noto Sans 18 in capitals over a rule */
+  h3.stats-section {
+    margin: 1rem 0 0.5rem;
+    padding-bottom: 0.1rem;
+    border-bottom: 1px solid var(--card-line-color);
+    font-family: var(--pico-font-family);
+    --pico-font-size: 1.2857rem;
+    --pico-font-weight: 400;
+    --pico-line-height: 1.2;
+    text-transform: uppercase;
+    color: var(--tint-color);
+  }
+
+  /* comma separated names: features, spells, equipment, languages… */
+  .list > span + span::before {
+    content: ", ";
+  }
+
+  .list:not(:has(> span)) {
+    display: none;
+  }
+
+  p.list + p.list,
+  .details p + p {
+    margin-top: 0.2rem;
+  }
+
+  sup {
+    margin-left: 1px;
+    font-size: 0.6rem;
+    color: var(--muted-color);
+  }
+}
+
+/* header band: portrait, name over a rule, species and classes, background; level at the right */
+.character-header {
+  display: flex;
+  align-items: center;
+  gap: 0.7143rem;
+
+  .portrait {
+    flex: none;
+
+    img {
+      display: block;
+      width: 5rem;
+      height: 5rem;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--card-line-color);
+    }
+  }
+
+  hgroup {
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* native "title2": Noto Sans bold 22 in capitals, over the tint rule */
+  h1.title {
+    font-family: var(--pico-font-family);
+    --pico-font-size: 1.5714rem;
+    --pico-font-weight: 700;
+    --pico-line-height: 1.2;
+    padding-bottom: 2px;
+    border-bottom: 1.5px solid var(--tint-color);
+  }
+
+  hgroup>.subtitle:last-child,
+  .subtitle {
+    margin-top: 2px;
+    color: var(--subtitle2-color);
+    font-size: 1.0714rem;
+  }
+
+  .subtitle a,
+  .background a {
+    color: var(--tint-color);
+  }
+
+  .background {
+    margin: 0.1rem 0 0;
+    font-size: 0.9286rem;
+    color: var(--subtitle2-color);
+  }
+
+  .level {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 3.5rem;
+    padding: 0.3rem 0.4rem;
+    border: 1px solid var(--card-line-color);
+    border-radius: 8px;
+    background-color: var(--card-fill);
+
+    .value {
+      font-size: 1.7143rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .label,
+    .xp {
+      font-size: 0.7143rem;
+      text-transform: uppercase;
+      color: var(--muted-color);
+    }
+  }
+}
+
+/* the way to the sheet, once the character has one */
+.character-card .sheet-link a {
+  font-weight: 700;
+  color: var(--tint-color);
+}
+
+/* defense row: the Armor Class shield, then boxes with a small label over a value */
+.defenses {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.4286rem;
+
+  .box,
+  .shield {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0.3rem 0.35rem;
+    text-align: center;
+  }
+
+  /* the boxes share the row evenly; a long label wraps to two lines rather than the row */
+  .box {
+    flex: 1 1 4.2rem;
+    min-width: 0;
+    border: 1px solid var(--card-line-color);
+    border-radius: 6px;
+    background-color: var(--card-fill);
+  }
+
+  .label {
+    font-size: 0.7143rem;
+    line-height: 1.15;
+    text-transform: uppercase;
+    color: var(--muted-color);
+  }
+
+  .value {
+    font-size: 1.2857rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--tint-color);
+
+    small {
+      font-size: 0.8571rem;
+      font-weight: 400;
+    }
+  }
+
+  .detail {
+    font-size: 0.7857rem;
+    color: var(--subtitle2-color);
+  }
+
+  /* the hit points take the room the others leave */
+  .hit-points {
+    flex: 1.6 1 6rem;
+  }
+
+  /* Armor Class: a shield in the tint color, light text */
+  .shield {
+    flex: none;
+    width: 4.6rem;
+    padding: 0.35rem 0.3rem 0.9rem;
+    background-color: var(--tint-color);
+    clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%);
+
+    .value {
+      font-size: 1.7143rem;
+      line-height: 1;
+      color: #FFFEFD;
+    }
+
+    .label {
+      color: #EDE6D9;
+    }
+  }
+}
+
+/* the six abilities: three across, two in a narrow panel */
+.character-card .abilities {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.4286rem;
+}
+
+@container (max-width: 420px) {
+  .character-card .abilities {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* an ability: its name on a dark band, the modifier large over the score, then the saving
+   throw and the skills */
+.ability-box {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--card-line-color);
+  border-radius: 8px;
+  background-color: #FFFEFD;
+
+  h4 {
+    margin: 0;
+    padding: 0.2rem 0.4rem;
+    background-color: var(--card-fill-dark);
+    font-family: var(--pico-font-family);
+    --pico-font-size: 0.7857rem;
+    --pico-font-weight: 700;
+    --pico-line-height: 1.2;
+    text-align: center;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--tint-color);
+
+    a {
+      color: inherit;
+    }
+  }
+
+  .score {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.25rem 0 0.15rem;
+    background-color: var(--card-fill);
+
+    .modifier {
+      font-size: 1.7143rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .value {
+      padding: 0 0.35rem;
+      border: 1px solid var(--card-line-color);
+      border-radius: 999px;
+      background-color: #FFFEFD;
+      font-size: 0.8571rem;
+    }
+  }
+
+  /* saving throw, then skills: mark, bonus, name */
+  .checks {
+    margin: 0;
+    padding: 0.25rem 0.4rem 0.3rem;
+    font-size: 0.8571rem;
+    color: var(--text-color);
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      margin: 0;
+      list-style: none;
+    }
+
+    li a {
+      min-width: 1.8em;
+      font-weight: 700;
+      text-align: right;
+      color: var(--tint-color);
+    }
+
+    li.save {
+      padding-bottom: 0.15rem;
+      margin-bottom: 0.15rem;
+      border-bottom: 1px solid var(--card-fill-dark);
+    }
+  }
+}
+
+/* the proficiency mark: an empty circle; half filled, filled, or filled with a ring for expertise */
+.mark {
+  flex: none;
+  width: 0.6rem;
+  height: 0.6rem;
+  border: 1px solid var(--card-line-color);
+  border-radius: 50%;
+
+  .half > & {
+    background: linear-gradient(90deg, var(--tint-color) 50%, transparent 50%);
+  }
+
+  .proficient > & {
+    background-color: var(--tint-color);
+  }
+
+  .expertise > & {
+    background-color: var(--tint-color);
+    box-shadow: 0 0 0 1.5px #FFFEFD, 0 0 0 2.5px var(--tint-color);
+  }
+}

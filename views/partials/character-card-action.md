@@ -1,0 +1,4 @@
+{# one action on the character's GM card, as a 2024 monster action ("Melee Attack: +5, 5 ft. Hit:
+   1d8 + 3 Slashing."), included with the action as its context so the @ variables of attack and
+   damage formulas resolve (@abilityModifier, @proficiency…) #}
+***{{name}}.***{% if attackType %} *{{attackType|map: 'Attack'}}:*{% endif %}{% if attack %} [{{attack|formula|eval|signed}}](/roll/d20{{attack|formula|eval|signed}}/{{name|urlencode}}/attack){% elif savingThrow %} {{'Character.SaveDC'|l}} {{savingThrow|trim}}{{ability|uppercase|prefix: ' '}}{% endif %}{% if range %}, {{range}} ft{% endif %}{% if attackType or attack or savingThrow or range %}.{% endif %}{% if damage %} *{{'Character.Hit'|l}}:* {{damage|diceFormula}}{{damageType|map: 'Damage'|prefix: ' '}}.{% endif %}{% if descr %} {{descr}}{% endif %}

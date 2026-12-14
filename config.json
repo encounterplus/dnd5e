@@ -26,9 +26,9 @@
     },
     "Character": {
       "role": "friendly",
-      // native until the character sheet replaces views/character.json
+      // the GM card (views/character.html); the native view (views/character.json) stays for now
       "view": {
-        "renderer": "native"
+        "renderer": "html"
       },
       "collection": {
         "detail": "{% if data.species.name %}{{data.species.name}} {% elif data.race.name %}{{data.race.name}} {% endif %}{% for class in data.classes %}{{class.name}} {{class.level}}{% if forloop.last == false  %} | {% endif %}{% endfor %}",

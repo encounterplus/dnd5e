@@ -32,7 +32,7 @@ Alternatively, download `dnd5e.system` from the [latest release](https://github.
 | `config.json` | System configuration: how each entity type appears in lists and in the combat tracker |
 | `schemas/` | Model schemas: the data each entity type stores, checked on every save (`partials/common.json` holds the shared types) |
 | `forms/` | Editor forms, including the system settings (`settings.json`) |
-| `views/` | Entity views in HTML (`<type>.html`), their partials, and value transforms. The character view is still native (`character.json`) |
+| `views/` | Entity views in HTML (`<type>.html`), their partials, and value transforms. Characters open as a GM card (`character.html`); the older native character view (`character.json`) is still there |
 | `styles/` | Stylesheets of the HTML views: Pico and `default.css` |
 | `themes/`, `fonts/`, `images/`, `icons/` | Presentation assets: the native theme (forms and the character view), fonts, stat block images, icons |
 | `lang/` | Localization strings (`en.json`, `fr.json`, `sv.json`) |

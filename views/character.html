@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% block content %}
+{# The GM card: the character at a glance, laid out as the 2024 character sheet, so the sheet can
+   reuse its pieces (default.css, section 10). Derived values (level,
+   proficiency bonus, ability modifiers and saves, skill bonuses, AC, passives, spell attack and
+   DC, the sorted actions) come from views/transforms/character.json. Features, spells and
+   equipment are listed by name, linked to their entries. The native view (character.json) stays
+   until the sheet replaces this card's role. #}
+<main id="character" class="container-fluid">
+
+<section class="character-card">
+  {# the header band, as the 2024 sheet's: portrait, name, species and classes, background, then
+     level and experience #}
+  <header class="character-header">
+    {% if image or token %}
+    <a class="portrait" href="{% if image %}{{image|resolvePath}}{% else %}{{token|resolvePath}}{% endif %}" target="_blank"><img src="{% if image %}{{image|resolvePath}}{% else %}{{token|resolvePath}}{% endif %}" alt="" /></a>
+    {% endif %}
+    <hgroup>
+      <h1 class="title">{{name}}</h1>
+      <p class="subtitle">{% if data.species.name %}{% include "reference-link.html" data.species %} {% endif %}{% for class in data.classes %}{% include "reference-link.html" class %} {{class.level|default: 1}}{{class.subclass|brackets|prefix: ' '}}{% if not forloop.last %} / {% endif %}{% endfor %}</p>
+      {% if data.background.name %}<p class="background">{{'Entity.Background'|l}}: {% include "reference-link.html" data.background %}</p>{% endif %}
+    </hgroup>
+    <div class="level">
+      <span class="value">{{data.level|default: 1}}</span>
+      <span class="label">{{'Common.Level'|l}}</span>
+      {% if data.xp.current %}<span class="xp">{{data.xp.current}} {{'Common.XP'|l}}</span>{% endif %}
+    </div>
+  </header>
+
+  {% if env.sheetURL %}
+  <p class="sheet-link"><a href="{{env.sheetURL}}">{{'Character.OpenSheet'|l}}</a></p>
+  {% endif %}
+
+  {# the defense row, as the sheet's: the Armor Class shield, hit points (live through EP.bind,
+     below), hit dice when the classes carry them, then the numbers a GM asks for #}
+  <div class="defenses">
+    <div class="shield" title="{{'Common.ArmorClass'|l}}">
+      <span class="value">{{data.ac|default: 10}}</span>
+      <span class="label">{{'Common.AC'|l}}</span>
+    </div>
+    <div class="box hit-points">
+      <span class="label">{{'Common.HitPoints'|l}}</span>
+      <span class="value"><span data-text="data.hp.current">{{data.hp.current|default: 0}}</span><small> / {{data.hp.maximum|default: 0}}</small></span>
+      {% if data.hp.temporary %}<span class="detail">+<span data-text="data.hp.temporary">{{data.hp.temporary}}</span> {{'Character.Temporary'|l}}</span>{% endif %}
+    </div>
+    {% for class in data.classes %}{% if class.hd %}
+    <div class="box">
+      <span class="label">{{'Class.HitDice'|l}}</span>
+      <span class="value">{{class.level|default: 1}}d{{class.hd}}</span>
+      {% if data.classes.count > 1 %}<span class="detail">{{class.name}}</span>{% endif %}
+    </div>
+    {% endif %}{% endfor %}
+    <div class="box">
+      <span class="label">{{'Common.Initiative'|l}}</span>
+      <a class="value" href="/roll/d20{{data.initiativeBonus|default: 0|signed}}/{{'Common.Initiative'|l}}">{{data.initiativeBonus|default: 0|signed}}</a>
+    </div>
+    <div class="box">
+      <span class="label">{{'Common.Speed'|l}}</span>
+      <span class="value">{{data.species.speed.walk|default: 30|units: 'ft'}}</span>
+    </div>
+    <div class="box">
+      <span class="label">{{'Common.Size'|l}}</span>
+      <span class="value">{{data.species.size|default: 'M'}}</span>
+    </div>
+    <div class="box">
+      <span class="label">{{'Monster.ProficiencyBonus'|l}}</span>
+      <a class="value" href="/roll/{{data.proficiencyBonus|default: 2|signed}}/Proficiency">{{data.proficiencyBonus|default: 2|signed}}</a>
+    </div>
+    <div class="box">
+      <span class="label">{{'Sense.PassivePerception'|l}}</span>
+      <span class="value">{{data.passivePerception}}</span>
+    </div>
+  </div>
+
+  {# the six abilities, as the sheet's boxes: modifier, score, saving throw and the ability's
+     skills, each with its proficiency mark #}
+  <div class="abilities">
+    {% include "character-card-ability.html" data.abilities.str %}
+    {% include "character-card-ability.html" data.abilities.dex %}
+    {% include "character-card-ability.html" data.abilities.con %}
+    {% include "character-card-ability.html" data.abilities.int %}
+    {% include "character-card-ability.html" data.abilities.wis %}
+    {% include "character-card-ability.html" data.abilities.cha %}
+  </div>
+
+  {# senses, languages and training, as the sheet's Equipment Training & Proficiencies #}
+  <div class="details">
+  {% include "character-card-secondary.html" %}
+  </div>
+
+  {# actions, by activation, as the monster stat block's sections #}
+  {% if normalActions %}
+  <h3 class="stats-section">{{'Monster.Actions'|l}}</h3>
+  {% for action in normalActions %}<div class="feature">{% markdown -%}{% include "character-card-action.md" action %}{% endmarkdown %}</div>{% endfor %}
+  {% endif %}
+  {% if bonusActions %}
+  <h3 class="stats-section">{{'Monster.BonusActions'|l}}</h3>
+  {% for action in bonusActions %}<div class="feature">{% markdown -%}{% include "character-card-action.md" action %}{% endmarkdown %}</div>{% endfor %}
+  {% endif %}
+  {% if reActions %}
+  <h3 class="stats-section">{{'Monster.Reactions'|l}}</h3>
+  {% for action in reActions %}<div class="feature">{% markdown -%}{% include "character-card-action.md" action %}{% endmarkdown %}</div>{% endfor %}
+  {% endif %}
+  {% if otherActions %}
+  <h3 class="stats-section">{{'Character.OtherActions'|l}}</h3>
+  {% for action in otherActions %}<div class="feature">{% markdown -%}{% include "character-card-action.md" action %}{% endmarkdown %}</div>{% endfor %}
+  {% endif %}
+
+  {# spellcasting: each casting class's attack and DC, then the spells by level with their slots #}
+  {% if spellCasters or data.spellbook %}
+  <h3 class="stats-section">{{'Character.Spellcasting'|l}}</h3>
+  {% for caster in spellCasters %}
+  <p class="list"><strong>{{caster.name}}</strong> {{'Character.SpellAttack'|l}} <a href="/roll/d20{{caster.spellAttack|default: 0|signed}}/{{'Character.SpellAttack'|l}}">{{caster.spellAttack|default: 0|signed}}</a>, {{'Character.SpellSaveDC'|l}} {{caster.spellDC}}{{caster.spellcastingAbility|map: 'Ability'|brackets|prefix: ' '}}</p>
+  {% endfor %}
+  {% for group in data.spellbook %}
+  <p class="list"><strong>{% if group.level == 0 %}{{'Character.Cantrips'|l}}{% else %}{{group.level|map: 'SpellLevel'}}{% endif %}</strong>{% if group.spellSlots.available %} ({{group.spellSlots.available|default: 0}} {{'Character.Slots'|l}}{% if group.spellSlots.used %}, {{group.spellSlots.used}} {{'Character.Used'|l}}{% endif %}){% endif %}{% if group.pactMagic.available %} ({{group.pactMagic.available}} {{'Character.PactSlots'|l}}{% if group.pactMagic.used %}, {{group.pactMagic.used}} {{'Character.Used'|l}}{% endif %}){% endif %}
+    {% for spell in group.spells %}<span>{% include "reference-link.html" spell %}{% if spell.prepared or spell.alwaysPrepared %}<sup title="{{'Character.Prepared'|l}}">P</sup>{% endif %}</span>{% endfor %}</p>
+  {% endfor %}
+  {% endif %}
+
+  {# features by name, linked to their entries: class features up to the class level, species
+     traits, feats #}
+  {% if data.classes or data.species.traits or data.feats %}
+  <h3 class="stats-section">{{'Character.Features'|l}}</h3>
+  {% for class in data.classes %}{% if class.features %}
+  <p class="list"><strong>{{class.name}}</strong> {% for feature in class.features %}{% if feature.level <= class.level %}<span>{% if class.reference %}<a href="{{class.reference}}">{{feature.name}}</a>{% else %}{{feature.name}}{% endif %}</span>{% endif %}{% endfor %}</p>
+  {% endif %}{% endfor %}
+  {% if data.species.traits %}
+  <p class="list"><strong>{{data.species.name}}</strong> {% for feature in data.species.traits %}<span>{% if data.species.reference %}<a href="{{data.species.reference}}">{{feature.name}}</a>{% else %}{{feature.name}}{% endif %}</span>{% endfor %}</p>
+  {% endif %}
+  {% if data.feats %}
+  <p class="list"><strong>{{'Character.Feats'|l}}</strong> {% for feat in data.feats %}<span>{% include "reference-link.html" feat %}</span>{% endfor %}</p>
+  {% endif %}
+  {% endif %}
+
+  {# equipment: what is equipped, then the coins #}
+  {% if data.items.standard or data.items.container or data.currency.total %}
+  <h3 class="stats-section">{{'Character.Equipment'|l}}</h3>
+  <p class="list">{% for item in data.items.standard %}{% if item.equipped %}<span>{% if item.quantity > 1 %}{{item.quantity}} {% endif %}{% include "reference-link.html" item %}{% if item.attuned %} ({{'Character.Attuned'|l}}){% endif %}</span>{% endif %}{% endfor %}</p>
+  {% if data.currency.total %}
+  <p><strong>{{'Character.Currency'|l}}</strong> {% if data.currency.pp %}{{data.currency.pp}} pp {% endif %}{% if data.currency.gp %}{{data.currency.gp}} gp {% endif %}{% if data.currency.ep %}{{data.currency.ep}} ep {% endif %}{% if data.currency.sp %}{{data.currency.sp}} sp {% endif %}{% if data.currency.cp %}{{data.currency.cp}} cp{% endif %}</p>
+  {% endif %}
+  {% endif %}
+</section>
+
+  {% if descr %}
+  <div class="descr">
+  {{descr|md}}
+  </div>
+  {% endif %}
+
+  {% if notes %}
+  <div class="notes">
+    <h3 class="section">{{'Common.Notes'|l}}</h3>
+    {{notes|md}}
+  </div>
+  {% endif %}
+
+  {% include "footer.html" %}
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(() => {
+  // the hit points follow the entity, through the SDK (data-text); any other change made elsewhere
+  // renders <main> again. The card's texts come from the template, so it needs no labels
+  EP.configure({ labels: false })
+  EP.bind(document, EP.entity, { refresh: "main" })
+})()
+</script>
+{% endblock %}

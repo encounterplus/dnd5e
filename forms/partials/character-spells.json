@@ -70,7 +70,7 @@
               "placeholder": "—",
               "alignment": "top",
               "type": "number",
-              "attribute": "sdata.spellSlots.9.available"
+              "attribute": "data.spellSlots.9.available"
             }
           ]
         },

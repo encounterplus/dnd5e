@@ -6,7 +6,7 @@ dnd5e has shipped: a change to the shape of stored data needs a migration in `mi
 
 ## Views
 
-Every entity type renders as HTML (`config.json`: `Default.view.renderer: "html"`), except Character, which keeps its native view (`views/character.json` and the `character-*` partials) until its sheet replaces it.
+Every entity type renders as HTML (`config.json`: `Default.view.renderer: "html"`). Character renders as a GM card, `views/character.html`: laid out as the 2024 character sheet: a header band (portrait, species and classes, background, level), the defense row (Armor Class shield, hit points, initiative, speed, size, proficiency bonus, passive Perception), the six ability boxes with their saving throw and skills, then actions, spellcasting, features and equipment. The hit points are bound live through the SDK. Section 10 of `default.css` holds its pieces (`.defenses`, `.shield`, `.box`, `.ability-box`, `.mark`) so the character sheet can reuse them and look the same. Its native view (`views/character.json` and the `character-*.json` partials) stays on disk for now; switching `Character.view.renderer` back to `native` brings it back.
 
 **The look is the native views'.** `styles/default.css` reproduces `themes/default.json` value for value, because those views follow the stat blocks in the books closely. Only the structure follows Daggerheart (`base.html`, `footer.html`, the sections of `default.css`). Native sizes are points on a 14 pt body, so size n is n / 14 rem. The page keeps its light paper look in the dark appearance too, as the native views did.
 
