@@ -6,3 +6,4 @@ scripts/        export-ignore
 README.md       export-ignore
 rules/          export-ignore
 cache/          export-ignore
+PLAN.md         export-ignore

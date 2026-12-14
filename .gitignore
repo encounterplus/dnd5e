@@ -30,3 +30,6 @@ cache/
 
 # Rulebook conversions for reference while editing: stay local
 rules/
+
+# Working plan for the HTML migration: stays local
+/PLAN.md
