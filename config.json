@@ -71,6 +71,9 @@
   "statusEffects": {
     "menuProvider": ["Rule:condition"]
   },
+  "viewThemes": [
+    { "id": "night", "label": "Night (dark interface)" }
+  ],
   "dice": {
     "options": [
       { "id": "advantage", "label": "Roll.Advantage", "when": { "faces": [20] }, "transform": "advantage" },

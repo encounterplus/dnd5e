@@ -1,0 +1,50 @@
+/*
+  night view theme: the native look turned for the dark app interface. The page canvas follows the
+  interface (it colors the navigation bar), so in the light interface the theme steps aside and the
+  paper of default.css applies. Only variables, main's paper and the parchment stat block change;
+  default.css draws everything else.
+*/
+@media (prefers-color-scheme: dark) {
+
+  /* :root[…] matches the specificity of the scheme block in default.css, which sets the text and
+     link colors on :root too */
+  :root[data-view-theme="night"] {
+    /* the book's reds lifted so they read on the dark canvas: titles, headings and stat block text
+       a light brick, rules and dividers a stronger red */
+    --tint-color: #E39C84;
+    --primary-color: #C25A47;
+
+    /* body text a touch below white, less glare; greys lifted with it */
+    --text-color: #E6DFD1;
+    --muted-color: #A39A8C;
+    --subtitle2-color: #B8AE9F;
+    --bg-color: #24201C;
+
+    --table-row-color: #C25A4733;
+    --class-row-color: #84A5D62E;
+
+    /* the 2024 stat block and the character card: a dark panel, the ability cells two steps lighter */
+    --panel-color: #26211D;
+    --panel-border-color: #6E665D;
+    --panel-shadow-color: #00000066;
+    --ability-cell-color: #352E29;
+    --ability-mod-color: #433A33;
+    --blockquote-color: #E39C841A;
+
+    --pico-color: var(--text-color);
+    --pico-muted-color: var(--muted-color);
+
+    /* the dark canvas shows through instead of the paper */
+    main {
+      background: none;
+    }
+
+    /* the 2014 parchment: the paper and its fades multiplied into dark brown, so the grain still
+       shows; the gold bars stay as they are */
+    .stat-block.parchment,
+    main#vehicle .stat-block.parchment {
+      background-color: #2E2823;
+      background-blend-mode: multiply;
+    }
+  }
+}

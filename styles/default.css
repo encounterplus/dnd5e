@@ -111,6 +111,13 @@
   /* the 2024 ability table's cells (views/partials/monster-ability-scores-compact.json) */
   --ability-cell-color: #EDE6D9;
   --ability-mod-color: #DED4CC;
+
+  /* statBlockStyles.clean: the near white panel and its grey double border, also the character
+     card's; blockQuoteStyles.default: the tinted background */
+  --panel-color: #FFFEFD;
+  --panel-border-color: #888888;
+  --panel-shadow-color: #00000033;
+  --blockquote-color: #58180D1A;
 }
 
 
@@ -298,7 +305,7 @@ blockquote {
   border: none;
   border-top: 3px solid var(--text-color);
   border-bottom: 3px solid var(--text-color);
-  background-color: #58180D1A;
+  background-color: var(--blockquote-color);
   font-style: normal;
 }
 
@@ -595,11 +602,11 @@ footer {
 /* statBlockStyles.clean (2024): near white, a double grey border with rounded corners, a soft
    shadow down and right */
 .stat-block.clean {
-  padding: 0 0.8571rem 0.4286rem;  /* [0, 12, 6, 12] */
-  border: 3px double #888888;
+  padding: 0.8rem;  /* [0, 12, 6, 12] */
+  border: 3px double var(--panel-border-color);
   border-radius: 10px;
-  background-color: #FFFEFD;
-  box-shadow: 3px 3px 3px #00000033;
+  background-color: var(--panel-color);
+  box-shadow: 3px 3px 3px var(--panel-shadow-color);
 
   /* title2 over a rectangle divider over subtitle2, token 64 at the right */
   .entity-header {
@@ -864,10 +871,10 @@ main:is(#class, #subclass) {
 
   margin-bottom: var(--pico-spacing);
   padding: 0.8571rem;
-  border: 3px double #888888;
+  border: 3px double var(--panel-border-color);
   border-radius: 10px;
-  background-color: #FFFEFD;
-  box-shadow: 3px 3px 3px #00000033;
+  background-color: var(--panel-color);
+  box-shadow: 3px 3px 3px var(--panel-shadow-color);
   color: var(--tint-color);
   line-height: 1.3;
 
@@ -1082,11 +1089,11 @@ main:is(#class, #subclass) {
     .value {
       font-size: 1.7143rem;
       line-height: 1;
-      color: #FFFEFD;
+      color: var(--panel-color);
     }
 
     .label {
-      color: #EDE6D9;
+      color: var(--ability-cell-color);
     }
   }
 }
@@ -1111,7 +1118,7 @@ main:is(#class, #subclass) {
   overflow: hidden;
   border: 1px solid var(--card-line-color);
   border-radius: 8px;
-  background-color: #FFFEFD;
+  background-color: var(--panel-color);
 
   h4 {
     margin: 0;
@@ -1149,7 +1156,7 @@ main:is(#class, #subclass) {
       padding: 0 0.35rem;
       border: 1px solid var(--card-line-color);
       border-radius: 999px;
-      background-color: #FFFEFD;
+      background-color: var(--panel-color);
       font-size: 0.8571rem;
     }
   }
@@ -1202,6 +1209,6 @@ main:is(#class, #subclass) {
 
   .expertise > & {
     background-color: var(--tint-color);
-    box-shadow: 0 0 0 1.5px #FFFEFD, 0 0 0 2.5px var(--tint-color);
+    box-shadow: 0 0 0 1.5px var(--panel-color), 0 0 0 2.5px var(--tint-color);
   }
 }

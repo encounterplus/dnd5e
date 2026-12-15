@@ -33,3 +33,6 @@ rules/
 
 # Working plan for the HTML migration: stays local
 /PLAN.md
+
+# Notes for Claude Code: stay local
+/CLAUDE.md
