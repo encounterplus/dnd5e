@@ -22,6 +22,7 @@
 
     --table-row-color: #C25A4733;
     --class-row-color: #84A5D62E;
+    --gold-color: #C99B2E;
 
     /* the 2024 stat block and the character card: a dark panel, the ability cells two steps lighter */
     --panel-color: #26211D;
@@ -37,6 +38,11 @@
     /* the dark canvas shows through instead of the paper */
     main {
       background: none;
+    }
+
+    /* the spell's area shape is black line art: inverted to about the text color */
+    main#spell .primary img[src*="/aoe/"] {
+      filter: invert(0.9);
     }
 
     /* the 2014 parchment: the paper and its fades multiplied into dark brown, so the grain still

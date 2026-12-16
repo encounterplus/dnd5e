@@ -164,6 +164,7 @@
   /* tableStyles */
   --table-row-color: #9C2B1B33;   /* default */
   --class-row-color: #84A5D633;   /* class: odd rows */
+  --gold-color: #F2BF41;          /* the class core traits frame and the heading2 rule */
 
   /* the 2024 ability table's cells (views/partials/monster-ability-scores-compact.json) */
   --ability-cell-color: #EDE6D9;
@@ -249,7 +250,12 @@ a {
 
 /******** 5. Typography ********/
 
-/* markdown headings: native heading1–heading6, the heading font in the tint color, capitals to heading4 */
+/* markdown headings: native heading1–heading6, the heading font in the tint color. In small capitals,
+   as the books set them: the font draws them for lower case, so no text-transform (capitals would
+   hide them) and no font-variant-caps (it would fake them).
+   Sizes are a scale of their own, not the native points: small capitals read smaller than capitals
+   at the same size, so the levels sit a step above the native ones and h6 doesn't drop below the
+   body size */
 h1,
 h2,
 h3,
@@ -263,50 +269,47 @@ h6 {
 }
 
 h1 {
-  --pico-font-size: 1.7857rem;  /* 25 */
-  --pico-typography-spacing-top: 0.8rem;
-  text-transform: uppercase;
+  --pico-font-size: 2rem;
+  --pico-typography-spacing-top: 1.2rem;
 }
 
-/* heading2 has a divider under it */
+/* heading2 has a gold rule under it, the color of the class core traits frame. Line height 1 and
+   no padding keep the rule close: the font reserves room below the baseline for descenders, which
+   its small capitals hardly use */
 h2 {
-  --pico-font-size: 1.5714rem;  /* 22 */
+  --pico-font-size: 1.7rem;
   --pico-typography-spacing-top: 1.2rem;
-  text-transform: uppercase;
-  padding-bottom: 0.15rem;
-  border-bottom: 1px solid var(--primary-color);
+  --pico-line-height: 1;
+  padding-bottom: 0;
+  border-bottom: 2px solid var(--gold-color);
 }
 
 h3 {
-  --pico-font-size: 1.4286rem;  /* 20 */
+  --pico-font-size: 1.5rem;
   --pico-typography-spacing-top: 1rem;
-  text-transform: uppercase;
 }
 
 h4 {
-  --pico-font-size: 1.2857rem;  /* 18 */
+  --pico-font-size: 1.3rem;
   --pico-typography-spacing-top: 0.8rem;
-  text-transform: uppercase;
 }
 
 h5 {
-  --pico-font-size: 1.2143rem;  /* 17 */
+  --pico-font-size: 1.15rem;
   --pico-typography-spacing-top: 0.6rem;
 }
 
 h6 {
-  --pico-font-size: 0.9286rem;  /* 13 */
+  --pico-font-size: 1rem;
   --pico-typography-spacing-top: 0.5rem;
 }
 
-/* the entity's name: native "title", the heading font 28 in capitals */
+/* the entity's name: native "title", the heading font in small capitals */
 h1.title {
-  --pico-font-size: 1.9rem;
+  --pico-font-size: 2.2rem;
   --pico-line-height: 1.1;
   --pico-typography-spacing-top: 0;
   margin-bottom: 0;
-  /* text-transform: uppercase; */
-  text-decoration: sm;
   color: var(--tint-color);
 
   a {
@@ -819,12 +822,26 @@ footer {
 /* spell: casting time, range, components and duration above the divider */
 main#spell .primary {
   margin-bottom: 0;
+
+  /* the area shape after the range, 18 high as in the native view. Its height attribute loses to
+     Pico's img { height: auto }, so the 100 px icon would show at full size */
+  img[src*="/aoe/"] {
+    height: 1.2857rem;
+    width: auto;
+    vertical-align: text-bottom;
+  }
 }
 
 /* class: the core traits table, then features by level; subclasses fold out */
 main#class {
+  /* in a gold frame with rounded corners; separate borders, as collapsed ones can't be rounded */
   .core-traits {
     margin: 0.5714rem 0;
+    padding: 0.3rem;
+    border: 2px solid var(--gold-color);
+    border-radius: 8px;
+    border-collapse: separate;
+    border-spacing: 0;
 
     td:first-child {
       font-weight: 700;
@@ -852,8 +869,7 @@ main#class {
 
     summary {
       font-family: var(--heading-font-family);
-      font-size: 1.2857rem;
-      text-transform: uppercase;
+      font-size: 1.5rem;  /* as h3 */
       color: var(--tint-color);
 
       .source {
@@ -1059,6 +1075,7 @@ main:is(#class, #subclass) {
     --pico-line-height: 1.2;
     padding-bottom: 2px;
     border-bottom: 1.5px solid var(--tint-color);
+    text-transform: uppercase;
   }
 
   hgroup>.subtitle:last-child,

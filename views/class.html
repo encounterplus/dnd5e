@@ -48,7 +48,7 @@
   {% endif %}
 
   {% if data.spellcasting.levels %}
-  <h3 class="section">{{'Class.SpellcastingRules'|l}}</h3>
+  <h2>{{'Class.SpellcastingRules'|l}}</h2>
   <div class="table-responsive">
   <table class="spell-slots">
     <thead>
@@ -82,7 +82,7 @@
   {% endif %}
 
   {% if data.features %}
-  <h3 class="section">{{'Class.ClassFeatures'|l}}</h3>
+  <h2>{{'Class.ClassFeatures'|l}}</h2>
   <p>{% for part in 'Class.YouGainFollowingClassFeatures'|l|split:"@name" %}{{part}}{% if not forloop.last %}{{name}}{% endif %}{% endfor %}</p>
 
   {% for feature in data.features %}
@@ -101,7 +101,7 @@
   {# subclasses: stored with the class name, with or without its source #}
   {% query subclasses entity="Subclass" filter="data.class ==[c] $nameWithSource OR data.class ==[c] $name" %}
   {% if subclasses %}
-  <h3 class="section">{{'Entity.Subclass.many'|l}}</h3>
+  <h2>{{'Entity.Subclass.many'|l}}</h2>
   {% for subclass in subclasses %}
   <details class="subclass">
     <summary>{{subclass.name}}{% if subclass.source %}<span class="source">{{subclass.source}}</span>{% endif %}</summary>
