@@ -212,7 +212,6 @@
 
 /* bgImage: paper behind the content only, as tall as the content; below it the canvas shows */
 main {
-  padding: var(--pico-spacing);
   color: var(--text-color);
   background-color: var(--bg-color);
   background-image: url("../images/paper.jpg");
@@ -224,6 +223,18 @@ main {
 
   /* views size their parts to the panel they're shown in, as the native -compact views did */
   container-type: inline-size;
+}
+
+/* padding 16, 12 at compact width (phones, Daggerheart's breakpoint). main.container-fluid to
+   outrank Pico's .container-fluid and body > main paddings */
+main.container-fluid {
+  padding: var(--pico-spacing);
+}
+
+@media (max-width: 475.98px) {
+  main.container-fluid {
+    padding: 0.8571rem;
+  }
 }
 
 /* body size is not calculated properly without this */
@@ -556,6 +567,12 @@ footer {
     margin-top: 0.5714rem;
   }
 
+  /* the dividers too: hr.triangle and hr.rectangle (section 7) set margin: 0, which outranks the
+     rule above */
+  > hr:is(.triangle, .rectangle) {
+    margin-top: 0.5714rem;
+  }
+
   p {
     margin-bottom: 0;
   }
@@ -658,10 +675,6 @@ footer {
   /* the token, 70 high */
   .entity-header {
     margin-bottom: 0;
-  }
-
-  .entity-header + hr.triangle {
-    margin-top: 0.5714rem;
   }
 }
 
