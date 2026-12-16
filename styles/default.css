@@ -23,7 +23,7 @@
 
 /******** 1. Fonts ********/
 /* Noto Sans 2.015 (notofonts/latin-greek-cyrillic, the unhinted static TTFs), SIL Open Font
-   License 1.1, see fonts/OFL.txt. Every weight has real small capitals (OpenType smcp), which the
+   License 1.1, see fonts/NotoSans-OFL.txt. Every weight has real small capitals (OpenType smcp), which the
    stat block titles and headings use. ?v= is the font version: a new font file needs a new URL,
    the servers let clients cache static files for a long time */
 
@@ -97,6 +97,37 @@
   font-style: italic;
 }
 
+/* titles and headings: Mr Eaves Small Caps (Remake) 1.009, Solbera's and Ners' free stand-in for
+   the books' Mrs Eaves Small Caps (github.com/jonathonf/solbera-dnd-fonts), CC BY-SA 4.0, see
+   fonts/MrEavesSmallCaps-LICENSE.txt. It draws small capitals in place of lower case, so it needs
+   no OpenType feature; one weight, no italic */
+@font-face {
+  font-family: "Mr Eaves Small Caps";
+  src: url("../fonts/MrEavesSmallCaps.otf?v=1.009") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+}
+
+/* the fallback for the characters Mr Eaves lacks (Czech letters, Œ, the en dash): EB Garamond
+   1.003 (google/fonts), SIL Open Font License 1.1, see fonts/EBGaramond-OFL.txt. Variable weight
+   400–800. Its small capitals are switched on here, in the font face, so lower case falls back to
+   small capitals too and no other font in a heading is touched */
+@font-face {
+  font-family: "EB Garamond";
+  src: url("../fonts/EBGaramond.ttf?v=1.003") format("truetype");
+  font-weight: 400 800;
+  font-style: normal;
+  font-feature-settings: "smcp";
+}
+
+@font-face {
+  font-family: "EB Garamond";
+  src: url("../fonts/EBGaramond-Italic.ttf?v=1.003") format("truetype");
+  font-weight: 400 800;
+  font-style: italic;
+  font-feature-settings: "smcp";
+}
+
 
 /******** 2. Variables ********/
 
@@ -118,8 +149,9 @@
   /* prevent horizontal bounce */
   overscroll-behavior-x: none;
 
-  /* titles and headings: Hoefler Text ships with Apple platforms, the web client falls back */
-  --heading-font-family: "Hoefler Text", "HoeflerText-Regular", "Iowan Old Style", Georgia, serif;
+  /* titles and headings: Mr Eaves Small Caps as in the books, EB Garamond for what it lacks
+     (section 1). The native views use Hoefler Text, which has small capitals CSS can't reach */
+  --heading-font-family: "Mr Eaves Small Caps", "EB Garamond", Georgia, serif;
 
   /* themes/default.json */
   --tint-color: #58180D;          /* tintColor: titles, headings, stat block text, links */
@@ -206,7 +238,7 @@ a {
 
 /******** 5. Typography ********/
 
-/* markdown headings: native heading1–heading6, Hoefler Text in the tint color, capitals to heading4 */
+/* markdown headings: native heading1–heading6, the heading font in the tint color, capitals to heading4 */
 h1,
 h2,
 h3,
@@ -256,13 +288,14 @@ h6 {
   --pico-typography-spacing-top: 0.5rem;
 }
 
-/* the entity's name: native "title", Hoefler Text 28 in capitals */
+/* the entity's name: native "title", the heading font 28 in capitals */
 h1.title {
-  --pico-font-size: 2rem;
+  --pico-font-size: 1.9rem;
   --pico-line-height: 1.1;
   --pico-typography-spacing-top: 0;
   margin-bottom: 0;
-  text-transform: uppercase;
+  /* text-transform: uppercase; */
+  text-decoration: sm;
   color: var(--tint-color);
 
   a {
@@ -589,7 +622,7 @@ footer {
 /* statBlockStyles.default (2014): parchment (paper3.png) with its top and bottom fades
    (top.png, bottom.png) and a gold bar (bar.jpg) along the top and bottom edges */
 .stat-block.parchment {
-  padding: var(--pico-spacing);
+  padding: 1rem;
   background:
     url("../images/top.png") center top / 100% 60px no-repeat,
     url("../images/bottom.png") center bottom / 100% 60px no-repeat,
@@ -615,10 +648,11 @@ footer {
     bottom: -3px;
   }
 
+  /* in small capitals: the heading font draws them for lower case. No font-variant-caps, which
+     would shrink its capitals into fake small capitals, as Mr Eaves has no OpenType smcp */
   h1.title {
-    --pico-font-size: 1.8rem;
+    --pico-font-size: 2rem;
     text-transform: none;
-    font-variant-caps: small-caps;
   }
 
   /* the token, 70 high */
