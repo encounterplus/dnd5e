@@ -22,54 +22,79 @@
  */
 
 /******** 1. Fonts ********/
+/* Noto Sans 2.015 (notofonts/latin-greek-cyrillic, the unhinted static TTFs), SIL Open Font
+   License 1.1, see fonts/OFL.txt. Every weight has real small capitals (OpenType smcp), which the
+   stat block titles and headings use. ?v= is the font version: a new font file needs a new URL,
+   the servers let clients cache static files for a long time */
 
 @font-face {
   font-family: "Noto Sans";
-  src: url("../fonts/NotoSans-Regular.ttf") format("truetype");
+  src: url("../fonts/NotoSans-Thin.ttf?v=2.015") format("truetype");
+  font-weight: 100;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "Noto Sans";
+  src: url("../fonts/NotoSans-ThinItalic.ttf?v=2.015") format("truetype");
+  font-weight: 100;
+  font-style: italic;
+}
+
+@font-face {
+  font-family: "Noto Sans";
+  src: url("../fonts/NotoSans-Regular.ttf?v=2.015") format("truetype");
   font-weight: 400;
   font-style: normal;
 }
 
 @font-face {
   font-family: "Noto Sans";
-  src: url("../fonts/NotoSans-Italic.ttf") format("truetype");
+  src: url("../fonts/NotoSans-Italic.ttf?v=2.015") format("truetype");
   font-weight: 400;
   font-style: italic;
 }
 
 @font-face {
   font-family: "Noto Sans";
-  src: url("../fonts/NotoSans-Medium.ttf") format("truetype");
+  src: url("../fonts/NotoSans-Medium.ttf?v=2.015") format("truetype");
   font-weight: 500;
   font-style: normal;
 }
 
 @font-face {
   font-family: "Noto Sans";
-  src: url("../fonts/NotoSans-MediumItalic.ttf") format("truetype");
+  src: url("../fonts/NotoSans-MediumItalic.ttf?v=2.015") format("truetype");
   font-weight: 500;
   font-style: italic;
 }
 
 @font-face {
   font-family: "Noto Sans";
-  src: url("../fonts/NotoSans-Bold.ttf") format("truetype");
+  src: url("../fonts/NotoSans-Bold.ttf?v=2.015") format("truetype");
   font-weight: 700;
   font-style: normal;
 }
 
 @font-face {
   font-family: "Noto Sans";
-  src: url("../fonts/NotoSans-BoldItalic.ttf") format("truetype");
+  src: url("../fonts/NotoSans-BoldItalic.ttf?v=2.015") format("truetype");
   font-weight: 700;
   font-style: italic;
 }
 
 @font-face {
   font-family: "Noto Sans";
-  src: url("../fonts/NotoSans-Black.ttf") format("truetype");
+  src: url("../fonts/NotoSans-Black.ttf?v=2.015") format("truetype");
   font-weight: 900;
   font-style: normal;
+}
+
+@font-face {
+  font-family: "Noto Sans";
+  src: url("../fonts/NotoSans-BlackItalic.ttf?v=2.015") format("truetype");
+  font-weight: 900;
+  font-style: italic;
 }
 
 
@@ -555,7 +580,8 @@ footer {
     --pico-font-size: 1.2857rem;
     --pico-font-weight: 400;
     --pico-line-height: 1.2;
-    text-transform: uppercase;
+    text-transform: none;
+    font-variant: small-caps;
     color: var(--tint-color);
   }
 }
@@ -568,7 +594,7 @@ footer {
     url("../images/top.png") center top / 100% 60px no-repeat,
     url("../images/bottom.png") center bottom / 100% 60px no-repeat,
     url("../images/paper3.png") repeat;
-  box-shadow: 0 0 4px rgb(0 0 0 / 0.25);
+  box-shadow: 0 0 0.5rem rgb(0 0 0 / 0.5);
 
   &::before,
   &::after {
@@ -576,9 +602,9 @@ footer {
     position: absolute;
     left: -2px;
     right: -2px;
-    height: 5px;
+    height: 0.45rem;
     background: url("../images/bar.jpg") center / cover;
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+    border: 2px solid black;
   }
 
   &::before {
@@ -587,6 +613,12 @@ footer {
 
   &::after {
     bottom: -3px;
+  }
+
+  h1.title {
+    --pico-font-size: 1.8rem;
+    text-transform: none;
+    font-variant-caps: small-caps;
   }
 
   /* the token, 70 high */
@@ -602,7 +634,7 @@ footer {
 /* statBlockStyles.clean (2024): near white, a double grey border with rounded corners, a soft
    shadow down and right */
 .stat-block.clean {
-  padding: 0.8rem;  /* [0, 12, 6, 12] */
+  padding: 0.4rem 0.6rem;  /* [0, 12, 6, 12] */
   border: 3px double var(--panel-border-color);
   border-radius: 10px;
   background-color: var(--panel-color);
@@ -619,12 +651,20 @@ footer {
     }
   }
 
-  /* native "title2": Noto Sans bold 22 in capitals */
+  /* native "title2": Noto Sans bold 22 in small capitals, as the 2024 stat block */
   h1.title {
     font-family: var(--pico-font-family);
-    --pico-font-size: 1.5714rem;
+    --pico-font-size: 1.6rem;
     --pico-font-weight: 700;
     --pico-line-height: 1.2;
+    text-transform: none;
+    font-variant-caps: small-caps;
+  }
+
+  /* section headings (Traits, Actions…) in small capitals too, not upper case */
+  h3.stats-section {
+    text-transform: none;
+    font-variant-caps: small-caps;
   }
 
   hgroup hr.rectangle {
@@ -669,8 +709,8 @@ footer {
     }
 
     .ability > * {
-      padding: 2px 0;
       background-color: var(--ability-cell-color);
+      padding: 4px 0px;
     }
 
     .ability > :nth-child(n+3) {
@@ -678,8 +718,9 @@ footer {
     }
 
     .ability > :first-child {
-      padding-right: 4px;
+      /* padding-right: 4px; */
       font-weight: 700;
+      /* font-variant-caps: small-caps; */
     }
 
     /* native "stats-label-small": Noto Sans 10, grey */
