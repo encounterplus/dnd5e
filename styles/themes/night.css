@@ -35,8 +35,9 @@
     --pico-color: var(--text-color);
     --pico-muted-color: var(--muted-color);
 
-    /* the dark canvas shows through instead of the paper */
-    main {
+    /* the dark canvas shows through instead of the paper; the character sheet has it on the page */
+    main,
+    &.character-sheet {
       background: none;
     }
 

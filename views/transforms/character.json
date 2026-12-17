@@ -2,7 +2,8 @@
   // resolve data references
   "references": [
     "data.items",
-    "data.spells"
+    "data.spells",
+    "data.classes"
   ],
   // define global modifiers
   "modifiers": [
@@ -232,6 +233,23 @@
     {
       "data.vision.dark.radius.minimum": 0,
       "data.vision.dark.radius.maximum": "#{{data.senses.darkvision}}",
+    },
+    // SHEET: what the sheet (sheets/default) can't render itself, Markdown with its dice links,
+    // and the inventory and spells as stored, before the card's sections replace them. Templates
+    // use the filters directly
+    {
+      "sheet.items": { "attribute": "data.items", "map": { "descrHTML": "{% if self.descr %}{{self.descr|md}}{% else %}{{self.definition.descr|md}}{% endif %}" } },
+      "sheet.spells": { "attribute": "data.spells", "map": { "descrHTML": "{% if self.descr %}{{self.descr|md}}{% else %}{{self.definition.descr|md}}{% endif %}" } },
+      // the class's hit die: its copy's, else its library entry's
+      "sheet.classes": { "attribute": "data.classes", "map": { "hitDie": "#{% if self.hd %}{{self.hd}}{% else %}{{self.definition.data.hd|default: 8}}{% endif %}", "definition": null } },
+      // every class's features in one list, class by class: the sheet splits it by the counts
+      "sheet.classFeatures": { "attribute": "data.classes.features", "map": { "textHTML": "{{self.text|md}}" } },
+      "data.species.traits": { "attribute": "data.species.traits", "map": { "textHTML": "{{self.text|md}}" } },
+      "data.background.entries": { "attribute": "data.background.entries", "map": { "textHTML": "{{self.text|md}}" } },
+      "data.feats": { "attribute": "data.feats", "map": { "descrHTML": "{{self.descr|md}}" } },
+      "data.actions": { "attribute": "data.actions", "map": { "descrHTML": "{{self.descr|md}}" } },
+      "data.backgroundHTML": "{{data.background.descr|md}}",
+      "notesHTML": "{{notes|md}}"
     },
     // CLEANUP
     {

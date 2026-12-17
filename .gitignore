@@ -36,3 +36,6 @@ rules/
 
 # Notes for Claude Code: stay local
 /CLAUDE.md
+
+# Sheet build tooling: each sheet with a package.json installs its own; its dist/ is committed
+sheets/*/node_modules/

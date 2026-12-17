@@ -26,9 +26,11 @@
     },
     "Character": {
       "role": "friendly",
-      // the GM card (views/character.html); the native view (views/character.json) stays for now
+      // opens as the GM card (views/character.html), whose "Open Sheet" link opens sheets/default;
+      // the native view (views/character.json) stays for now
       "view": {
-        "renderer": "html"
+        "renderer": "html",
+        "sheet": "default"
       },
       "collection": {
         "detail": "{% if data.species.name %}{{data.species.name}} {% elif data.race.name %}{{data.race.name}} {% endif %}{% for class in data.classes %}{{class.name}} {{class.level}}{% if forloop.last == false  %} | {% endif %}{% endfor %}",

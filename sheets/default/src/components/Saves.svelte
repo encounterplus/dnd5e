@@ -1,0 +1,30 @@
+<script lang="ts">
+  import type { Character, CharacterSnapshot } from '../lib/character'
+  import { set } from '../lib/change'
+  import { label, t, tf } from '../lib/labels'
+  import { abilities, d20, nextProficiency, signed } from '../lib/rules'
+  import RollLink from '../lib/RollLink.svelte'
+
+  let { character, snapshot }: { character: Character, snapshot: CharacterSnapshot } = $props()
+
+  const data = $derived(snapshot.model.data)
+  const view = $derived(snapshot.view.data)
+</script>
+
+<!-- the saving throws: the mark cycles the proficiency, the bonus rolls -->
+<section class="box saves">
+  <h3>{t('Character.SavingThrows')}</h3>
+  <ul class="checks">
+    {#each abilities as key}
+      {@const proficiency = data.abilities?.[key]?.savingThrow?.proficiency}
+      {@const name = label('Ability', key)}
+      <li class={proficiency}>
+        <button class="mark" aria-label={tf('Character.ProficiencyOf', { name, level: proficiency ? label('ProficiencyLevel', proficiency) : t('Common.None') })}
+          title={proficiency ? label('ProficiencyLevel', proficiency) : t('Common.None')}
+          onclick={() => set(character, `data.abilities.${key}.savingThrow.proficiency`, nextProficiency(proficiency))}></button>
+        <span class="name">{name}</span>
+        <RollLink formula={d20(view.abilities?.[key]?.savingThrow?.bonus)} label={tf('Character.NameSave', { name })} type="save">{signed(view.abilities?.[key]?.savingThrow?.bonus)}</RollLink>
+      </li>
+    {/each}
+  </ul>
+</section>

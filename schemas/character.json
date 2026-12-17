@@ -1,0 +1,243 @@
+// The character: what forms/character.json edits and the sheet (sheets/default) writes back.
+//
+// dnd5e has shipped, so this describes the shape characters already have: the keys the form and
+// the native view (views/character.json) wrote. Keys added for the sheet (inspiration, exhaustion,
+// deathSaves, the hit dice spent, the story fields) are new and optional, so nothing needs a
+// migration. Reshaping any existing key does.
+//
+// Only what the player or the GM writes is declared. Values the transform derives (level,
+// ability values and modifiers, saving throw and skill bonuses, AC, initiative, passives, the
+// spellbook) come from views/transforms/character.json. ac, initiativeBonus, proficiencyBonus,
+// the passives, an ability's value and a bonus are overrides: set, they replace what the
+// transform derives.
+{
+  "defs": {
+    // an ability score, as forms/partials/character-ability.json writes it
+    "AbilityScore": {
+      "base": { "type": "integer", "min": 1, "max": 30 },
+      "otherBonus": "integer",
+      "value": { "type": "integer", "min": 1, "max": 30 },
+      "savingThrow": {
+        "properties": {
+          "otherBonus": "integer",
+          "bonus": "integer",
+          "proficiency": "ProficiencyLevel"
+        }
+      }
+    },
+
+    // a skill, as forms/partials/character-skill.json writes it; ability replaces the skill's own
+    "SkillScore": {
+      "otherBonus": "integer",
+      "bonus": "integer",
+      "proficiency": "ProficiencyLevel",
+      "ability": "Ability"
+    },
+
+    // spell slots of one level: what the class gives and how many are spent
+    "Slots": {
+      "available": { "type": "integer", "min": 0 },
+      "used": { "type": "integer", "min": 0 }
+    },
+
+    // a use limit, as imported actions carry it (the native view ticks numberUsed)
+    "LimitedUse": {
+      "maxUses": { "type": "integer", "min": 0 },
+      "numberUsed": { "type": "integer", "min": 0 },
+      "resetOn": "limitedUseResetType"
+    },
+
+    // an action, as forms/partials/character-action.json writes it. attack and damage are
+    // formulas with the transform's variables (@abilityModifier + @proficiency), savingThrow the
+    // DC of a spell attack
+    "Action": {
+      "name": "string",
+      "descr": "text",
+      "attackType": "Attack",
+      "attack": "string",
+      "savingThrow": "string",
+      "damage": "string",
+      "damageType": "Damage",
+      "ability": "Ability",
+      "proficiency": "ProficiencyLevel",
+      "activation": "Activation",
+      "range": "string",
+      "reference": "url",
+      "limitedUse": "LimitedUse"
+    }
+  },
+
+  "data": {
+    // EXPERIENCE: the level is the sum of the class levels
+    "xp": { "properties": { "current": { "type": "integer", "min": 0 } } },
+
+    // HIT POINTS: the combatant bar reads data.hp (config.json)
+    "hp": {
+      "properties": {
+        "current": "integer",
+        "maximum": { "type": "integer", "min": 0 },
+        "temporary": { "type": "integer", "min": 0 }
+      }
+    },
+
+    // OVERRIDES of derived values, set in the form
+    "ac": "integer",
+    "initiativeBonus": "integer",
+    "proficiencyBonus": "integer",
+    "passivePerception": "integer",
+    "passiveInvestigation": "integer",
+    "passiveInsight": "integer",
+
+    // ORIGIN: copies, see custom.map in forms/character.json
+    "species": {
+      "ref": "Species",
+      "properties": {
+        "descr": "text",
+        "size": "Size",
+        "speed": "Speed",
+        "traits": ["Feature"],
+        "modifiers": ["Modifier"]
+      }
+    },
+    // the 2014 race, moved to species by migrations/0.9.13.js; kept so old data still saves
+    "race": {
+      "ref": "Race",
+      "properties": {
+        "descr": "text",
+        "size": "Size",
+        "speed": "Speed",
+        "traits": ["Feature"],
+        "modifiers": ["Modifier"]
+      }
+    },
+    "background": {
+      "ref": "Background",
+      "properties": {
+        "descr": "text",
+        "entries": ["Feature"]
+      }
+    },
+    // hd: the hit die, when the copy carries it (the transform falls back to the class's);
+    // hitDiceSpent: the sheet's, spent on short rests and regained on a long one
+    "classes": [{
+      "ref": "Class",
+      "properties": {
+        "descr": "text",
+        "level": { "type": "integer", "min": 1, "max": 20 },
+        "subclass": "string",
+        "hd": "HitDie",
+        "hitDiceSpent": { "type": "integer", "min": 0 },
+        "features": ["ClassFeature"],
+        "castSpells": "boolean",
+        "prepareSpells": "boolean",
+        "spellcastingAbility": "Ability"
+      }
+    }],
+    "feats": [{
+      "ref": "Feat",
+      "properties": {
+        "descr": "text",
+        "modifiers": ["Modifier"]
+      }
+    }],
+
+    // ABILITIES AND SKILLS
+    "abilities": { "map": "AbilityScore", "keys": "Ability" },
+    "skills": { "map": "SkillScore", "keys": "Skill" },
+    "senses": "Senses",
+
+    // PROFICIENCIES. Tools aren't a types.json set: free text
+    "armorProficiencies": ["Armor"],
+    "weaponProficiencies": ["Weapon"],
+    "toolProficiencies": ["string"],
+    "languages": ["Language"],
+
+    // ACTIONS: the form's; the transform adds the equipped weapons' attacks
+    "actions": ["Action"],
+
+    // INVENTORY: a tree, as the form's tree list stores it (containers hold items through
+    // parentId). The transform resolves each copy's library entry (`definition`)
+    "currency": {
+      "properties": {
+        "cp": { "type": "integer", "min": 0 },
+        "sp": { "type": "integer", "min": 0 },
+        "ep": { "type": "integer", "min": 0 },
+        "gp": { "type": "integer", "min": 0 },
+        "pp": { "type": "integer", "min": 0 }
+      }
+    },
+    "items": {
+      "type": [{
+        "ref": "Item",
+        "properties": {
+          "descr": "text",
+          "quantity": { "type": "integer", "min": 0 },
+          "charges": { "type": "integer", "min": 0 },
+          "equipped": "boolean",
+          "attuned": "boolean",
+          "ignoreWeight": "boolean"
+        }
+      }],
+      "tree": true
+    },
+
+    // SPELLS: slots by level, keys "1"–"9" as forms/partials/character-spells.json writes them
+    "spellSlots": { "map": "Slots" },
+    "pactMagic": {
+      "properties": {
+        "available": { "type": "integer", "min": 0 },
+        "used": { "type": "integer", "min": 0 },
+        "level": { "type": "integer", "min": 1, "max": 9 }
+      }
+    },
+    "spells": [{
+      "ref": "Spell",
+      "properties": {
+        "descr": "text",
+        "level": "SpellLevel",
+        "source": "string",
+        "prepared": "boolean",
+        "alwaysPrepared": "boolean",
+        "spellSlot": "boolean",
+        "countsAsKnownSpell": "boolean",
+        "castOnlyAsRitual": "boolean"
+      }
+    }],
+
+    // PLAY STATE: new with the sheet
+    "inspiration": "boolean",
+    "exhaustion": { "type": "integer", "min": 0, "max": 6 },
+    "deathSaves": {
+      "properties": {
+        "successes": { "type": "integer", "min": 0, "max": 3 },
+        "failures": { "type": "integer", "min": 0, "max": 3 }
+      }
+    },
+
+    // STORY: new with the sheet, the printed sheets' details, personality and backstory
+    "player": "string",
+    "alignment": "Alignment",
+    "appearance": {
+      "properties": {
+        "gender": "string",
+        "age": "string",
+        "height": "string",
+        "weight": "string",
+        "eyes": "string",
+        "skin": "string",
+        "hair": "string",
+        "text": "text"
+      }
+    },
+    "personality": {
+      "properties": {
+        "traits": "text",
+        "ideals": "text",
+        "bonds": "text",
+        "flaws": "text"
+      }
+    },
+    "backstory": "text",
+    "allies": "text"
+  }
+}

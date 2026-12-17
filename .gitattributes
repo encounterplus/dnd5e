@@ -8,3 +8,13 @@ CLAUDE.md       export-ignore
 rules/          export-ignore
 cache/          export-ignore
 PLAN.md         export-ignore
+
+# Sheet sources: the app serves only each sheet's sheet.json and dist/
+sheets/*/src/               export-ignore
+sheets/*/index.html         export-ignore
+sheets/*/README.md          export-ignore
+sheets/*/package.json       export-ignore
+sheets/*/package-lock.json  export-ignore
+sheets/*/svelte.config.js   export-ignore
+sheets/*/tsconfig.json      export-ignore
+sheets/*/vite.config.ts     export-ignore
