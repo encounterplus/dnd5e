@@ -83,7 +83,8 @@
             "map": {
               "descr": "descr",
               "modifiers": "modifiers",
-              "actions": "data.actions"
+              "actions": "data.actions",
+              "spells": "data.spells"
             },
           },
         },

@@ -84,6 +84,7 @@
           "charges": "data.charges",
           "recharge": "data.recharge",
           "actions": "data.actions",
+          "spells": "data.spells",
           "modifiers": "modifiers"
         }
       },

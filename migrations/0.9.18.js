@@ -1,5 +1,5 @@
-// 0.9.18: a character's copies hold their own values, and the actions their traits, features and
-// feats grant.
+// 0.9.18: a character's copies hold their own values, and the actions and spells their traits,
+// features and feats grant.
 //
 // Items, spells and classes on a character used to keep little more than their name, reference
 // and description, and the transform read the rest (type, armor class, weight, damage, school,
@@ -18,7 +18,7 @@ var ITEM_KEYS = [
   "type", "typeDetail", "rarity", "attunement", "attunementDetail", "value", "weight",
   "ac", "acBonus", "stealth", "str",
   "properties", "mastery", "weaponCategory", "dmg1", "dmg2", "dmgType", "range",
-  "attackBonus", "damageBonus", "container", "capacity", "charges", "recharge", "actions"
+  "attackBonus", "damageBonus", "container", "capacity", "charges", "recharge", "actions", "spells"
 ]
 var SPELL_KEYS = [
   "level", "school", "activation", "rangeType", "range", "rangeUnits", "areaEffectShape",
@@ -80,18 +80,18 @@ function fillSpell(spell) {
   return changed
 }
 
-// gives each of a copy's traits or features the actions its namesake in the entry grants, when
-// it has none: they were copied before traits and features carried actions
-function fillActions(copies, sources) {
+// gives each of a copy's traits or features the key (actions, spells) its namesake in the entry
+// has, when it has none: they were copied before traits and features granted actions and spells
+function fillGranted(copies, sources, key) {
   if (!Array.isArray(copies) || !Array.isArray(sources)) return false
   var changed = false
   for (var i = 0; i < copies.length; i++) {
     var copy = copies[i]
-    if (!copy || typeof copy !== "object" || has(copy.actions)) continue
+    if (!copy || typeof copy !== "object" || has(copy[key])) continue
     for (var j = 0; j < sources.length; j++) {
       var source = sources[j]
-      if (source && source.name === copy.name && (source.level || 1) === (copy.level || 1) && source.actions && source.actions.length) {
-        copy.actions = source.actions
+      if (source && source.name === copy.name && (source.level || 1) === (copy.level || 1) && source[key] && source[key].length) {
+        copy[key] = source[key]
         changed = true
         break
       }
@@ -108,20 +108,28 @@ function fillClass(cls) {
 
   if (fillKey(cls, "hd", source.hd)) changed = true
   if (fillKey(cls, "spellcastingAbility", source.spellcasting && source.spellcasting.ability)) changed = true
-  if (fillActions(cls.features, source.features)) changed = true
+  if (fillGranted(cls.features, source.features, "actions")) changed = true
   return changed
 }
 
 function fillSpecies(species) {
   var entry = entryOf(species)
   if (!entry) return false
-  return fillActions(species.traits, (entry.data || {}).traits)
+  var traits = (entry.data || {}).traits
+  var changed = false
+  if (fillGranted(species.traits, traits, "actions")) changed = true
+  if (fillGranted(species.traits, traits, "spells")) changed = true
+  return changed
 }
 
 function fillFeat(feat) {
   var entry = entryOf(feat)
   if (!entry) return false
-  return fillKey(feat, "actions", (entry.data || {}).actions)
+  var source = entry.data || {}
+  var changed = false
+  if (fillKey(feat, "actions", source.actions)) changed = true
+  if (fillKey(feat, "spells", source.spells)) changed = true
+  return changed
 }
 
 function fillList(list, fill) {

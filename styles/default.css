@@ -2094,12 +2094,14 @@ main:is(#class, #subclass) {
 
   /* striped by item or action, not by row: each is a tbody, its row and its description */
   &.items tbody tr:nth-child(odd),
-  &.actions tbody tr:nth-child(odd) {
+  &.actions tbody tr:nth-child(odd),
+  &.granted tbody tr:nth-child(odd) {
     background-color: transparent;
   }
 
   &.items tbody:nth-of-type(odd) tr,
-  &.actions tbody:nth-of-type(odd) tr {
+  &.actions tbody:nth-of-type(odd) tr,
+  &.granted tbody:nth-of-type(odd) tr {
     background-color: var(--table-row-color);
   }
 

@@ -7,12 +7,45 @@
     "text": "text"
   },
 
-  // a species trait: its text, and the actions it grants (a Dragonborn's Breath Weapon), as
-  // forms/partials/species-trait.json writes it
+  // a species trait: its text, and the actions and spells it grants (a Dragonborn's Breath
+  // Weapon), as forms/partials/species-trait.json writes it
   "Trait": {
     "name": "string",
     "text": "text",
-    "actions": ["Action"]
+    "actions": ["Action"],
+    "spells": ["GrantedSpell"]
+  },
+
+  // a spell an item, a species trait or a feat lets the character cast, as
+  // forms/partials/granted-spell.json writes it: a copy of the spell's values, as a character's
+  // spells keep them, and what casting it takes. charges: the item's charges it spends (Wand of
+  // Fireballs: 1); limitedUse: uses of its own (1/Long Rest); minLevel: the character level it
+  // needs (a Tiefling's Darkness: 5). saveDC and attackBonus when the source fixes them (an
+  // item's "save DC 15"), else ability when it names one, else the character's spellcasting
+  "GrantedSpell": {
+    "name": "string",
+    "reference": "url",
+    "descr": "text",
+    "level": "SpellLevel",
+    "charges": { "type": "integer", "min": 0 },
+    "limitedUse": "LimitedUse",
+    "minLevel": { "type": "integer", "min": 1, "max": 20 },
+    "saveDC": { "type": "integer", "min": 0 },
+    "attackBonus": "integer",
+    "ability": "Ability",
+    "school": "SpellSchool",
+    "activation": "Activation",
+    "rangeType": "SpellRange",
+    "range": { "type": "number", "min": 0 },
+    "rangeUnits": "string",
+    "areaEffectShape": "AreaEffectShape",
+    "areaEffectSize": { "type": "number", "min": 0 },
+    "components": ["SpellComponent"],
+    "componentsDetail": "string",
+    "durationType": "SpellDuration",
+    "duration": { "type": "integer", "min": 0 },
+    "durationUnit": "SpellDurationUnit",
+    "ritual": "boolean"
   },
 
   // a use limit: how many, how many spent, and what brings them back. maxUsesFormula, when set,

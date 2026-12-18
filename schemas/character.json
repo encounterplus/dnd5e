@@ -114,7 +114,8 @@
       "properties": {
         "descr": "text",
         "modifiers": ["Modifier"],
-        "actions": ["Action"]
+        "actions": ["Action"],
+        "spells": ["GrantedSpell"]
       }
     }],
 
@@ -159,6 +160,7 @@
           "chargesUsed": { "type": "integer", "min": 0 },
           "recharge": "string",
           "actions": ["Action"],
+          "spells": ["GrantedSpell"],
           "equipped": "boolean",
           "attuned": "boolean",
           "ignoreWeight": "boolean",

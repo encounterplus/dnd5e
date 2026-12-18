@@ -1,0 +1,92 @@
+// a spell an item, species trait or feat grants, as schemas/partials/common.json declares
+// GrantedSpell: the spell's values come from the library when it's picked; these say what casting
+// it takes
+{
+  "sections": [
+    {
+      "type": "group",
+      "fields": [
+        {
+          "placeholder": "Common.Name",
+          "attribute": "name"
+        },
+        {
+          "title": "GrantedSpell.CastAt",
+          "type": "picker",
+          "attribute": "level",
+          "attributeType": "SpellLevel"
+        },
+        {
+          "title": "GrantedSpell.MinLevel",
+          "type": "number",
+          "placeholder": "1",
+          "attribute": "minLevel"
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "title": "GrantedSpell.Cost",
+      "fields": [
+        {
+          "title": "GrantedSpell.Charges",
+          "type": "number",
+          "attribute": "charges"
+        },
+        {
+          "title": "Action.MaxUses",
+          "type": "number",
+          "attribute": "limitedUse.maxUses"
+        },
+        {
+          "title": "Action.MaxUsesFormula",
+          "placeholder": "@data.proficiencyBonus",
+          "attribute": "limitedUse.maxUsesFormula"
+        },
+        {
+          "title": "Action.ResetOn",
+          "type": "picker",
+          "attribute": "limitedUse.resetOn",
+          "attributeType": "limitedUseResetType",
+          "visibleIf": "{% if limitedUse.maxUses or limitedUse.maxUsesFormula %}true{% endif %}"
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "title": "Character.Spellcasting",
+      "fields": [
+        {
+          "title": "Character.SpellSaveDC",
+          "type": "number",
+          "placeholder": "Default",
+          "attribute": "saveDC"
+        },
+        {
+          "title": "Character.SpellAttack",
+          "type": "number",
+          "placeholder": "Default",
+          "attribute": "attackBonus"
+        },
+        {
+          "title": "Common.Ability",
+          "type": "picker",
+          "attribute": "ability",
+          "attributeType": "Ability"
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "title": "Reference",
+      "fields": [
+        {
+          "title": "Reference",
+          "type": "reference",
+          "attribute": "reference",
+          "attributeType": "Spell"
+        }
+      ]
+    }
+  ]
+}

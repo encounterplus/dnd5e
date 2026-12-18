@@ -18,6 +18,15 @@
   // the spells with their description as HTML (the transform's sheet.spells), in stored order
   const resolved = $derived(sheetList(snapshot, 'spells'))
 
+  // the spells the character's items, species traits and feats grant (the transform's
+  // grantedSpells), by source
+  const granted = $derived<any[]>((snapshot.view.grantedSpells as any[]) ?? [])
+  const grantedBySource = $derived.by(() => {
+    const bySource = new Map<string, any[]>()
+    for (const spell of granted) bySource.set(spell.source ?? '', [...(bySource.get(spell.source ?? '') ?? []), spell])
+    return [...bySource.entries()]
+  })
+
   const levels = [1, 2, 3, 4, 5, 6, 7, 8, 9]
   const slotLevels = $derived(levels.filter((level) => (data.spellSlots?.[level]?.available ?? 0) > 0))
 
@@ -158,3 +167,57 @@
     <p class="empty">{t('Character.NoSpells')}</p>
   {/each}
 </section>
+
+<!-- what each granted spell takes: the item's charges (Cast spends them), uses of its own, or
+     nothing (at will); its DC and attack are the source's, else the character's -->
+{#if granted.length}
+  <section class="box">
+    <h3>{t('Character.GrantedSpells')}</h3>
+    {#each grantedBySource as [source, spells] (source)}
+      <h4>{source}</h4>
+      <div class="table-responsive">
+        <table class="spells granted">
+          <thead>
+            <tr>
+              <th>{t('Common.Name')}</th>
+              <th>{t('Common.Time')}</th>
+              <th>{t('Common.Range')}</th>
+              <th>{t('Character.HitDC')}</th>
+              <th>{t('GrantedSpell.Cost')}</th>
+            </tr>
+          </thead>
+          {#each spells as spell (spell.path)}
+            <tbody>
+              <tr>
+                <td>
+                  <strong><Reference entry={spell} /></strong>
+                  <small>{properties(spell.level ? tf('Character.LevelN', { level: spell.level }) : t('SpellLevel.Cantrip'), spell.school ? label('SpellSchool', spell.school) : '')}</small>
+                </td>
+                <td>{castingTime(spell)}</td>
+                <td>{range(spell)}</td>
+                <td>
+                  {t('Character.SaveDC')} {spell.saveDC}
+                  · <RollLink formula={d20(spell.attackBonus)} label={spell.name} type="attack">{signed(spell.attackBonus)}</RollLink>
+                </td>
+                <td class="cost">
+                  {#if spell.charges && spell.sourcePath}
+                    {@const left = (spell.sourceCharges ?? 0) - (spell.sourceChargesUsed ?? 0)}
+                    <button class="outline small" disabled={left < spell.charges} title={tf('Character.CastCost', { count: spell.charges })}
+                      onclick={() => character.increment(`${spell.sourcePath}.chargesUsed`, spell.charges).catch(() => {})}>{t('Character.Cast')}</button>
+                    <small>{tf('Character.ChargesShort', { left, count: spell.sourceCharges ?? 0 })}</small>
+                  {:else if spell.limitedUse?.maxUses}
+                    <Pips value={spell.limitedUse.numberUsed} boxes={spell.limitedUse.maxUses} label={t('Character.Uses')}
+                      onchange={(count) => set(character, `${spell.path}.limitedUse.numberUsed`, count)} />
+                    {#if spell.limitedUse.resetOn}<small>{label('limitedUseResetType', spell.limitedUse.resetOn)}</small>{/if}
+                  {:else}
+                    {t('Character.AtWill')}
+                  {/if}
+                </td>
+              </tr>
+            </tbody>
+          {/each}
+        </table>
+      </div>
+    {/each}
+  </section>
+{/if}

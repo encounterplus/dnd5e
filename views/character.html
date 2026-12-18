@@ -106,8 +106,9 @@
   {% for action in otherActions %}<div class="feature">{% markdown -%}{% include "character-card-action.md" action %}{% endmarkdown %}</div>{% endfor %}
   {% endif %}
 
-  {# spellcasting: each casting class's attack and DC, then the spells by level with their slots #}
-  {% if spellCasters or data.spellbook %}
+  {# spellcasting: each casting class's attack and DC, then the spells by level with their slots,
+     then the spells items, species traits and feats grant, with their DC and cost #}
+  {% if spellCasters or data.spellbook or grantedSpells %}
   <h3 class="stats-section">{{'Character.Spellcasting'|l}}</h3>
   {% for caster in spellCasters %}
   <p class="list"><strong>{{caster.name}}</strong> {{'Character.SpellAttack'|l}} <a href="/roll/d20{{caster.spellAttack|default: 0|signed}}/{{'Character.SpellAttack'|l}}">{{caster.spellAttack|default: 0|signed}}</a>, {{'Character.SpellSaveDC'|l}} {{caster.spellDC}}{{caster.spellcastingAbility|map: 'Ability'|brackets|prefix: ' '}}</p>
@@ -115,6 +116,9 @@
   {% for group in data.spellbook %}
   <p class="list"><strong>{% if group.level == 0 %}{{'Character.Cantrips'|l}}{% else %}{{group.level|map: 'SpellLevel'}}{% endif %}</strong>{% if group.spellSlots.available %} ({{group.spellSlots.available|default: 0}} {{'Character.Slots'|l}}{% if group.spellSlots.used %}, {{group.spellSlots.used}} {{'Character.Used'|l}}{% endif %}){% endif %}{% if group.pactMagic.available %} ({{group.pactMagic.available}} {{'Character.PactSlots'|l}}{% if group.pactMagic.used %}, {{group.pactMagic.used}} {{'Character.Used'|l}}{% endif %}){% endif %}
     {% for spell in group.spells %}<span>{% include "reference-link.html" spell %}{% if spell.prepared or spell.alwaysPrepared %}<sup title="{{'Character.Prepared'|l}}">P</sup>{% endif %}</span>{% endfor %}</p>
+  {% endfor %}
+  {% for spell in grantedSpells %}
+  <p class="list"><strong>{{spell.source}}</strong> <span>{% include "reference-link.html" spell %} ({{'Character.SaveDC'|l}} {{spell.saveDC}}{% if spell.charges %}, {{spell.charges}} {% if spell.charges == 1 %}{{'Character.Charge'|l}}{% else %}{{'Character.ChargesLower'|l}}{% endif %}{% elif spell.limitedUse.maxUses %}, {{spell.limitedUse.maxUses}}/{{spell.limitedUse.resetOn|map: 'limitedUseResetType'}}{% endif %})</span></p>
   {% endfor %}
   {% endif %}
 

@@ -2,7 +2,8 @@
   "data": {
     "category": "FeatCategory",
     "prerequisite": "string",
-    // the actions it grants
-    "actions": ["Action"]
+    // the actions and spells it grants
+    "actions": ["Action"],
+    "spells": ["GrantedSpell"]
   }
 }

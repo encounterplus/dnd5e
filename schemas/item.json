@@ -35,8 +35,10 @@
     // whose charges are rolled when it's found (Luck Blade: 1d3) has none until they're entered
     "charges": { "type": "integer", "min": 0 },
     "recharge": "string",
-    // the actions it grants while in use (a Bag of Tricks' Magic action)
+    // the actions and spells it grants while in use (a Bag of Tricks' Magic action, a Wand of
+    // Fireballs' Fireball)
     "actions": ["Action"],
+    "spells": ["GrantedSpell"],
     "container": "boolean",
     // lb
     "capacity": { "type": "integer", "min": 0 },

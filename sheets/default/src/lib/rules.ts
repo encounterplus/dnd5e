@@ -43,9 +43,12 @@ export function nextProficiency(current?: ProficiencyLevel | string): Proficienc
 
 // ACTIONS
 
-/** An action's formula with its `@` variables (the transform's: @abilityModifier, @proficiency…) filled in. */
+/**
+ * An action's formula with its `@` variables (the transform's: @abilityModifier, @proficiency,
+ * @cantripDice…) filled in; braces end a name before what follows it, `@{cantripDice}d10`.
+ */
 export function fillFormula(formula: string | undefined, action: Record<string, any>) {
-  return (formula ?? '').replace(/@(\w+)/g, (_, name) => String(Number(action[name] ?? 0) || 0))
+  return (formula ?? '').replace(/@\{?(\w+)\}?/g, (_, name) => String(Number(action[name] ?? 0) || 0))
 }
 
 /** The value of `+ - * /` arithmetic over whole numbers, or `null` for anything else (dice). */
@@ -123,15 +126,15 @@ export function heal(data: Draft, amount: number) {
 // RESTS
 
 /**
- * Every action the character stores: its own, and those its items, feats, species traits and
- * class features grant (the transform gathers the same ones).
+ * Everything with uses the character stores: its own actions, and the actions and spells its
+ * items, feats, species traits and class features grant (the transform gathers the same ones).
  */
-function storedActions(data: Draft) {
+function storedActions(data: Draft): { limitedUse?: { numberUsed?: number, resetOn?: string } }[] {
   return [
     ...(data.actions ?? []),
-    ...(data.items ?? []).flatMap((item) => item.actions ?? []),
-    ...(data.feats ?? []).flatMap((feat) => feat.actions ?? []),
-    ...(data.species?.traits ?? []).flatMap((trait) => trait.actions ?? []),
+    ...(data.items ?? []).flatMap((item) => [...(item.actions ?? []), ...(item.spells ?? [])]),
+    ...(data.feats ?? []).flatMap((feat) => [...(feat.actions ?? []), ...(feat.spells ?? [])]),
+    ...(data.species?.traits ?? []).flatMap((trait) => [...(trait.actions ?? []), ...(trait.spells ?? [])]),
     ...(data.classes ?? []).flatMap((entry) => (entry.features ?? []).flatMap((feature) => feature.actions ?? []))
   ]
 }

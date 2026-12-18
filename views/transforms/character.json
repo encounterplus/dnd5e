@@ -126,6 +126,55 @@
       },
     },
     {
+      // the spells the character's things grant (parents, as their actions below): items in use,
+      // with the item's path and charges, which casting spends; species traits and feats once the
+      // character's level reaches the spell's minLevel
+      "itemSpells": {
+        "attribute": "data.items.spells",
+        "parents": true,
+        "map": {
+          "source": "{{self.parent.name}}",
+          "sourcePath": "{{self.parent.path}}",
+          "sourceCharges": "#{{self.parent.charges|default: 0}}",
+          "sourceChargesUsed": "#{{self.parent.chargesUsed|default: 0}}"
+        },
+        "filter": "parent.parentId == nil and parent.equipped != false and (parent.attunement != true or parent.attuned == true)"
+      },
+      "traitSpells": {
+        "attribute": "data.species.traits.spells",
+        "parents": true,
+        "map": { "source": "{{self.parent.name}}" },
+        "filter": "minLevel == nil or minLevel <= $data.level"
+      },
+      "featSpells": {
+        "attribute": "data.feats.spells",
+        "parents": true,
+        "map": { "source": "{{self.parent.name}}" },
+        "filter": "minLevel == nil or minLevel <= $data.level"
+      },
+    },
+    {
+      "grantedSpells": {
+        "merge": [
+          "itemSpells",
+          "traitSpells",
+          "featSpells",
+        ]
+      }
+    },
+    {
+      // a granted spell's DC and attack: the source's own, else from its ability, else the first
+      // casting class's; uses from a formula as an action's
+      "grantedSpells": {
+        "attribute": "grantedSpells",
+        "map": {
+          "saveDC": "#{% if self.saveDC %}{{self.saveDC}}{% elif self.ability %}8 + {{data.abilities[self.ability].modifier|default: 0}} + {{data.proficiencyBonus|default: 2}}{% elif spellCasters.first %}{{spellCasters.first.spellDC}}{% else %}8 + {{data.proficiencyBonus|default: 2}}{% endif %}",
+          "attackBonus": "#{% if self.attackBonus %}{{self.attackBonus}}{% elif self.ability %}{{data.abilities[self.ability].modifier|default: 0}} + {{data.proficiencyBonus|default: 2}}{% elif spellCasters.first %}{{spellCasters.first.spellAttack}}{% else %}{{data.proficiencyBonus|default: 2}}{% endif %}",
+          "limitedUse.maxUses": "{% if self.limitedUse.maxUsesFormula %}#{{self.limitedUse.maxUsesFormula|formula}}{% endif %}"
+        }
+      }
+    },
+    {
       // custom spellbook organization
       "data.spellbook": {
         "attribute": "data.spells",
@@ -261,6 +310,9 @@
           "proficiency": "#{{data.proficiencyBonus}}",
           "proficiencyHalf": "#floor({{data.proficiencyBonus}} / 2)",
           "abilityModifier": "#{{data.abilities[self.ability].modifier}}",
+          // dice by character level, as cantrips scale: 1, 2 at level 5, 3 at 11, 4 at 17
+          // (Breath Weapon: @{cantripDice}d10)
+          "cantripDice": "#floor(({{data.level|default: 1}} + 7) / 6)",
           // uses from a formula of the character's values (Breath Weapon: @data.proficiencyBonus)
           "limitedUse.maxUses": "{% if self.limitedUse.maxUsesFormula %}#{{self.limitedUse.maxUsesFormula|formula}}{% endif %}",
         }
@@ -315,6 +367,9 @@
       "classFeatureActions": {},
       "traitActions": {},
       "featActions": {},
+      "itemSpells": {},
+      "traitSpells": {},
+      "featSpells": {},
       "data.spells": {},
       // "data.items": {},
       // "data.actions": {},
