@@ -184,9 +184,21 @@
           "attribute": "quantity",
         },
         {
-          "title": "Charges",
+          "title": "Item.Charges",
           "type": "number",
           "attribute": "charges",
+        },
+        {
+          "title": "Item.ChargesUsed",
+          "type": "number",
+          "attribute": "chargesUsed",
+          "visibleIf": "{{charges}}",
+        },
+        {
+          "title": "Item.Recharge",
+          "type": "text",
+          "attribute": "recharge",
+          "visibleIf": "{{charges}}",
         },
       ]
     },
@@ -248,6 +260,8 @@
           "container": "data.container",
           "capacity": "data.capacity",
           "ignoreWeight": "data.ignoreWeight",
+          "charges": "data.charges",
+          "recharge": "data.recharge",
           "modifiers": "modifiers"
         }
       },

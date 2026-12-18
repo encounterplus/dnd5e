@@ -157,6 +157,11 @@
       },
     },
     {
+      // the items as stored, with their description as HTML, for the sheet (sheet.items): here,
+      // since the next group turns data.items into sections
+      "sheet.items": { "attribute": "data.items", "map": { "descrHTML": "{{self.descr|md}}" } },
+    },
+    {
       // items transform to sections
       "data.items": {
         "attribute": "data.items",
@@ -246,10 +251,9 @@
       "data.vision.dark.radius.maximum": "#{{data.senses.darkvision}}",
     },
     // SHEET: what the sheet (sheets/default) can't render itself, Markdown with its dice links,
-    // and the inventory and spells as stored, before the card's sections replace them. Templates
-    // use the filters directly
+    // and the spells as stored, before the cleanup below removes them (sheet.items is made before
+    // the items transform, under ITEMS). Templates use the filters directly
     {
-      "sheet.items": { "attribute": "data.items", "map": { "descrHTML": "{{self.descr|md}}" } },
       "sheet.spells": { "attribute": "data.spells", "map": { "descrHTML": "{{self.descr|md}}" } },
       // the class's hit die, as its copy holds it
       "sheet.classes": { "attribute": "data.classes", "map": { "hitDie": "#{{self.hd|default: 8}}" } },

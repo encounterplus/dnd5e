@@ -2087,10 +2087,63 @@ main:is(#class, #subclass) {
     width: 4rem;
   }
 
-  /* an item's Move menu and remove button, side by side */
-  .items td.row-actions {
-    white-space: nowrap;
-    text-align: right;
+  /* an item's row centred on its name and line; opening it adds a row under it, so it stays put */
+  &.items td {
+    vertical-align: middle;
+  }
+
+  /* striped by item, not by row: each item is a tbody, its row and its opened details */
+  &.items tbody tr:nth-child(odd) {
+    background-color: transparent;
+  }
+
+  &.items tbody:nth-of-type(odd) tr {
+    background-color: var(--table-row-color);
+  }
+
+  &.items tr.detail td {
+    padding-bottom: 0.5rem;
+  }
+
+  /* the name and its line, the arrow beside them; the whole cell opens the item */
+  &.items td.name.expandable {
+    cursor: pointer;
+  }
+
+  &.items .name-line {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+
+    > div {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+
+  &.items .expand {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    margin: 0;
+    padding: 0;
+    border: none;
+    cursor: pointer;
+    background: var(--pico-icon-chevron) center / 1rem auto no-repeat;
+    transform: rotate(-90deg);
+    transition: transform var(--pico-transition);
+  }
+
+  &.items tr.open .expand {
+    transform: none;
+  }
+
+  /* an item's Move menu and remove button, on one line */
+  &.items .row-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.1rem;
   }
 }
 
@@ -2122,6 +2175,11 @@ main:is(#class, #subclass) {
   &:focus-within {
     color: var(--tint-color);
   }
+}
+
+/* a magic item's charges, under its name whether it's open or not */
+#character.sheet .magic-item .uses {
+  margin: 0.2rem 0 0;
 }
 
 #character.sheet .uses {
@@ -2228,7 +2286,8 @@ main:is(#class, #subclass) {
 }
 
 #character.sheet .feature + .feature,
-#character.sheet .feat-row + .feat-row {
+#character.sheet .feat-row + .feat-row,
+#character.sheet .magic-item + .magic-item {
   margin-top: 0.3rem;
   padding-top: 0.3rem;
   border-top: 1px solid var(--ability-mod-color);

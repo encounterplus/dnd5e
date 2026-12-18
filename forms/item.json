@@ -48,6 +48,22 @@
       ]
     },
     {
+      "type": "group",
+      "fields": [
+        {
+          "title": "Item.Charges",
+          "type": "number",
+          "attribute": "data.charges"
+        },
+        {
+          "title": "Item.Recharge",
+          "type": "text",
+          "attribute": "data.recharge",
+          "visibleIf": "{{data.charges}}"
+        }
+      ]
+    },
+    {
       "title": "Item.ArmorProperties",
       "type": "group",
       "visibleIf": "data.type == 'armor' or data.type == 'lightArmor' or data.type == 'mediumArmor' or data.type == 'heavyArmor' or data.type == 'shield'",

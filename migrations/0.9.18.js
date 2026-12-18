@@ -17,7 +17,7 @@ var ITEM_KEYS = [
   "type", "typeDetail", "rarity", "attunement", "attunementDetail", "value", "weight",
   "ac", "acBonus", "stealth", "str",
   "properties", "mastery", "weaponCategory", "dmg1", "dmg2", "dmgType", "range",
-  "attackBonus", "damageBonus", "container", "capacity"
+  "attackBonus", "damageBonus", "container", "capacity", "charges", "recharge"
 ]
 var SPELL_KEYS = [
   "level", "school", "activation", "rangeType", "range", "rangeUnits", "areaEffectShape",

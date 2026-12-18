@@ -179,7 +179,10 @@
         "properties": {
           "descr": "text",
           "quantity": { "type": "integer", "min": 0 },
+          // the most charges, copied from the entry like recharge; chargesUsed the ones spent
           "charges": { "type": "integer", "min": 0 },
+          "chargesUsed": { "type": "integer", "min": 0 },
+          "recharge": "string",
           "equipped": "boolean",
           "attuned": "boolean",
           "ignoreWeight": "boolean",

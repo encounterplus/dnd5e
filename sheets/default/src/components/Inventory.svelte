@@ -1,9 +1,11 @@
 <script lang="ts">
+  import { SvelteSet } from 'svelte/reactivity'
   import { change, set } from '../lib/change'
   import { sheetList, type Character, type CharacterSnapshot } from '../lib/character'
   import { label, properties, t, tf } from '../lib/labels'
   import { addFromLibrary, addToContainer, copyKeys } from '../lib/library'
   import { coins } from '../lib/rules'
+  import Charges from '../lib/Charges.svelte'
   import Markdown from '../lib/Markdown.svelte'
   import Reference from '../lib/Reference.svelte'
   import RemoveButton from '../lib/RemoveButton.svelte'
@@ -104,6 +106,23 @@
   const unattuned = $derived(attunable.filter(({ item }) => !item.attuned))
   const freeSlots = $derived(Math.max(0, attunementLimit - attuned.length))
 
+  // the items opened to show their description and charges, by path
+  const opened = new SvelteSet<string>()
+  const toggle = (path: string) => (opened.has(path) ? opened.delete(path) : opened.add(path))
+
+  /** Opens or closes an item from a click on its name cell, but not from its name's link or arrow. */
+  function toggleFrom(event: MouseEvent, path: string) {
+    if (!(event.target as Element).closest('a, .expand')) toggle(path)
+  }
+
+  /** The arrow from the keyboard, as a button would. */
+  function toggleKey(event: KeyboardEvent, path: string) {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+      toggle(path)
+    }
+  }
+
   /** Attunes the item an empty slot's menu picked, and resets the menu. */
   function attune(event: Event) {
     const menu = event.currentTarget as HTMLSelectElement
@@ -129,64 +148,81 @@
           <th class="narrow"></th>
         </tr>
       </thead>
-      <tbody>
-        {#each list as entry (entry.path)}
-          {@const item = entry.item}
-          {@const targets = destinations(item)}
-          <tr class:equipped={!inContainer && item.equipped}>
+      <!-- an item per tbody: its row, then its description and charges when opened, in a row of
+           their own so the item's row doesn't move; the rows are striped by item -->
+      {#each list as entry (entry.path)}
+        {@const item = entry.item}
+        {@const targets = destinations(item)}
+        {@const expandable = !!(item.descrHTML?.trim() || item.charges)}
+        {@const open = expandable && opened.has(entry.path)}
+        <tbody>
+          <tr class:equipped={!inContainer && item.equipped} class:open>
             {#if !inContainer}
               <td class="narrow">
                 <input type="checkbox" aria-label={t('Character.Equipped')} use:EP.field={{ store: character, path: `${entry.path}.equipped` }}>
               </td>
             {/if}
-            <td class="name">
-              {#snippet title()}
-                <strong><Reference entry={item} /></strong>
-                <small>{properties(item.type ? label('ItemType', item.type) : '', item.rarity && item.rarity !== 'common' ? label('ItemRarity', item.rarity) : '', item.attunement ? t(item.attuned ? 'Character.AttunedLabel' : 'Item.RequiresAttunement') : '')}</small>
-              {/snippet}
-              <!-- the description opens under the name; an item without one doesn't expand -->
-              {#if item.descrHTML?.trim()}
-                <details>
-                  <summary>{@render title()}</summary>
-                  <Markdown html={item.descrHTML} />
-                </details>
-              {:else}
-                {@render title()}
-              {/if}
+            <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+            <td class="name" class:expandable onclick={expandable ? (event) => toggleFrom(event, entry.path) : undefined}>
+              <div class="name-line">
+                <div>
+                  <strong><Reference entry={item} /></strong>
+                  <small>{properties(item.type ? label('ItemType', item.type) : '', item.rarity && item.rarity !== 'common' ? label('ItemRarity', item.rarity) : '', item.attunement ? t(item.attuned ? 'Character.AttunedLabel' : 'Item.RequiresAttunement') : '', item.charges ? tf('Character.ChargesShort', { left: item.charges - (item.chargesUsed ?? 0), count: item.charges }) : '')}</small>
+                </div>
+                {#if expandable}
+                  <!-- not a <button>: the sheet's fieldset disables those for a viewer who can't
+                       write, and opening an item changes nothing -->
+                  <span class="expand" role="button" tabindex="0" aria-expanded={open} aria-label={tf(open ? 'Character.HideDetails' : 'Character.ShowDetails', { name: item.name ?? '' })}
+                    onclick={() => toggle(entry.path)} onkeydown={(event) => toggleKey(event, entry.path)}></span>
+                {/if}
+              </div>
             </td>
             <td class="narrow">
               <!-- library copies come without a quantity: one -->
               <input type="number" class="quantity" min="0" placeholder="1" aria-label={t('Common.Quantity')} use:EP.field={{ store: character, path: `${entry.path}.quantity` }}>
             </td>
             <td class="narrow">{item.weight ? `${item.weight} lb.` : '—'}</td>
-            <td class="narrow row-actions">
-              {#if targets.length || inContainer}
-                <!-- an icon with the menu laid over it, unseen: a tap opens the system's menu -->
-                <span class="move" title={tf('Character.MoveItem', { name: item.name ?? '' })}>
-                  <!-- the icon: Lucide's folder-input (ISC) -->
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M2 9V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-1" />
-                    <path d="M2 13h10" />
-                    <path d="m9 16 3-3-3-3" />
-                  </svg>
-                  <select aria-label={tf('Character.MoveItem', { name: item.name ?? '' })} onchange={(event) => move(entry, event)}>
-                    <option value="">{t('Character.MoveTo')}</option>
-                    {#if inContainer}
-                      <option value="loose">{t('Character.Equipment')}</option>
-                    {/if}
-                    {#each targets as target (target.path)}
-                      <option value={target.item.id}>{target.item.name}</option>
-                    {/each}
-                  </select>
-                </span>
-              {/if}
-              <RemoveButton name={item.name} onremove={() => remove(entry)} />
+            <td class="narrow">
+              <div class="row-actions">
+                {#if targets.length || inContainer}
+                  <!-- an icon with the menu laid over it, unseen: a tap opens the system's menu -->
+                  <span class="move" title={tf('Character.MoveItem', { name: item.name ?? '' })}>
+                    <!-- the icon: Lucide's folder-input (ISC) -->
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M2 9V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-1" />
+                      <path d="M2 13h10" />
+                      <path d="m9 16 3-3-3-3" />
+                    </svg>
+                    <select aria-label={tf('Character.MoveItem', { name: item.name ?? '' })} onchange={(event) => move(entry, event)}>
+                      <option value="">{t('Character.MoveTo')}</option>
+                      {#if inContainer}
+                        <option value="loose">{t('Character.Equipment')}</option>
+                      {/if}
+                      {#each targets as target (target.path)}
+                        <option value={target.item.id}>{target.item.name}</option>
+                      {/each}
+                    </select>
+                  </span>
+                {/if}
+                <RemoveButton name={item.name} onremove={() => remove(entry)} />
+              </div>
             </td>
           </tr>
-        {:else}
+          {#if open}
+            <tr class="detail">
+              {#if !inContainer}<td></td>{/if}
+              <td colspan="4">
+                {#if item.charges}<Charges {character} {item} path={entry.path} />{/if}
+                <Markdown html={item.descrHTML} />
+              </td>
+            </tr>
+          {/if}
+        </tbody>
+      {:else}
+        <tbody>
           <tr><td colspan={inContainer ? 4 : 5} class="empty">{t(inContainer ? 'Character.ContainerEmpty' : 'Character.NothingCarried')}</td></tr>
-        {/each}
-      </tbody>
+        </tbody>
+      {/each}
     </table>
   </div>
 {/snippet}
@@ -259,8 +295,7 @@
       <button class="outline small" onclick={() => addToContainer(character, container.item.id)}>{t('Character.AddItem')}</button>
     </div>
     <p class="summary">
-      <span class:over={capacity && weight > capacity}>{capacity ? tf('Character.ContainerWeightOf', { weight, capacity }) : tf('Character.ContainerWeight', { weight })}</span>{#if container.item.ignoreWeight}
-        · {t('Character.IgnoresWeight')}{/if}
+      <span class:over={capacity && weight > capacity}>{capacity ? tf('Character.ContainerWeightOf', { weight, capacity }) : tf('Character.ContainerWeight', { weight })}</span>{#if container.item.ignoreWeight}{' · '}{t('Character.IgnoresWeight')}{/if}
     </p>
     {@render itemTable(contentsOf(container.item.id), true)}
   </section>
