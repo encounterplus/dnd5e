@@ -16,14 +16,6 @@
       "link": "{{reference}}",
       "views": [
         {
-          "type": "image",
-          "value": "{{definition.imagePath}}",
-          "imageResizeMode": "aspectFill",
-          "cornerRadius": 6,
-          "width": 34,
-          "height": 34,
-        },
-        {
           "type": "vStack",
           "spacing": 0,
           "views": [
@@ -32,7 +24,7 @@
               "style": "sheet-item-title"
             },
             {
-              "value": "{{definition.data.type|map: 'ItemType'}}{{definition.data.rarity|map: 'ItemRarity'|prefix: ' • '}}{{definition.data.weight|units: 'lb'|prefix: ' • '|}}",
+              "value": "{{type|map: 'ItemType'}}{{rarity|map: 'ItemRarity'|prefix: ' • '}}{{weight|units: 'lb'|prefix: ' • '|}}",
               "style": "sheet-item-detail"
             }
           ]

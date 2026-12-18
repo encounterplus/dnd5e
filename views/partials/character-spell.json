@@ -5,7 +5,7 @@
   "views": [
     {
       "type": "image",
-      "value": "{% if definition.imagePath != nil %}{{definition.imagePath|default: 'xmark'}}{% else %}/icons/spell/{{definition.data.school}}.png{% endif %}",
+      "value": "/icons/spell/{{school}}.png",
       "imageResizeMode": "aspectFill",
       "cornerRadius": 6,
       "width": 34,
@@ -21,7 +21,7 @@
           "style": "sheet-item-title"
         },
         {
-          "value": "{{definition.data.school|map: 'SpellSchool'}}{% if definition.data.activation.time %} • {{definition.data.activation.time}}{{definition.data.activation.unit|first|uppercase}}{% endif %}{%if definition.data.rangeType != nil and definition.data.rangeType != 'range' %}{{definition.data.rangeType|map: 'SpellRange'|prefix: ' • '}}{% else %}{{definition.data.range|format|suffix: ' ft.'|prefix: ' • '}}{% endif %}",
+          "value": "{{school|map: 'SpellSchool'}}{% if activation.time %} • {{activation.time}}{{activation.unit|first|uppercase}}{% endif %}{%if rangeType != nil and rangeType != 'range' %}{{rangeType|map: 'SpellRange'|prefix: ' • '}}{% else %}{{range|format|suffix: ' ft.'|prefix: ' • '}}{% endif %}",
           "style": "sheet-item-detail"
         }
       ]

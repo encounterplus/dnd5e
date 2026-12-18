@@ -55,9 +55,33 @@
       "attributeType": "Item",
       "custom": {
         "transform": "tree",
-        "itemDetail": "{{definition.detail}}",
+        "itemDetail": "{{type|map: 'ItemType'}}{{rarity|map: 'ItemRarity'|prefix: ' • '}}{{weight|units: 'lb'|prefix: ' • '}}",
+        // the copy keeps the entry's values (schemas/character.json); the sheet's copyKeys match
         "map": {
-          "container": "data.container"
+          "type": "data.type",
+          "typeDetail": "data.typeDetail",
+          "rarity": "data.rarity",
+          "attunement": "data.attunement",
+          "attunementDetail": "data.attunementDetail",
+          "value": "data.value",
+          "weight": "data.weight",
+          "ac": "data.ac",
+          "acBonus": "data.acBonus",
+          "stealth": "data.stealth",
+          "str": "data.str",
+          "properties": "data.properties",
+          "mastery": "data.mastery",
+          "weaponCategory": "data.weaponCategory",
+          "dmg1": "data.dmg1",
+          "dmg2": "data.dmg2",
+          "dmgType": "data.dmgType",
+          "range": "data.range",
+          "attackBonus": "data.attackBonus",
+          "damageBonus": "data.damageBonus",
+          "container": "data.container",
+          "capacity": "data.capacity",
+          "ignoreWeight": "data.ignoreWeight",
+          "modifiers": "modifiers"
         }
       },
       "form": {

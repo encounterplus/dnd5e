@@ -28,6 +28,12 @@
           "attribute": "level",
         },
         {
+          "title": "Class.HitDie",
+          "type": "picker",
+          "attribute": "hd",
+          "attributeType": "HitDie"
+        },
+        {
           "title": "Subclass",
           "type": "picker",
           "attribute": "subclass",

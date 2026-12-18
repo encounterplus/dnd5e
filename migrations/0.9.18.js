@@ -1,0 +1,114 @@
+// 0.9.18: a character's copies hold their own values.
+//
+// Items, spells and classes on a character used to keep little more than their name, reference
+// and description, and the transform read the rest (type, armor class, weight, damage, school,
+// range, hit die…) from the library entry the reference points at. It doesn't any more, so each
+// copy is filled in here from that entry, as picking it again would copy it (lookupEntity returns
+// the stored entry). Only keys a copy lacks are filled: every value it has is kept. A copy whose
+// reference finds nothing keeps what it has.
+//
+// lookupEntity is new in the app (compatibility.minimum in manifest.json). It throws when dnd5e
+// isn't the loaded system; that is left uncaught, so the version fails instead of moving every
+// character past it with nothing filled in.
+
+// the keys of the entry's data each copy keeps: forms/partials/character-items.json and
+// character-spells.json custom.map, the sheet's copyKeys (sheets/default/src/lib/library.ts)
+var ITEM_KEYS = [
+  "type", "typeDetail", "rarity", "attunement", "attunementDetail", "value", "weight",
+  "ac", "acBonus", "stealth", "str",
+  "properties", "mastery", "weaponCategory", "dmg1", "dmg2", "dmgType", "range",
+  "attackBonus", "damageBonus", "container", "capacity"
+]
+var SPELL_KEYS = [
+  "level", "school", "activation", "rangeType", "range", "rangeUnits", "areaEffectShape",
+  "areaEffectSize", "components", "componentsDetail", "durationType", "duration",
+  "durationUnit", "ritual"
+]
+
+function has(value) {
+  return value !== undefined && value !== null
+}
+
+// sets copy[key] to value when the copy has none; true when it did
+function fillKey(copy, key, value) {
+  if (has(copy[key]) || !has(value)) return false
+  copy[key] = value
+  return true
+}
+
+// the copy's library entry, or null when it has no reference or the reference finds nothing
+function entryOf(copy) {
+  if (!copy || typeof copy !== "object" || !copy.reference) return null
+  return lookupEntity(copy.reference)
+}
+
+function fillItem(item) {
+  var entry = entryOf(item)
+  if (!entry) return false
+  var source = entry.data || {}
+  var changed = false
+
+  for (var i = 0; i < ITEM_KEYS.length; i++) {
+    if (fillKey(item, ITEM_KEYS[i], source[ITEM_KEYS[i]])) changed = true
+  }
+  if (fillKey(item, "descr", entry.descr)) changed = true
+  // the entry's modifiers applied before (the app read them from the entry): keep them applying
+  if (!has(item.modifiers) && entry.modifiers && entry.modifiers.length) {
+    item.modifiers = entry.modifiers
+    changed = true
+  }
+  // the weight transform read the entry's ignoreWeight, never the copy's: keep what was in effect
+  if (source.ignoreWeight === true && item.ignoreWeight !== true) {
+    item.ignoreWeight = true
+    changed = true
+  }
+  return changed
+}
+
+function fillSpell(spell) {
+  var entry = entryOf(spell)
+  if (!entry) return false
+  var source = entry.data || {}
+  var changed = false
+
+  for (var i = 0; i < SPELL_KEYS.length; i++) {
+    if (fillKey(spell, SPELL_KEYS[i], source[SPELL_KEYS[i]])) changed = true
+  }
+  // spells added from the sheet before it copied descriptions
+  if (fillKey(spell, "descr", entry.descr)) changed = true
+  return changed
+}
+
+function fillClass(cls) {
+  var entry = entryOf(cls)
+  if (!entry) return false
+  var source = entry.data || {}
+  var changed = false
+
+  if (fillKey(cls, "hd", source.hd)) changed = true
+  if (fillKey(cls, "spellcastingAbility", source.spellcasting && source.spellcasting.ability)) changed = true
+  return changed
+}
+
+function fillList(list, fill) {
+  if (!Array.isArray(list)) return false
+  var changed = false
+  for (var i = 0; i < list.length; i++) {
+    if (fill(list[i])) changed = true
+  }
+  return changed
+}
+
+function migrate(entity, migration) {
+  if (entity.kind !== "Character" || !entity.data) return null
+
+  var data = entity.data
+  var changed = false
+  if (fillList(data.items, fillItem)) changed = true
+  if (fillList(data.spells, fillSpell)) changed = true
+  if (fillList(data.classes, fillClass)) changed = true
+
+  if (!changed) return null
+  entity.data = data
+  return entity
+}

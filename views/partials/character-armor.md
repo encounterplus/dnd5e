@@ -1,10 +1,10 @@
 ## Armor Class
 
 {% if activeArmor -%}
-**{{activeArmor.name}}** {{activeArmor.definition.data.ac|default: 0}}
-{% if activeArmor.definition.data.type == 'mediumArmor' -%}
+**{{activeArmor.name}}** {% eval %}{{activeArmor.ac|default: 0}} + {{armorBonus|default: 0}}{% endeval %}
+{% if activeArmor.type == 'mediumArmor' -%}
 **Dexterity Bonus** {% filter signed %}{% eval %}min({{data.abilities.dex.modifier}}, 2){% endeval %}{% endfilter %}
-{% elif activeArmor.definition.data.type != 'heavyArmor' -%}
+{% elif activeArmor.type != 'heavyArmor' -%}
 **Dexterity Bonus** {{data.abilities.dex.modifier|signed}}
 {% endif -%}
 {% else -%}
@@ -12,7 +12,7 @@
 **Dexterity Bonus** {{data.abilities.dex.modifier|signed}}
 {% endif -%}
 {% if activeShield -%}
-**{{activeShield.name}}** {{activeShield.definition.data.ac|default: 0|signed}}
+**{{activeShield.name}}** {% filter signed %}{% eval %}{{activeShield.ac|default: 0}} + {{shieldBonus|default: 0}}{% endeval %}{% endfilter %}
 {% endif -%}
 {% for modifier in data.modifiers -%}
 {% if modifier.attribute == 'data.ac' -%}

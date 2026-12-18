@@ -80,7 +80,8 @@
       }
     },
 
-    // OVERRIDES of derived values, set in the form
+    // OVERRIDES of derived values, set in the form. Every copy below (species, background,
+    // classes, feats, items, spells) holds its own values: nothing reads its library entry back
     "ac": "integer",
     "initiativeBonus": "integer",
     "proficiencyBonus": "integer",
@@ -117,8 +118,9 @@
         "entries": ["Feature"]
       }
     },
-    // hd: the hit die, when the copy carries it (the transform falls back to the class's);
-    // hitDiceSpent: the sheet's, spent on short rests and regained on a long one
+    // hd and spellcastingAbility: copied from the class (data.hd, data.spellcasting.ability),
+    // filled in by migrations/0.9.18.js on older copies; hitDiceSpent: the sheet's, spent on
+    // short rests and regained on a long one
     "classes": [{
       "ref": "Class",
       "properties": {
@@ -156,7 +158,12 @@
     "actions": ["Action"],
 
     // INVENTORY: a tree, as the form's tree list stores it (containers hold items through
-    // parentId). The transform resolves each copy's library entry (`definition`)
+    // parentId). Each copy holds its own values, copied from the library entry when it's added
+    // (forms/partials/character-items.json custom.map, the sheet's copyKeys) and editable after:
+    // nothing reads the entry back. Bonuses that are the item's own are data (a +1 weapon's
+    // attackBonus and damageBonus, a +1 armor's acBonus); bonuses to the character are the copy's
+    // modifiers. Both count while the item is equipped and, when it needs attunement, attuned
+    // (views/transforms/character.json)
     "currency": {
       "properties": {
         "cp": { "type": "integer", "min": 0 },
@@ -175,7 +182,33 @@
           "charges": { "type": "integer", "min": 0 },
           "equipped": "boolean",
           "attuned": "boolean",
-          "ignoreWeight": "boolean"
+          "ignoreWeight": "boolean",
+          "modifiers": ["Modifier"],
+          // copied from the entry's data, as schemas/item.json declares it
+          "type": "ItemType",
+          "typeDetail": "string",
+          "rarity": "ItemRarity",
+          "attunement": "boolean",
+          "attunementDetail": "string",
+          "value": { "type": "number", "min": 0 },
+          "weight": { "type": "number", "min": 0 },
+          "ac": "integer",
+          "acBonus": "integer",
+          "stealth": "boolean",
+          "str": { "type": "integer", "min": 0 },
+          "properties": ["ItemProperty"],
+          "mastery": "ItemMastery",
+          "weaponCategory": "Weapon",
+          "dmg1": "dice",
+          "dmg2": "dice",
+          "dmgType": "Damage",
+          "range": "string",
+          "container": "boolean",
+          "capacity": { "type": "integer", "min": 0 },
+          // a magic weapon's own bonus, added to its attack and damage rolls (acBonus is a magic
+          // armor's); counted once attuned when the item needs attunement
+          "attackBonus": "integer",
+          "damageBonus": "integer"
         }
       }],
       "tree": true
@@ -200,7 +233,21 @@
         "alwaysPrepared": "boolean",
         "spellSlot": "boolean",
         "countsAsKnownSpell": "boolean",
-        "castOnlyAsRitual": "boolean"
+        "castOnlyAsRitual": "boolean",
+        // copied from the entry's data, as schemas/spell.json declares it (all but classes)
+        "school": "SpellSchool",
+        "activation": "Activation",
+        "rangeType": "SpellRange",
+        "range": { "type": "number", "min": 0 },
+        "rangeUnits": "string",
+        "areaEffectShape": "AreaEffectShape",
+        "areaEffectSize": { "type": "number", "min": 0 },
+        "components": ["SpellComponent"],
+        "componentsDetail": "string",
+        "durationType": "SpellDuration",
+        "duration": { "type": "integer", "min": 0 },
+        "durationUnit": "SpellDurationUnit",
+        "ritual": "boolean"
       }
     }],
 

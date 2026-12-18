@@ -20,6 +20,185 @@
         }
       ]
     },
+    // the entry's values, copied when it was added (character-spells.json custom.map), as
+    // forms/spell.json edits them; the summaries share its text partials
+    {
+      "type": "group",
+      "fields": [
+        {
+          "title": "Common.Level",
+          "type": "picker",
+          "attribute": "level",
+          "attributeType": "SpellLevel"
+        },
+        {
+          "title": "Spell.School",
+          "type": "picker",
+          "attribute": "school",
+          "attributeType": "SpellSchool"
+        },
+        {
+          "title": "Spell.CastingTime",
+          "type": "form",
+          "attribute": "activation",
+          "text": "{% include 'activation.md' %}",
+          "form": {
+            "title":  "Spell.CastingTime",
+            "sections": [
+              {
+                "type": "group",
+                "fields": [
+                  {
+                    "title": "Common.Time",
+                    "type": "number",
+                    "attribute": "time"
+                  }
+                ]
+              },
+              {
+                "title": "Common.Unit",
+                "type": "picker",
+                "attribute": "unit",
+                "attributeType": "ActivationUnit",
+              },
+              {
+                "type": "group",
+                "visibleIf": "{{unit == 'reaction'}}",
+                "fields": [
+                  {
+                    "placeholder": "Common.Condition",
+                    "type": "textArea",
+                    "attribute": "condition",
+                  }
+                ]
+              },
+            ]
+          }
+        },
+        {
+          "title": "Common.Range",
+          "type": "form",
+          "text": "{% include 'spell-range.md' %}",
+          "form": {
+            "title":  "Common.Range",
+            "sections": [
+              {
+                "title": "Common.Type",
+                "type": "picker",
+                "attribute": "rangeType",
+                "attributeType": "SpellRange",
+              },
+              {
+                "type": "group",
+                "visibleIf": "{{ rangeType == nil or rangeType == 'range'}}",
+                "title": "Common.Value",
+                "fields": [
+                  {
+                    "title": "Common.Range",
+                    "units": "ft",
+                    "type": "decimal",
+                    "attribute": "range",
+                  }
+                ]
+              },
+            ]
+          }
+        },
+        {
+          "title": "Spell.AreaEffect",
+          "type": "form",
+          "text": "{{areaEffectSize|units: 'ft'}} {{areaEffectShape|map: 'AreaEffectShape'}}",
+          "form": {
+            "title":  "Spell.AreaEffect",
+            "sections": [
+              {
+                "title": "AreaEffect.Shape",
+                "type": "picker",
+                "attribute": "areaEffectShape",
+                "attributeType": "AreaEffectShape",
+              },
+              {
+                "type": "group",
+                "fields": [
+                  {
+                    "title": "AreaEffect.Size",
+                    "units": "ft",
+                    "type": "decimal",
+                    "attribute": "areaEffectSize",
+                  }
+                ]
+              },
+            ]
+          }
+        },
+        {
+          "title": "Spell.Components",
+          "type": "form",
+          "text": "{{components|join: ', '}} {{componentsDetail|brackets}}",
+          "form": {
+            "title":  "Spell.Components",
+            "sections": [
+              {
+                "title": "Spell.Components",
+                "type": "multiPicker",
+                "attribute": "components",
+                "attributeType": "SpellComponent",
+              },
+              {
+                "title": "Common.Detail",
+                "visibleIf": "{%if 'M' in components %}true{% endif %}",
+                "fields": [
+                  {
+                    "placeholder": "Common.Detail",
+                    "type": "textArea",
+                    "attribute": "componentsDetail"
+                  }
+                ]
+              },
+            ]
+          }
+        },
+        {
+          "title": "Spell.Duration",
+          "type": "form",
+          "text": "{% include 'spell-duration.md' %}",
+          "form": {
+            "title":  "Spell.Duration",
+            "sections": [
+              {
+                "title": "Common.Type",
+                "type": "picker",
+                "attribute": "durationType",
+                "attributeType": "SpellDuration",
+              },
+              {
+                "type": "group",
+                "visibleIf": "{%if durationType == nil or durationType == 'concentration' or durationType == 'time' %}true{% endif %}",
+                "fields": [
+                  {
+                    "title": "Spell.Duration",
+                    "type": "number",
+                    "attribute": "duration",
+                  }
+                ]
+              },
+              {
+                "title": "Common.Unit",
+                "type": "picker",
+                "visibleIf": "{%if durationType == nil or durationType == 'concentration' or durationType == 'time' %}true{% endif %}",
+                "attribute": "durationUnit",
+                "attributeType": "SpellDurationUnit",
+              },
+            ]
+          }
+        },
+        {
+          "title": "Spell.Ritual",
+          "type": "toggle",
+          "attribute": "ritual"
+        },
+      ]
+    },
     {
       "type": "group",
       "fields": [

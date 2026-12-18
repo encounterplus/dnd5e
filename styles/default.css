@@ -1441,6 +1441,13 @@ main:is(#class, #subclass) {
     color: var(--muted-color);
   }
 
+  /* more than the rules allow, such as four attuned items */
+  .over,
+  .summary.over {
+    color: var(--primary-color);
+    font-weight: 600;
+  }
+
   .hint {
     margin-top: var(--sheet-gap);
   }
@@ -2080,9 +2087,40 @@ main:is(#class, #subclass) {
     width: 4rem;
   }
 
-  /* an item inside a container, indented by its depth */
-  .items td.name {
-    padding-left: calc(0.4rem + var(--depth, 0) * 1rem);
+  /* an item's Move menu and remove button, side by side */
+  .items td.row-actions {
+    white-space: nowrap;
+    text-align: right;
+  }
+}
+
+/* the Move menu: an icon like the remove button's, the native menu laid over it, unseen */
+#character.sheet .move {
+  position: relative;
+  display: inline-flex;
+  padding: 0.2rem;
+  color: var(--muted-color);
+  vertical-align: middle;
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  &:hover,
+  &:focus-within {
+    color: var(--tint-color);
   }
 }
 
@@ -2137,6 +2175,44 @@ main:is(#class, #subclass) {
 
   .slot-editor input {
     width: 4.5rem;
+  }
+}
+
+/* attunement: three slots in a row, one per row when narrow */
+#character.sheet .attunement .slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    min-height: 2.6rem;
+    margin: 0;
+    padding: 0.3rem 0.5rem;
+    border: 1px solid var(--ability-mod-color);
+    border-radius: var(--pico-border-radius);
+  }
+
+  /* an empty slot: dashed, its menu filling it */
+  li.free {
+    border-style: dashed;
+
+    select {
+      width: 100%;
+      margin: 0;
+      padding-top: 0.2rem;
+      padding-bottom: 0.2rem;
+    }
+  }
+
+  li.over {
+    border-color: var(--primary-color);
   }
 }
 

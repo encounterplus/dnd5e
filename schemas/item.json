@@ -9,7 +9,10 @@
     "value": { "type": "number", "min": 0 },
     // lb
     "weight": { "type": "number", "min": 0 },
+    // the armor's AC as the armor table gives it (a shield's: 2); a magic armor's or shield's own
+    // bonus is acBonus
     "ac": "integer",
+    "acBonus": "integer",
     // disadvantage on Stealth checks
     "stealth": "boolean",
     // Strength requirement
@@ -24,8 +27,14 @@
     "dmgType": "Damage",
     // normal/long range in feet, such as "80/320"
     "range": "string",
+    // a magic weapon's (or ammunition's) own bonus to its attack and damage rolls, a +1 weapon's 1.
+    // An item's own bonuses (these and acBonus) count once it's attuned, if it needs attunement
+    "attackBonus": "integer",
+    "damageBonus": "integer",
     "container": "boolean",
     // lb
-    "capacity": { "type": "integer", "min": 0 }
+    "capacity": { "type": "integer", "min": 0 },
+    // a container whose contents don't count toward the weight carried (a Bag of Holding)
+    "ignoreWeight": "boolean"
   }
 }

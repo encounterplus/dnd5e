@@ -1,15 +1,16 @@
 {
-  // resolve data references
-  "references": [
-    "data.items",
-    "data.spells",
-    "data.classes"
-  ],
-  // define global modifiers
+  // Copies (classes, items, spells, feats…) hold their own values (schemas/character.json):
+  // nothing here reads their library entries, so there are no "references" to resolve.
+  // where global modifiers come from. An item's count while it's in use: not inside a container
+  // (the list is flat, contents point at their container through parentId), equipped (no
+  // equipped means it is) and, when it needs attunement, attuned.
+  // Modifiers are for bonuses to the character (a Ring of Protection's AC and saves, a Belt of
+  // Giant Strength's Strength); an item's own bonus is its data (a +1 weapon's attackBonus, a +1
+  // armor's ac)
   "modifiers": [
     "data.classes.features",
-    "data.race",
-    "data.items",
+    "data.species",
+    { "attribute": "data.items", "filter": "parentId == nil and equipped != false and (attunement != true or attuned == true)" },
     "data.feats"
   ],
   //computed attributes
@@ -93,9 +94,9 @@
       },
     },
     {
-      // apply skill modifiers
+      // apply the other skill modifiers (bonus): a prefix, not a pattern
       "modifiers": [
-        "data.skills.*"
+        "data.skills."
       ],
     },
     // SENSES
@@ -106,14 +107,21 @@
     },
     // SPELLCASTING & SPELLS
     {
-      // compute lass spell attack and DC
+      // bonuses to every class's spell attack and save DC, from modifiers only (a Wand of the War
+      // Mage adds 1 to data.spellAttackBonus)
+      "modifiers": [
+        "data.spellAttackBonus",
+        "data.spellDCBonus"
+      ],
+    },
+    {
+      // compute class spell attack and DC
       "spellCasters": {
         "attribute": "data.classes",
         "filter": "castSpells == true",
         "map": {
-          "definition": null,
-          "spellAttack": "#{{data.abilities[self.spellcastingAbility].modifier|default: 0}} + {{data.proficiencyBonus|default: 0}}",
-          "spellDC": "#8 + {{data.abilities[self.spellcastingAbility].modifier|default: 0}} + {{data.proficiencyBonus|default: 0}}"
+          "spellAttack": "#{{data.abilities[self.spellcastingAbility].modifier|default: 0}} + {{data.proficiencyBonus|default: 0}} + {{data.spellAttackBonus|default: 0}}",
+          "spellDC": "#8 + {{data.abilities[self.spellcastingAbility].modifier|default: 0}} + {{data.proficiencyBonus|default: 0}} + {{data.spellDCBonus|default: 0}}"
         }
       },
     },
@@ -130,22 +138,22 @@
       "data.currency.total": "#({{data.currency.cp|default: 0}} / 100) + ({{data.currency.sp|default: 0}} / 10) + ({{data.currency.ep|default: 0}} / 2) + {{data.currency.gp|default: 0}} + ({{data.currency.pp|default: 0}} * 10)",
       // base armor modifier
       "baseArmor": "#10 {{data.abilities.dex.value|modifier|signed}}",
-      // equipped armor
+      // equipped armor; a container's contents (parentId) are never in use
       "activeArmor": {
         "attribute": "data.items",
-        "filter": "equipped == true and (definition.data.type == 'armor' or definition.data.type == 'lightArmor' or definition.data.type == 'mediumArmor' or definition.data.type == 'heavyArmor')",
+        "filter": "parentId == nil and equipped == true and (type == 'armor' or type == 'lightArmor' or type == 'mediumArmor' or type == 'heavyArmor')",
         "transform": "first"
       },
       // equipped shield
       "activeShield": {
         "attribute": "data.items",
-        "filter": "equipped == true and definition.data.type == 'shield'",
+        "filter": "parentId == nil and equipped == true and type == 'shield'",
         "transform": "first"
       },
       // equipped weapons
       "activeWeapons": {
         "attribute": "data.items",
-        "filter": "equipped == true and (definition.data.type == 'weapon' or definition.data.type == 'meleeWeapon' or definition.data.type == 'rangedWeapon')",
+        "filter": "parentId == nil and equipped == true and (type == 'weapon' or type == 'meleeWeapon' or type == 'rangedWeapon')",
       },
     },
     {
@@ -161,24 +169,37 @@
     },
     // ARMOR
     {
-      "data.ac": "#{% if data.ac %}{{data.ac|integer}}{% else %}{% if activeArmor %}{{activeArmor.definition.data.ac|default: 0}}{% if activeArmor.definition.data.type == 'mediumArmor' and data.abilities.dex.value|modifier > 2 %} +2 {% elif activeArmor.definition.data.type != 'heavyArmor' %}{{data.abilities.dex.value|modifier|signed}}{% endif %}{% else %}{{baseArmor|default: 0}}{% endif %} + {{activeShield.definition.data.ac|default: 0}}{% endif %}"
+      // a magic armor's and shield's own bonus, counted once attuned when it needs attunement
+      "armorBonus": "#{% if activeArmor %}{% if activeArmor.attuned or not activeArmor.attunement %}{{activeArmor.acBonus|default: 0}}{% else %}0{% endif %}{% else %}0{% endif %}",
+      "shieldBonus": "#{% if activeShield %}{% if activeShield.attuned or not activeShield.attunement %}{{activeShield.acBonus|default: 0}}{% else %}0{% endif %}{% else %}0{% endif %}"
+    },
+    {
+      "data.ac": "#{% if data.ac %}{{data.ac|integer}}{% else %}{% if activeArmor %}{{activeArmor.ac|default: 0}} + {{armorBonus}}{% if activeArmor.type == 'mediumArmor' and data.abilities.dex.value|modifier > 2 %} +2 {% elif activeArmor.type != 'heavyArmor' %}{{data.abilities.dex.value|modifier|signed}}{% endif %}{% else %}{{baseArmor|default: 0}}{% endif %} + {{activeShield.ac|default: 0}} + {{shieldBonus}}{% endif %}"
+    },
+    {
+      // AC modifiers (a Ring of Protection's +1), on top of the armor's or the form's AC. Anchored:
+      // the prefix "data.ac" would also take data.actions modifiers
+      "modifiers": [
+        "r/^data\\.ac$"
+      ],
     },
     // ACTIONS
     {
       "weaponActions": {
         "attribute": "activeWeapons",
         "map": {
-          "weaponAttackBonus": "#{{self.definition.data.attackBonus}}",
-          "weaponDamageBonus": "#{{self.definition.data.damageBonus}}",
-          "attackType": "{% if self.definition.data.type == 'rangedWeapon' %}ranged{% else %}melee{% endif %}",
+          // the weapon's own magic bonus (a +1 weapon's), once attuned when it needs attunement
+          "weaponAttackBonus": "#{% if self.attuned or not self.attunement %}{{self.attackBonus|default: 0}}{% else %}0{% endif %}",
+          "weaponDamageBonus": "#{% if self.attuned or not self.attunement %}{{self.damageBonus|default: 0}}{% else %}0{% endif %}",
+          "attackType": "{% if self.type == 'rangedWeapon' %}ranged{% else %}melee{% endif %}",
           "name": "{{self.name}}",
-          "ability": "{% if 'finesse' in self.definition.data.properties %}{% if data.abilities.str.modifier > data.abilities.dex.modifier %}str{% else %}dex{% endif %}{% elif self.definition.data.type == 'rangedWeapon' %}dex{% else %}str{% endif %}",
+          "ability": "{% if 'finesse' in self.properties %}{% if data.abilities.str.modifier > data.abilities.dex.modifier %}str{% else %}dex{% endif %}{% elif self.type == 'rangedWeapon' %}dex{% else %}str{% endif %}",
           "attack": "@abilityModifier + @proficiency + @weaponAttackBonus",
-          "damage": "{{self.definition.data.dmg1}} + @abilityModifier + @weaponDamageBonus",
-          "damageType": "{{self.definition.data.dmgType}}",
+          "damage": "{{self.dmg1}} + @abilityModifier + @weaponDamageBonus",
+          "damageType": "{{self.dmgType}}",
           "activation.time": 1,
           "activation.unit": "action",
-          "range": "{{self.definition.data.range|default: '5'}}",
+          "range": "{{self.range|default: '5'}}",
           "descr": null,
         }
       },
@@ -189,16 +210,6 @@
           "weaponActions",
           "data.actions",
         ]
-      }
-    },
-    {
-      "data.actions": {
-        "attribute": "data.actions",
-        "map": {
-          "proficiency": "#{{data.proficiencyBonus}}",
-          "proficiencyHalf": "#floor({{data.proficiencyBonus}} / 2)",
-          "abilityModifier": "#{{data.abilities[self.ability].modifier}}",
-        }
       }
     },
     {
@@ -238,10 +249,10 @@
     // and the inventory and spells as stored, before the card's sections replace them. Templates
     // use the filters directly
     {
-      "sheet.items": { "attribute": "data.items", "map": { "descrHTML": "{% if self.descr %}{{self.descr|md}}{% else %}{{self.definition.descr|md}}{% endif %}" } },
-      "sheet.spells": { "attribute": "data.spells", "map": { "descrHTML": "{% if self.descr %}{{self.descr|md}}{% else %}{{self.definition.descr|md}}{% endif %}" } },
-      // the class's hit die: its copy's, else its library entry's
-      "sheet.classes": { "attribute": "data.classes", "map": { "hitDie": "#{% if self.hd %}{{self.hd}}{% else %}{{self.definition.data.hd|default: 8}}{% endif %}", "definition": null } },
+      "sheet.items": { "attribute": "data.items", "map": { "descrHTML": "{{self.descr|md}}" } },
+      "sheet.spells": { "attribute": "data.spells", "map": { "descrHTML": "{{self.descr|md}}" } },
+      // the class's hit die, as its copy holds it
+      "sheet.classes": { "attribute": "data.classes", "map": { "hitDie": "#{{self.hd|default: 8}}" } },
       // every class's features in one list, class by class: the sheet splits it by the counts
       "sheet.classFeatures": { "attribute": "data.classes.features", "map": { "textHTML": "{{self.text|md}}" } },
       "data.species.traits": { "attribute": "data.species.traits", "map": { "textHTML": "{{self.text|md}}" } },

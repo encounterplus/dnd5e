@@ -15,7 +15,7 @@
   const data = $derived(snapshot.model.data)
   // each casting class's attack and DC (the transform's spellCasters)
   const casters = $derived<any[]>((snapshot.view.spellCasters as any[]) ?? [])
-  // the spells with their library entry (the transform's sheet.spells), in stored order
+  // the spells with their description as HTML (the transform's sheet.spells), in stored order
   const resolved = $derived(sheetList(snapshot, 'spells'))
 
   const levels = [1, 2, 3, 4, 5, 6, 7, 8, 9]
@@ -26,7 +26,7 @@
     const byLevel = new Map<number, { spell: any, index: number }[]>()
     ;(data.spells ?? []).forEach((stored, index) => {
       const spell = { ...(resolved[index] ?? {}), ...stored }
-      const level = Number(stored.level ?? spell.definition?.data?.level ?? 0) || 0
+      const level = Number(stored.level ?? 0) || 0
       byLevel.set(level, [...(byLevel.get(level) ?? []), { spell, index }])
     })
     return [...byLevel.entries()].sort(([a], [b]) => a - b)
@@ -40,16 +40,14 @@
 
   /** Casting time, range and duration, as short as the 2024 sheet's spell table. */
   function castingTime(spell: any) {
-    const activation = spell.definition?.data?.activation
+    const activation = spell.activation
     if (!activation?.unit) return '—'
     return `${activation.time && activation.time !== 1 ? `${activation.time} ` : ''}${label('ActivationUnit', activation.unit)}`
   }
 
   function range(spell: any) {
-    const definition = spell.definition?.data
-    if (!definition) return '—'
-    if (definition.rangeType) return label('SpellRange', definition.rangeType)
-    return definition.range ? `${definition.range} ${definition.rangeUnits === 'miles' ? 'mi.' : 'ft.'}` : '—'
+    if (spell.rangeType) return label('SpellRange', spell.rangeType)
+    return spell.range ? `${spell.range} ${spell.rangeUnits === 'miles' ? 'mi.' : 'ft.'}` : '—'
   }
 </script>
 
@@ -130,7 +128,6 @@
         </thead>
         <tbody>
           {#each entries as { spell, index }}
-            {@const definition = spell.definition?.data ?? {}}
             <tr>
               {#if level}
                 <td class="narrow">
@@ -144,7 +141,7 @@
               <td>
                 <details>
                   <summary><strong><Reference entry={spell} /></strong>
-                    <small>{properties(definition.school ? label('SpellSchool', definition.school) : '', definition.durationType === 'concentration' ? t('SpellDuration.Concentration') : '', definition.ritual ? t('Spell.Ritual') : '', spell.source)}</small>
+                    <small>{properties(spell.school ? label('SpellSchool', spell.school) : '', spell.durationType === 'concentration' ? t('SpellDuration.Concentration') : '', spell.ritual ? t('Spell.Ritual') : '', spell.source)}</small>
                   </summary>
                   <Markdown html={spell.descrHTML} />
                 </details>

@@ -57,6 +57,12 @@
           "type": "number",
           "attribute": "data.ac"
         },
+        // a magic armor's own bonus (+1 Leather Armor: AC 11, bonus 1)
+        {
+          "title": "Item.ACBonus",
+          "type": "number",
+          "attribute": "data.acBonus"
+        },
         {
           "title": "Item.StealthCheckDisadvantage",
           "type": "toggle",
@@ -109,6 +115,17 @@
           "type": "text",
           "attribute": "data.range"
         },
+        // a magic weapon's own bonus (a +1 weapon's 1)
+        {
+          "title": "Item.AttackBonus",
+          "type": "number",
+          "attribute": "data.attackBonus"
+        },
+        {
+          "title": "Item.DamageBonus",
+          "type": "number",
+          "attribute": "data.damageBonus"
+        },
       ]
     },
     {
@@ -127,6 +144,12 @@
           "placeholder": "Common.Unlimited",
           "type": "number",
           "attribute": "data.capacity",
+          "visibleIf": "{{data.container}}",
+        },
+        {
+          "title": "Item.IgnoreWeight",
+          "type": "toggle",
+          "attribute": "data.ignoreWeight",
           "visibleIf": "{{data.container}}",
         },
       ]

@@ -87,7 +87,7 @@
         {
           "type": "disclosureGroup",
           "title": "{{name}} {{items.count|brackets}}",
-          "value": "{{weight|default: 0|units: 'lb'}}",
+          "value": "{{contentsWeight|default: 0|units: 'lb'}}",
           "style": "heading2",
           "views": [
             {

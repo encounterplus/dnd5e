@@ -12,10 +12,44 @@ export async function addFromLibrary(character: Character, path: string, entity:
   }
 }
 
-/** What each copy keeps of its library entry: forms/character.json's maps, by entity. */
+/**
+ * Lets the user pick items from the library and puts a copy of each into a container. `embed`
+ * can't place a copy, so each is added at the end of the list (it resolves once the app has
+ * answered, with the copy and its id in the model) and then given the container's id as its
+ * `parentId`. An add the app refuses leaves the list as it was, and nothing is moved.
+ */
+export async function addToContainer(character: Character, containerId: string) {
+  const entries = await EP.pick({ entity: 'Item', multiple: true })
+  for (const entry of entries) {
+    const before = character.model.data.items?.length ?? 0
+    const added = await character.embed('data.items', entry, copyKeys.Item).then(() => true, () => false)
+    const items = character.model.data.items ?? []
+    const copy: any = items[items.length - 1]
+    if (added && items.length > before && copy?.id) {
+      await character.set(`data.items[${copy.id}].parentId`, containerId).catch(() => {})
+    }
+  }
+}
+
+/**
+ * What each copy keeps of its library entry: the forms' `custom.map` keys, by entity
+ * (forms/partials/character-items.json, character-spells.json, forms/character.json). Copies
+ * hold their own values; nothing reads the library entry back. `descr` and `modifiers` are the
+ * entry's own, beside its data.
+ */
 export const copyKeys = {
-  // the item's definition comes from its reference (views/transforms/character.json)
-  Item: ['container'],
-  Spell: ['level'],
-  Feat: ['descr']
+  Item: [
+    'descr', 'modifiers',
+    'type', 'typeDetail', 'rarity', 'attunement', 'attunementDetail', 'value', 'weight',
+    'ac', 'acBonus', 'stealth', 'str',
+    'properties', 'mastery', 'weaponCategory', 'dmg1', 'dmg2', 'dmgType', 'range',
+    'attackBonus', 'damageBonus', 'container', 'capacity', 'ignoreWeight'
+  ],
+  Spell: [
+    'descr',
+    'level', 'school', 'activation', 'rangeType', 'range', 'rangeUnits', 'areaEffectShape',
+    'areaEffectSize', 'components', 'componentsDetail', 'durationType', 'duration',
+    'durationUnit', 'ritual'
+  ],
+  Feat: ['descr', 'modifiers']
 }

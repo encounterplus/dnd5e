@@ -98,10 +98,25 @@
       "attribute": "data.spells",
       "attributeType": "Spell",
       "custom": {
+        // the copy keeps the entry's values (schemas/character.json); the sheet's copyKeys match
         "map": {
-          "level": "data.level"
+          "level": "data.level",
+          "school": "data.school",
+          "activation": "data.activation",
+          "rangeType": "data.rangeType",
+          "range": "data.range",
+          "rangeUnits": "data.rangeUnits",
+          "areaEffectShape": "data.areaEffectShape",
+          "areaEffectSize": "data.areaEffectSize",
+          "components": "data.components",
+          "componentsDetail": "data.componentsDetail",
+          "durationType": "data.durationType",
+          "duration": "data.duration",
+          "durationUnit": "data.durationUnit",
+          "ritual": "data.ritual"
         },
-        "itemDetail": "{{definition.detail}}"
+        // as config.json's Spell collection detail
+        "itemDetail": "{% if level > 0 %}{{'Common.Level'|l}} {{level}} {{school|map: 'SpellSchool'}}{% else %}{{school|map: 'SpellSchool'}} {{'SpellLevel.Cantrip'|l}}{% endif %}"
       },
       "form": {
         "title": "Spell",

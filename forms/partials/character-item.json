@@ -21,18 +21,156 @@
         }
       ]
     },
+    // the entry's values, copied when it was added (character-items.json custom.map), as
+    // forms/item.json edits them
     {
       "type": "group",
       "fields": [
         {
-          "title": "Container",
+          "title": "Common.Type",
+          "type": "picker",
+          "attribute": "type",
+          "attributeType": "ItemType"
+        },
+        {
+          "title": "Common.TypeDetail",
+          "type": "text",
+          "attribute": "typeDetail",
+          "visibleIf": "type == 'armor' or type == 'lightArmor' or type == 'mediumArmor' or type == 'heavyArmor' or type == 'weapon' or type == 'meleeWeapon' or type == 'rangedWeapon'",
+        },
+        {
+          "title": "Item.Rarity",
+          "type": "picker",
+          "attribute": "rarity",
+          "attributeType": "ItemRarity"
+        },
+        {
+          "title": "Item.Attunement",
+          "type": "toggle",
+          "attribute": "attunement",
+        },
+        {
+          "title": "Item.AttunementDetail",
+          "type": "text",
+          "attribute": "attunementDetail",
+          "visibleIf": "{{attunement}}",
+        },
+        {
+          "title": "Item.Value",
+          "units": "gp",
+          "type": "decimal",
+          "attribute": "value"
+        },
+        {
+          "title": "Item.Weight",
+          "units": "lb",
+          "type": "decimal",
+          "attribute": "weight"
+        }
+      ]
+    },
+    {
+      "title": "Item.ArmorProperties",
+      "type": "group",
+      "visibleIf": "type == 'armor' or type == 'lightArmor' or type == 'mediumArmor' or type == 'heavyArmor' or type == 'shield'",
+      "fields": [
+        {
+          "title": "Common.ArmorClass",
+          "type": "number",
+          "attribute": "ac"
+        },
+        // a magic armor's own bonus (+1 Leather Armor: AC 11, bonus 1)
+        {
+          "title": "Item.ACBonus",
+          "type": "number",
+          "attribute": "acBonus"
+        },
+        {
+          "title": "Item.StealthCheckDisadvantage",
+          "type": "toggle",
+          "attribute": "stealth"
+        },
+        {
+          "title": "Item.STRRequirement",
+          "type": "number",
+          "attribute": "str"
+        },
+      ]
+    },
+    {
+      "title": "Item.WeaponProperties",
+      "visibleIf": "type == 'weapon' or type == 'meleeWeapon' or type == 'rangedWeapon' or type == 'ammunition'",
+      "type": "group",
+      "fields": [
+        {
+          "title": "Item.Properties",
+          "type": "multiPicker",
+          "attribute": "properties",
+          "attributeType": "ItemProperty"
+        },
+        {
+          "title": "Item.Mastery",
+          "type": "picker",
+          "attribute": "mastery",
+          "attributeType": "ItemMastery"
+        },
+        {
+          "title": "Common.Damage",
+          "type": "text",
+          "attribute": "dmg1"
+        },
+        {
+          "title": "Item.DamageVersatile",
+          "type": "text",
+          "attribute": "dmg2",
+          "visibleIf": "'versatile' in properties",
+        },
+        {
+          "title": "Item.DamageType",
+          "type": "picker",
+          "attribute": "dmgType",
+          "attributeType": "Damage"
+        },
+        {
+          "title": "Item.Range",
+          "units": "ft",
+          "type": "text",
+          "attribute": "range"
+        },
+        // a magic weapon's own bonus (a +1 weapon's 1)
+        {
+          "title": "Item.AttackBonus",
+          "type": "number",
+          "attribute": "attackBonus"
+        },
+        {
+          "title": "Item.DamageBonus",
+          "type": "number",
+          "attribute": "damageBonus"
+        },
+      ]
+    },
+    {
+      "type": "group",
+      "fields": [
+        {
+          "title": "Item.Container",
           "type": "toggle",
           "attribute": "container",
         },
         {
-          "title": "Ignore Weight",
+          "title": "Item.ContainerCapacity",
+          "units": "lb",
+          "placeholder": "Common.Unlimited",
+          "type": "number",
+          "attribute": "capacity",
+          "visibleIf": "{{container}}",
+        },
+        {
+          "title": "Item.IgnoreWeight",
           "type": "toggle",
           "attribute": "ignoreWeight",
+          "visibleIf": "{{container}}",
         },
       ]
     },
@@ -68,14 +206,49 @@
       ]
     },
     {
+      "type": "group",
+      "fields": [
+        {
+          "title": "Common.Modifiers",
+          "type": "modifiers",
+          "attribute": "modifiers"
+        }
+      ]
+    },
+    {
       "title": "Items",
       "type": "list",
       "attribute": "data.items",
       "attributeType": "Item",
       "custom": {
         "transform": "tree",
+        "itemDetail": "{{type|map: 'ItemType'}}{{rarity|map: 'ItemRarity'|prefix: ' • '}}{{weight|units: 'lb'|prefix: ' • '}}",
+        // as character-items.json's map
         "map": {
-          "container": "data.container"
+          "type": "data.type",
+          "typeDetail": "data.typeDetail",
+          "rarity": "data.rarity",
+          "attunement": "data.attunement",
+          "attunementDetail": "data.attunementDetail",
+          "value": "data.value",
+          "weight": "data.weight",
+          "ac": "data.ac",
+          "acBonus": "data.acBonus",
+          "stealth": "data.stealth",
+          "str": "data.str",
+          "properties": "data.properties",
+          "mastery": "data.mastery",
+          "weaponCategory": "data.weaponCategory",
+          "dmg1": "data.dmg1",
+          "dmg2": "data.dmg2",
+          "dmgType": "data.dmgType",
+          "range": "data.range",
+          "attackBonus": "data.attackBonus",
+          "damageBonus": "data.damageBonus",
+          "container": "data.container",
+          "capacity": "data.capacity",
+          "ignoreWeight": "data.ignoreWeight",
+          "modifiers": "modifiers"
         }
       },
       "form": {
