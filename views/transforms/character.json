@@ -26,6 +26,9 @@
       },
     },
     {
+      // dice by character level, as cantrips scale: 1, 2 at level 5, 3 at 11, 4 at 17; formulas
+      // of actions and spells read it as @{cantripDice} (Fire Bolt: @{cantripDice}d10)
+      "data.cantripDice": "#floor(({{data.level|default: 1}} + 7) / 6)",
       // proficiency bonus formula
       "data.proficiencyBonus": "#{% if data.proficiencyBonus %}{{data.proficiencyBonus}}{% else %} floor(2 + (({{data.level|default: 1}} - 1) / 4)){% endif %}",
     },
@@ -310,9 +313,8 @@
           "proficiency": "#{{data.proficiencyBonus}}",
           "proficiencyHalf": "#floor({{data.proficiencyBonus}} / 2)",
           "abilityModifier": "#{{data.abilities[self.ability].modifier}}",
-          // dice by character level, as cantrips scale: 1, 2 at level 5, 3 at 11, 4 at 17
-          // (Breath Weapon: @{cantripDice}d10)
-          "cantripDice": "#floor(({{data.level|default: 1}} + 7) / 6)",
+          // as cantrips scale (data.cantripDice), for formulas: Breath Weapon's @{cantripDice}d10
+          "cantripDice": "#{{data.cantripDice}}",
           // uses from a formula of the character's values (Breath Weapon: @data.proficiencyBonus)
           "limitedUse.maxUses": "{% if self.limitedUse.maxUsesFormula %}#{{self.limitedUse.maxUsesFormula|formula}}{% endif %}",
         }

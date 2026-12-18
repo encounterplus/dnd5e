@@ -45,7 +45,11 @@
     "durationType": "SpellDuration",
     "duration": { "type": "integer", "min": 0 },
     "durationUnit": "SpellDurationUnit",
-    "ritual": "boolean"
+    "ritual": "boolean",
+    "attackType": "Attack",
+    "saveAbility": "Ability",
+    "damage": "string",
+    "damageType": "Damage"
   },
 
   // a use limit: how many, how many spent, and what brings them back. maxUsesFormula, when set,

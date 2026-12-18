@@ -303,7 +303,11 @@
           "durationType": "data.durationType",
           "duration": "data.duration",
           "durationUnit": "data.durationUnit",
-          "ritual": "data.ritual"
+          "ritual": "data.ritual",
+          "attackType": "data.attackType",
+          "saveAbility": "data.saveAbility",
+          "damage": "data.damage",
+          "damageType": "data.damageType"
         },
         "itemDetail": "{% if level > 0 %}{{'Common.Level'|l}} {{level}}{% else %}{{'SpellLevel.Cantrip'|l}}{% endif %}{% if charges %} • {{charges}} {{'GrantedSpell.Charges'|l}}{% endif %}"
       },

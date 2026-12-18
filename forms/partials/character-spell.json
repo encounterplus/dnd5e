@@ -238,6 +238,38 @@
         },
       ]
     },
+    // what it does to a target: a spell attack or a save, and its damage (a formula:
+    // @{cantripDice}d10 grows as cantrips do)
+    {
+      "type": "group",
+      "title": "Spell.Effect",
+      "fields": [
+        {
+          "title": "Spell.AttackType",
+          "type": "picker",
+          "attribute": "attackType",
+          "attributeType": "Attack"
+        },
+        {
+          "title": "Spell.SaveAbility",
+          "type": "picker",
+          "attribute": "saveAbility",
+          "attributeType": "Ability"
+        },
+        {
+          "title": "Common.Damage",
+          "placeholder": "@{cantripDice}d10",
+          "attribute": "damage"
+        },
+        {
+          "title": "Item.DamageType",
+          "type": "picker",
+          "attribute": "damageType",
+          "attributeType": "Damage",
+          "visibleIf": "{{damage}}"
+        }
+      ]
+    },
     {
       "type": "group",
       "title": "Reference",

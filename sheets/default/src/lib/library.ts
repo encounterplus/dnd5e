@@ -49,7 +49,7 @@ export const copyKeys = {
     'descr',
     'level', 'school', 'activation', 'rangeType', 'range', 'rangeUnits', 'areaEffectShape',
     'areaEffectSize', 'components', 'componentsDetail', 'durationType', 'duration',
-    'durationUnit', 'ritual'
+    'durationUnit', 'ritual', 'attackType', 'saveAbility', 'damage', 'damageType'
   ],
   Feat: ['descr', 'modifiers', 'actions', 'spells']
 }

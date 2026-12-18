@@ -1,11 +1,12 @@
 <script lang="ts">
-  import { SvelteSet } from 'svelte/reactivity'
   import { change, set } from '../lib/change'
   import { sheetList, type Character, type CharacterSnapshot } from '../lib/character'
   import { label, properties, t, tf } from '../lib/labels'
   import { addFromLibrary, addToContainer, copyKeys } from '../lib/library'
+  import { openedRows } from '../lib/opened.svelte'
   import { coins } from '../lib/rules'
   import Charges from '../lib/Charges.svelte'
+  import ExpandToggle from '../lib/ExpandToggle.svelte'
   import Markdown from '../lib/Markdown.svelte'
   import Reference from '../lib/Reference.svelte'
   import RemoveButton from '../lib/RemoveButton.svelte'
@@ -107,21 +108,7 @@
   const freeSlots = $derived(Math.max(0, attunementLimit - attuned.length))
 
   // the items opened to show their description and charges, by path
-  const opened = new SvelteSet<string>()
-  const toggle = (path: string) => (opened.has(path) ? opened.delete(path) : opened.add(path))
-
-  /** Opens or closes an item from a click on its name cell, but not from its name's link or arrow. */
-  function toggleFrom(event: MouseEvent, path: string) {
-    if (!(event.target as Element).closest('a, .expand')) toggle(path)
-  }
-
-  /** The arrow from the keyboard, as a button would. */
-  function toggleKey(event: KeyboardEvent, path: string) {
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault()
-      toggle(path)
-    }
-  }
+  const opened = openedRows()
 
   /** Attunes the item an empty slot's menu picked, and resets the menu. */
   function attune(event: Event) {
@@ -163,17 +150,14 @@
               </td>
             {/if}
             <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
-            <td class="name" class:expandable onclick={expandable ? (event) => toggleFrom(event, entry.path) : undefined}>
+            <td class="name" class:expandable onclick={expandable ? (event) => opened.fromClick(event, entry.path) : undefined}>
               <div class="name-line">
                 <div>
                   <strong><Reference entry={item} /></strong>
                   <small>{properties(item.type ? label('ItemType', item.type) : '', item.rarity && item.rarity !== 'common' ? label('ItemRarity', item.rarity) : '', item.attunement ? t(item.attuned ? 'Character.AttunedLabel' : 'Item.RequiresAttunement') : '', item.charges ? tf('Character.ChargesShort', { left: item.charges - (item.chargesUsed ?? 0), count: item.charges }) : '')}</small>
                 </div>
                 {#if expandable}
-                  <!-- not a <button>: the sheet's fieldset disables those for a viewer who can't
-                       write, and opening an item changes nothing -->
-                  <span class="expand" role="button" tabindex="0" aria-expanded={open} aria-label={tf(open ? 'Character.HideDetails' : 'Character.ShowDetails', { name: item.name ?? '' })}
-                    onclick={() => toggle(entry.path)} onkeydown={(event) => toggleKey(event, entry.path)}></span>
+                  <ExpandToggle {open} name={item.name} ontoggle={() => opened.toggle(entry.path)} />
                 {/if}
               </div>
             </td>

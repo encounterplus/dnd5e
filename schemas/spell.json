@@ -17,6 +17,13 @@
     "duration": { "type": "integer", "min": 0 },
     "durationUnit": "SpellDurationUnit",
     "ritual": "boolean",
+    // what it does to a target: a spell attack (attackType, melee or ranged) or a save
+    // (saveAbility), and its damage, a formula (Fire Bolt: @{cantripDice}d10, growing as cantrips
+    // do) of damageType
+    "attackType": "Attack",
+    "saveAbility": "Ability",
+    "damage": "string",
+    "damageType": "Damage",
     // class names from the tags field ("Wizard" or "Wizard|XPHB")
     "classes": ["string"]
   }

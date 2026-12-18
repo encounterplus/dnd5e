@@ -228,7 +228,11 @@
         "durationType": "SpellDuration",
         "duration": { "type": "integer", "min": 0 },
         "durationUnit": "SpellDurationUnit",
-        "ritual": "boolean"
+        "ritual": "boolean",
+        "attackType": "Attack",
+        "saveAbility": "Ability",
+        "damage": "string",
+        "damageType": "Damage"
       }
     }],
 

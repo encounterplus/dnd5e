@@ -23,7 +23,7 @@ var ITEM_KEYS = [
 var SPELL_KEYS = [
   "level", "school", "activation", "rangeType", "range", "rangeUnits", "areaEffectShape",
   "areaEffectSize", "components", "componentsDetail", "durationType", "duration",
-  "durationUnit", "ritual"
+  "durationUnit", "ritual", "attackType", "saveAbility", "damage", "damageType"
 ]
 
 function has(value) {

@@ -3,7 +3,9 @@
   import { set } from '../lib/change'
   import { label, ordinal, properties, t, tf } from '../lib/labels'
   import { addFromLibrary, copyKeys } from '../lib/library'
-  import { d20, signed } from '../lib/rules'
+  import { openedRows } from '../lib/opened.svelte'
+  import { d20, damageFormula, signed } from '../lib/rules'
+  import ExpandToggle from '../lib/ExpandToggle.svelte'
   import Markdown from '../lib/Markdown.svelte'
   import Pips from '../lib/Pips.svelte'
   import Reference from '../lib/Reference.svelte'
@@ -27,6 +29,15 @@
     return [...bySource.entries()]
   })
 
+  // dice by character level, as cantrips scale (the transform's data.cantripDice)
+  const cantripDice = $derived(Number(snapshot.view.data.cantripDice ?? 1) || 1)
+
+  /** A spell's damage roll, its @{cantripDice} filled in (Fire Bolt at level 5: 2d10). */
+  const spellDamage = (spell: any) => damageFormula({ damage: spell.damage, cantripDice })
+
+  /** The casting class a spell of the character's is cast with: its source, else the first. */
+  const casterOf = (spell: any) => casters.find((caster) => caster.name === spell.source) ?? casters[0]
+
   const levels = [1, 2, 3, 4, 5, 6, 7, 8, 9]
   const slotLevels = $derived(levels.filter((level) => (data.spellSlots?.[level]?.available ?? 0) > 0))
 
@@ -42,6 +53,9 @@
   })
 
   let editing = $state(false)
+
+  // the spells opened to show their description, by path
+  const opened = openedRows()
 
   function levelTitle(level: number) {
     return level ? tf('Character.LevelSpells', { level: ordinal(level) }) : t('Character.Cantrips')
@@ -59,6 +73,23 @@
     return spell.range ? `${spell.range} ${spell.rangeUnits === 'miles' ? 'mi.' : 'ft.'}` : '—'
   }
 </script>
+
+<!-- a spell's attack roll or save DC, and its damage roll -->
+{#snippet hit(spell: any, attack: number | undefined, dc: number | undefined)}
+  {#if spell.attackType && attack !== undefined}
+    <RollLink formula={d20(attack)} label={spell.name} type="attack">{signed(attack)}</RollLink>
+  {:else if spell.saveAbility && dc !== undefined}
+    {t('Character.SaveDC')} {dc} {label('AbilityAbbr', spell.saveAbility)}
+  {:else}—{/if}
+{/snippet}
+
+{#snippet effect(spell: any)}
+  {@const damage = spellDamage(spell)}
+  {#if damage}
+    <RollLink formula={damage} label={tf('Common.NameDamage', { name: spell.name ?? '' })} type="damage">{damage}</RollLink>
+    {#if spell.damageType}<small>{label('Damage', spell.damageType)}</small>{/if}
+  {:else}—{/if}
+{/snippet}
 
 <!-- spellcasting: each class's ability, attack and DC; the slots, ticked as spent; the spells by
      level with what the 2024 sheet's list shows -->
@@ -122,50 +153,73 @@
     <h3>{t('Entity.Spell.many')}</h3>
     <button class="outline small" onclick={() => addFromLibrary(character, 'data.spells', 'Spell', copyKeys.Spell)}>{t('Character.AddSpell')}</button>
   </div>
-  {#each groups as [level, entries]}
-    <h4>{levelTitle(level)}</h4>
+  <!-- every level in one table, a heading row each, so the columns line up; a spell per tbody,
+       its description in a row under it when opened, striped by spell within its level -->
+  {#if groups.length}
     <div class="table-responsive">
       <table class="spells">
         <thead>
           <tr>
-            {#if level}<th class="narrow" title={t('Character.Prepared')}>{t('Character.PreparedShort')}</th>{/if}
+            <th class="narrow" title={t('Character.Prepared')}>{t('Character.PreparedShort')}</th>
             <th>{t('Common.Name')}</th>
             <th>{t('Common.Time')}</th>
             <th>{t('Common.Range')}</th>
+            <th>{t('Character.HitDC')}</th>
+            <th>{t('Spell.Effect')}</th>
             <th class="narrow"></th>
           </tr>
         </thead>
-        <tbody>
-          {#each entries as { spell, index }}
-            <tr>
-              {#if level}
+        {#each groups as [level, entries] (level)}
+          <tbody class="heading">
+            <tr><th colspan="7">{levelTitle(level)}</th></tr>
+          </tbody>
+          {#each entries as { spell, index }, row (index)}
+            {@const path = `data.spells[${index}]`}
+            {@const expandable = !!spell.descrHTML?.trim()}
+            {@const open = expandable && opened.has(path)}
+            <tbody class:odd={row % 2 === 0}>
+              <tr class:open>
                 <td class="narrow">
-                  {#if spell.alwaysPrepared}
+                  {#if !level}
+                    <!-- cantrips are always ready -->
+                  {:else if spell.alwaysPrepared}
                     <span class="always" title={t('Character.AlwaysPrepared')}>●</span>
                   {:else}
-                    <input type="checkbox" aria-label={t('Character.Prepared')} use:EP.field={{ store: character, path: `data.spells[${index}].prepared` }}>
+                    <input type="checkbox" aria-label={t('Character.Prepared')} use:EP.field={{ store: character, path: `${path}.prepared` }}>
                   {/if}
                 </td>
+                <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+                <td class="name" class:expandable onclick={expandable ? (event) => opened.fromClick(event, path) : undefined}>
+                  <div class="name-line">
+                    <div>
+                      <strong><Reference entry={spell} /></strong>
+                      <small>{properties(spell.school ? label('SpellSchool', spell.school) : '', spell.durationType === 'concentration' ? t('SpellDuration.Concentration') : '', spell.ritual ? t('Spell.Ritual') : '', spell.source)}</small>
+                    </div>
+                    {#if expandable}
+                      <ExpandToggle {open} name={spell.name} ontoggle={() => opened.toggle(path)} />
+                    {/if}
+                  </div>
+                </td>
+                <td>{castingTime(spell)}</td>
+                <td>{range(spell)}</td>
+                <td>{@render hit(spell, casterOf(spell)?.spellAttack, casterOf(spell)?.spellDC)}</td>
+                <td>{@render effect(spell)}</td>
+                <td class="narrow"><RemoveButton name={spell.name} onremove={() => character.remove(path)} /></td>
+              </tr>
+              {#if open}
+                <tr class="detail">
+                  <td></td>
+                  <td colspan="6"><Markdown html={spell.descrHTML} /></td>
+                </tr>
               {/if}
-              <td>
-                <details>
-                  <summary><strong><Reference entry={spell} /></strong>
-                    <small>{properties(spell.school ? label('SpellSchool', spell.school) : '', spell.durationType === 'concentration' ? t('SpellDuration.Concentration') : '', spell.ritual ? t('Spell.Ritual') : '', spell.source)}</small>
-                  </summary>
-                  <Markdown html={spell.descrHTML} />
-                </details>
-              </td>
-              <td>{castingTime(spell)}</td>
-              <td>{range(spell)}</td>
-              <td class="narrow"><RemoveButton name={spell.name} onremove={() => character.remove(`data.spells[${index}]`)} /></td>
-            </tr>
+            </tbody>
           {/each}
-        </tbody>
+        {/each}
       </table>
     </div>
   {:else}
     <p class="empty">{t('Character.NoSpells')}</p>
-  {/each}
+  {/if}
 </section>
 
 <!-- what each granted spell takes: the item's charges (Cast spends them), uses of its own, or
@@ -173,21 +227,25 @@
 {#if granted.length}
   <section class="box">
     <h3>{t('Character.GrantedSpells')}</h3>
-    {#each grantedBySource as [source, spells] (source)}
-      <h4>{source}</h4>
-      <div class="table-responsive">
-        <table class="spells granted">
-          <thead>
-            <tr>
-              <th>{t('Common.Name')}</th>
-              <th>{t('Common.Time')}</th>
-              <th>{t('Common.Range')}</th>
-              <th>{t('Character.HitDC')}</th>
-              <th>{t('GrantedSpell.Cost')}</th>
-            </tr>
-          </thead>
-          {#each spells as spell (spell.path)}
-            <tbody>
+    <!-- every source in one table, a heading row each, as the spells above -->
+    <div class="table-responsive">
+      <table class="spells granted">
+        <thead>
+          <tr>
+            <th>{t('Common.Name')}</th>
+            <th>{t('Common.Time')}</th>
+            <th>{t('Common.Range')}</th>
+            <th>{t('Character.HitDC')}</th>
+            <th>{t('Spell.Effect')}</th>
+            <th>{t('GrantedSpell.Cost')}</th>
+          </tr>
+        </thead>
+        {#each grantedBySource as [source, spells] (source)}
+          <tbody class="heading">
+            <tr><th colspan="6">{source}</th></tr>
+          </tbody>
+          {#each spells as spell, row (spell.path)}
+            <tbody class:odd={row % 2 === 0}>
               <tr>
                 <td>
                   <strong><Reference entry={spell} /></strong>
@@ -195,10 +253,8 @@
                 </td>
                 <td>{castingTime(spell)}</td>
                 <td>{range(spell)}</td>
-                <td>
-                  {t('Character.SaveDC')} {spell.saveDC}
-                  · <RollLink formula={d20(spell.attackBonus)} label={spell.name} type="attack">{signed(spell.attackBonus)}</RollLink>
-                </td>
+                <td>{@render hit(spell, spell.attackBonus, spell.saveDC)}</td>
+                <td>{@render effect(spell)}</td>
                 <td class="cost">
                   {#if spell.charges && spell.sourcePath}
                     {@const left = (spell.sourceCharges ?? 0) - (spell.sourceChargesUsed ?? 0)}
@@ -216,8 +272,8 @@
               </tr>
             </tbody>
           {/each}
-        </table>
-      </div>
-    {/each}
+        {/each}
+      </table>
+    </div>
   </section>
 {/if}

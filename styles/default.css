@@ -2087,34 +2087,50 @@ main:is(#class, #subclass) {
     width: 4rem;
   }
 
-  /* an item's row centred on its name and line; opening it adds a row under it, so it stays put */
-  &.items td {
+  /* an item's or spell's row centred on its name and line; opening it adds a row under it, so
+     it stays put */
+  &.items td,
+  &.spells td {
     vertical-align: middle;
   }
 
-  /* striped by item or action, not by row: each is a tbody, its row and its description */
+  /* striped by item, action or spell, not by row: each is a tbody, its row and its description.
+     Items and actions count their tbodies; spells, between level or source headings, are marked */
   &.items tbody tr:nth-child(odd),
   &.actions tbody tr:nth-child(odd),
-  &.granted tbody tr:nth-child(odd) {
+  &.spells tbody tr:nth-child(odd) {
     background-color: transparent;
   }
 
   &.items tbody:nth-of-type(odd) tr,
   &.actions tbody:nth-of-type(odd) tr,
-  &.granted tbody:nth-of-type(odd) tr {
+  &.spells tbody.odd tr {
     background-color: var(--table-row-color);
   }
 
-  &.items tr.detail td {
+  /* a spell level's or a granted spell source's heading, inside the table so the columns line up */
+  &.spells tbody.heading th {
+    padding-top: 0.8rem;
+    font-size: 0.9286rem;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--subtitle2-color);
+  }
+
+  &.items tr.detail td,
+  &.spells tr.detail td {
     padding-bottom: 0.5rem;
   }
 
-  /* the name and its line, the arrow beside them; the whole cell opens the item */
-  &.items td.name.expandable {
+  /* the name and its line, the arrow beside them; the whole cell opens the row */
+  &.items td.name.expandable,
+  &.spells td.name.expandable {
     cursor: pointer;
   }
 
-  &.items .name-line {
+  &.items .name-line,
+  &.spells .name-line {
     display: flex;
     align-items: center;
     gap: 0.4rem;
@@ -2125,7 +2141,8 @@ main:is(#class, #subclass) {
     }
   }
 
-  &.items .expand {
+  &.items .expand,
+  &.spells .expand {
     flex: none;
     width: 1rem;
     height: 1rem;
@@ -2138,7 +2155,8 @@ main:is(#class, #subclass) {
     transition: transform var(--pico-transition);
   }
 
-  &.items tr.open .expand {
+  &.items tr.open .expand,
+  &.spells tr.open .expand {
     transform: none;
   }
 
