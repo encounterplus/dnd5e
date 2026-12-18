@@ -38,32 +38,6 @@
     "Slots": {
       "available": { "type": "integer", "min": 0 },
       "used": { "type": "integer", "min": 0 }
-    },
-
-    // a use limit, as imported actions carry it (the native view ticks numberUsed)
-    "LimitedUse": {
-      "maxUses": { "type": "integer", "min": 0 },
-      "numberUsed": { "type": "integer", "min": 0 },
-      "resetOn": "limitedUseResetType"
-    },
-
-    // an action, as forms/partials/character-action.json writes it. attack and damage are
-    // formulas with the transform's variables (@abilityModifier + @proficiency), savingThrow the
-    // DC of a spell attack
-    "Action": {
-      "name": "string",
-      "descr": "text",
-      "attackType": "Attack",
-      "attack": "string",
-      "savingThrow": "string",
-      "damage": "string",
-      "damageType": "Damage",
-      "ability": "Ability",
-      "proficiency": "ProficiencyLevel",
-      "activation": "Activation",
-      "range": "string",
-      "reference": "url",
-      "limitedUse": "LimitedUse"
     }
   },
 
@@ -96,7 +70,7 @@
         "descr": "text",
         "size": "Size",
         "speed": "Speed",
-        "traits": ["Feature"],
+        "traits": ["Trait"],
         "modifiers": ["Modifier"]
       }
     },
@@ -139,7 +113,8 @@
       "ref": "Feat",
       "properties": {
         "descr": "text",
-        "modifiers": ["Modifier"]
+        "modifiers": ["Modifier"],
+        "actions": ["Action"]
       }
     }],
 
@@ -183,6 +158,7 @@
           "charges": { "type": "integer", "min": 0 },
           "chargesUsed": { "type": "integer", "min": 0 },
           "recharge": "string",
+          "actions": ["Action"],
           "equipped": "boolean",
           "attuned": "boolean",
           "ignoreWeight": "boolean",

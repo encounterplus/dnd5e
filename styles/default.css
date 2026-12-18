@@ -2092,12 +2092,14 @@ main:is(#class, #subclass) {
     vertical-align: middle;
   }
 
-  /* striped by item, not by row: each item is a tbody, its row and its opened details */
-  &.items tbody tr:nth-child(odd) {
+  /* striped by item or action, not by row: each is a tbody, its row and its description */
+  &.items tbody tr:nth-child(odd),
+  &.actions tbody tr:nth-child(odd) {
     background-color: transparent;
   }
 
-  &.items tbody:nth-of-type(odd) tr {
+  &.items tbody:nth-of-type(odd) tr,
+  &.actions tbody:nth-of-type(odd) tr {
     background-color: var(--table-row-color);
   }
 

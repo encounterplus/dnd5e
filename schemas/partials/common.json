@@ -1,10 +1,50 @@
 // Definitions shared by every dnd5e schema. Written with the character schema in mind too:
 // Speed, Senses, Activation, Feature and Modifier are what its sheet will reuse.
 {
-  // a named block of text: species traits, background entries, vehicle traits and actions
+  // a named block of text: background entries, vehicle traits and actions
   "Feature": {
     "name": "string",
     "text": "text"
+  },
+
+  // a species trait: its text, and the actions it grants (a Dragonborn's Breath Weapon), as
+  // forms/partials/species-trait.json writes it
+  "Trait": {
+    "name": "string",
+    "text": "text",
+    "actions": ["Action"]
+  },
+
+  // a use limit: how many, how many spent, and what brings them back. maxUsesFormula, when set,
+  // replaces maxUses with a formula of the character's values (@data.proficiencyBonus: a
+  // Dragonborn's Breath Weapon); the transform works it out
+  "LimitedUse": {
+    "maxUses": { "type": "integer", "min": 0 },
+    "maxUsesFormula": "string",
+    "numberUsed": { "type": "integer", "min": 0 },
+    "resetOn": "limitedUseResetType"
+  },
+
+  // an action, as forms/partials/character-action.json writes it: a character's own, or one a
+  // species trait, class feature, feat or item grants (the transform gathers those). attack and
+  // damage are formulas with the transform's variables (@abilityModifier + @proficiency, and
+  // @classLevel for a class feature's), savingThrow the DC, a number or such a formula, and
+  // saveAbility what the target saves with (ability, else)
+  "Action": {
+    "name": "string",
+    "descr": "text",
+    "attackType": "Attack",
+    "attack": "string",
+    "savingThrow": "string",
+    "saveAbility": "Ability",
+    "damage": "string",
+    "damageType": "Damage",
+    "ability": "Ability",
+    "proficiency": "ProficiencyLevel",
+    "activation": "Activation",
+    "range": "string",
+    "reference": "url",
+    "limitedUse": "LimitedUse"
   },
 
   // a monster trait or action, as forms/partials/monster-feature.json writes it.
@@ -35,7 +75,9 @@
     "prerequisite": "string",
     "optional": "boolean",
     "modifiers": ["Modifier"],
-    "text": "text"
+    "text": "text",
+    // the actions it grants (a Fighter's Second Wind)
+    "actions": ["Action"]
   },
 
   // speeds in feet, as forms/partials/movement.json writes them; other is free text after them

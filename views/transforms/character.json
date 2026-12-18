@@ -206,13 +206,50 @@
           "activation.unit": "action",
           "range": "{{self.range|default: '5'}}",
           "descr": null,
+          "weapon": 1,
         }
       },
     },
     {
+      // the actions the character's things grant, each with its source's name and its own path
+      // (parents: the app gives each its real path and, for the map and filter, its parent):
+      // items in use (as the modifiers' filter above), class features the class has reached,
+      // species traits, feats. A class feature's actions also get the class level (@classLevel)
+      "itemActions": {
+        "attribute": "data.items.actions",
+        "parents": true,
+        "map": { "source": "{{self.parent.name}}" },
+        "filter": "parent.parentId == nil and parent.equipped != false and (parent.attunement != true or parent.attuned == true)"
+      },
+      "classFeatureActions": {
+        "attribute": "data.classes.features.actions",
+        "parents": true,
+        "map": {
+          "source": "{{self.parent.name}}",
+          "classLevel": "#{{self.parent.parent.level|default: 1}}"
+        },
+        "filter": "parent.level == nil or parent.level <= parent.parent.level or (parent.parent.level == nil and parent.level <= 1)"
+      },
+      "traitActions": {
+        "attribute": "data.species.traits.actions",
+        "parents": true,
+        "map": { "source": "{{self.parent.name}}" }
+      },
+      "featActions": {
+        "attribute": "data.feats.actions",
+        "parents": true,
+        "map": { "source": "{{self.parent.name}}" }
+      },
+    },
+    {
+      // the weapons' attacks, the granted actions, then the character's own (the form's)
       "data.actions": {
         "merge": [
           "weaponActions",
+          "itemActions",
+          "classFeatureActions",
+          "traitActions",
+          "featActions",
           "data.actions",
         ]
       }
@@ -224,6 +261,8 @@
           "proficiency": "#{{data.proficiencyBonus}}",
           "proficiencyHalf": "#floor({{data.proficiencyBonus}} / 2)",
           "abilityModifier": "#{{data.abilities[self.ability].modifier}}",
+          // uses from a formula of the character's values (Breath Weapon: @data.proficiencyBonus)
+          "limitedUse.maxUses": "{% if self.limitedUse.maxUsesFormula %}#{{self.limitedUse.maxUsesFormula|formula}}{% endif %}",
         }
       }
     },
@@ -272,6 +311,10 @@
       // "activeArmor": {},
       // "activeShield": {},
       "weaponActions": {},
+      "itemActions": {},
+      "classFeatureActions": {},
+      "traitActions": {},
+      "featActions": {},
       "data.spells": {},
       // "data.items": {},
       // "data.actions": {},

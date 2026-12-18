@@ -94,6 +94,12 @@ export function attackBonus(action: Record<string, any>) {
   return action.attack ? evaluate(fillFormula(String(action.attack), action)) : null
 }
 
+/** An action's save DC: a formula worked out (8 + @abilityModifier + @proficiency), or as written. */
+export function saveDC(action: Record<string, any>) {
+  const dc = String(action.savingThrow ?? '')
+  return dc.includes('@') ? evaluate(fillFormula(dc, action)) : dc
+}
+
 /** An action's damage roll, `1d8 + 3`: the formula with its variables filled in and zeros dropped. */
 export function damageFormula(action: Record<string, any>) {
   if (!action.damage) return null
@@ -116,9 +122,23 @@ export function heal(data: Draft, amount: number) {
 
 // RESTS
 
+/**
+ * Every action the character stores: its own, and those its items, feats, species traits and
+ * class features grant (the transform gathers the same ones).
+ */
+function storedActions(data: Draft) {
+  return [
+    ...(data.actions ?? []),
+    ...(data.items ?? []).flatMap((item) => item.actions ?? []),
+    ...(data.feats ?? []).flatMap((feat) => feat.actions ?? []),
+    ...(data.species?.traits ?? []).flatMap((trait) => trait.actions ?? []),
+    ...(data.classes ?? []).flatMap((entry) => (entry.features ?? []).flatMap((feature) => feature.actions ?? []))
+  ]
+}
+
 /** Uses that a rest of `kind` recharges: a short rest its own, a long rest all of them. */
 function resetUses(data: Draft, kind: 'short' | 'long') {
-  for (const action of data.actions ?? []) {
+  for (const action of storedActions(data)) {
     const reset = action.limitedUse?.resetOn
     if (action.limitedUse?.numberUsed && (kind === 'long' || reset === 'shortRest')) {
       action.limitedUse.numberUsed = 0

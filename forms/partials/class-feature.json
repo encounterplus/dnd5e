@@ -37,6 +37,15 @@
           "attribute": "text"
         }
       ]
+    },
+    {
+      "title": "Monster.Actions",
+      "type": "list",
+      "attribute": "actions",
+      "form": {
+        "title": "Monster.Action",
+        "partial": "character-action"
+      }
     }
   ]
 }

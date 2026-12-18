@@ -1,0 +1,37 @@
+// a species trait, as schemas/partials/common.json declares Trait: generic-feature's name and
+// text, and the actions it grants (a Dragonborn's Breath Weapon)
+{
+  "sections": [
+    {
+      "type": "group",
+      "fields": [
+        {
+          "placeholder": "Common.Name",
+          "attribute": "name"
+        }
+      ]
+    },
+    {
+      "title": "Common.Description",
+      "type": "group",
+      "fields": [
+        {
+          "type": "textArea",
+          "attribute": "text",
+          "custom": {
+            "lines": 10
+          }
+        }
+      ]
+    },
+    {
+      "title": "Monster.Actions",
+      "type": "list",
+      "attribute": "actions",
+      "form": {
+        "title": "Monster.Action",
+        "partial": "character-action"
+      }
+    }
+  ]
+}

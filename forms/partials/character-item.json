@@ -262,6 +262,7 @@
           "ignoreWeight": "data.ignoreWeight",
           "charges": "data.charges",
           "recharge": "data.recharge",
+          "actions": "data.actions",
           "modifiers": "modifiers"
         }
       },
@@ -270,6 +271,15 @@
         "partial": "character-item"
       },
       "visibleIf": "{{container}}"
+    },
+    {
+      "title": "Monster.Actions",
+      "type": "list",
+      "attribute": "actions",
+      "form": {
+        "title": "Monster.Action",
+        "partial": "character-action"
+      }
     },
     {
       "type": "group",

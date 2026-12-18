@@ -22,5 +22,14 @@
         },
       ]
     },
+    {
+      "title": "Monster.Actions",
+      "type": "list",
+      "attribute": "data.actions",
+      "form": {
+        "title": "Monster.Action",
+        "partial": "character-action"
+      }
+    },
   ]
 }

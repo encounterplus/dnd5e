@@ -43,7 +43,7 @@ export const copyKeys = {
     'type', 'typeDetail', 'rarity', 'attunement', 'attunementDetail', 'value', 'weight',
     'ac', 'acBonus', 'stealth', 'str',
     'properties', 'mastery', 'weaponCategory', 'dmg1', 'dmg2', 'dmgType', 'range',
-    'attackBonus', 'damageBonus', 'container', 'capacity', 'ignoreWeight', 'charges', 'recharge'
+    'attackBonus', 'damageBonus', 'container', 'capacity', 'ignoreWeight', 'charges', 'recharge', 'actions'
   ],
   Spell: [
     'descr',
@@ -51,5 +51,5 @@ export const copyKeys = {
     'areaEffectSize', 'components', 'componentsDetail', 'durationType', 'duration',
     'durationUnit', 'ritual'
   ],
-  Feat: ['descr', 'modifiers']
+  Feat: ['descr', 'modifiers', 'actions']
 }

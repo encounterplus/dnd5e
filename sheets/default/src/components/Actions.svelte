@@ -2,7 +2,7 @@
   import type { Character, CharacterSnapshot } from '../lib/character'
   import { set } from '../lib/change'
   import { label, properties, t, tf } from '../lib/labels'
-  import { attackBonus, d20, damageFormula, signed } from '../lib/rules'
+  import { attackBonus, d20, damageFormula, saveDC, signed } from '../lib/rules'
   import Markdown from '../lib/Markdown.svelte'
   import Pips from '../lib/Pips.svelte'
   import Reference from '../lib/Reference.svelte'
@@ -10,12 +10,10 @@
 
   let { character, snapshot }: { character: Character, snapshot: CharacterSnapshot } = $props()
 
-  const data = $derived(snapshot.model.data)
-
-  // the transform's actions: the equipped weapons' attacks first, then the character's own
-  // (data.actions), which the form edits. The index of a stored action is its place among those
+  // the transform's actions: the equipped weapons' attacks, the actions the character's items,
+  // class features, species traits and feats grant (each with its source), then the character's
+  // own (data.actions). Each carries the path it's stored at, where its uses are written
   const actions = $derived<any[]>(snapshot.view.data.actions ?? [])
-  const offset = $derived(actions.length - (data.actions?.length ?? 0))
 
   const groups = $derived([
     { title: t('Monster.Actions'), units: ['action'] },
@@ -25,7 +23,7 @@
   ].map((group) => ({
     ...group,
     entries: actions
-      .map((action, index) => ({ action, stored: index >= offset ? index - offset : null }))
+      .map((action) => ({ action, usable: !!(action.limitedUse?.maxUses && action.path && !action.weapon) }))
       .filter(({ action }) => {
         const unit = action.activation?.unit
         return group.units ? group.units.includes(unit) : !['action', 'bonusAction', 'reaction'].includes(unit)
@@ -48,21 +46,23 @@
             <th>{t('Common.Damage')}</th>
           </tr>
         </thead>
-        <tbody>
-          {#each group.entries as { action, stored }}
-            {@const bonus = attackBonus(action)}
-            {@const damage = damageFormula(action)}
+        <!-- an action per tbody: its row and its description row, striped together -->
+        {#each group.entries as { action, usable }}
+          {@const bonus = attackBonus(action)}
+          {@const damage = damageFormula(action)}
+          <tbody>
             <tr>
               <td>
                 <strong><Reference entry={action} /></strong>
-                <small>{properties(action.attackType ? label('Attack', action.attackType) : '', stored === null ? t('Character.Weapon') : '')}</small>
+                <small>{properties(action.attackType ? label('Attack', action.attackType) : '', action.weapon ? t('Character.Weapon') : action.source)}</small>
               </td>
               <td>{action.range ? `${action.range} ft.` : '—'}</td>
               <td>
                 {#if bonus !== null}
                   <RollLink formula={d20(bonus)} label={action.name} type="attack">{signed(bonus)}</RollLink>
                 {:else if action.savingThrow}
-                  {t('Character.SaveDC')} {action.savingThrow}{action.ability ? ` ${label('AbilityAbbr', action.ability)}` : ''}
+                  {@const against = action.saveAbility ?? action.ability}
+                  {t('Character.SaveDC')} {saveDC(action)}{against ? ` ${label('AbilityAbbr', against)}` : ''}
                 {:else}—{/if}
               </td>
               <td>
@@ -72,14 +72,14 @@
                 {:else}—{/if}
               </td>
             </tr>
-            {#if action.descrHTML || (action.limitedUse?.maxUses && stored !== null)}
+            {#if action.descrHTML || usable}
               <tr class="detail">
                 <td colspan="4">
-                  {#if action.limitedUse?.maxUses && stored !== null}
+                  {#if usable}
                     <div class="uses">
                       <span class="label">{t('Character.Uses')}</span>
                       <Pips value={action.limitedUse.numberUsed} boxes={action.limitedUse.maxUses} label={t('Character.Uses')}
-                        onchange={(count) => set(character, `data.actions[${stored}].limitedUse.numberUsed`, count)} />
+                        onchange={(count) => set(character, `${action.path}.limitedUse.numberUsed`, count)} />
                       {#if action.limitedUse.resetOn}<small>{label('limitedUseResetType', action.limitedUse.resetOn)}</small>{/if}
                     </div>
                   {/if}
@@ -87,8 +87,8 @@
                 </td>
               </tr>
             {/if}
-          {/each}
-        </tbody>
+          </tbody>
+        {/each}
       </table>
     </div>
   </section>

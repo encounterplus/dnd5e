@@ -31,9 +31,9 @@
         }
       ]
     },
+    // an attack roll, a save, or neither (healing in damage): every action can have any of them
     {
       "type": "group",
-      "visibleIf": "{{attackType}}",
       "fields": [
         {
           "title": "Attack Bonus",
@@ -42,8 +42,15 @@
         },
         {
           "title": "Saving Throw DC",
-          "visibleIf": "{% if attackType == 'spell' %}true{% endif %}",
+          "placeholder": "8 + @abilityModifier + @proficiency",
           "attribute": "savingThrow",
+        },
+        {
+          "title": "Action.SaveAbility",
+          "visibleIf": "{{savingThrow}}",
+          "type": "picker",
+          "attribute": "saveAbility",
+          "attributeType": "Ability",
         },
         {
           "title": "Damage",
@@ -99,6 +106,30 @@
         {
           "title": "Reach/Range",
           "attribute": "range",
+        },
+      ]
+    },
+    // a limited action: how many uses and what brings them back; the sheet ticks numberUsed
+    {
+      "type": "group",
+      "title": "Character.Uses",
+      "fields": [
+        {
+          "title": "Action.MaxUses",
+          "type": "number",
+          "attribute": "limitedUse.maxUses",
+        },
+        {
+          "title": "Action.MaxUsesFormula",
+          "placeholder": "@data.proficiencyBonus",
+          "attribute": "limitedUse.maxUsesFormula",
+        },
+        {
+          "title": "Action.ResetOn",
+          "type": "picker",
+          "attribute": "limitedUse.resetOn",
+          "attributeType": "limitedUseResetType",
+          "visibleIf": "{% if limitedUse.maxUses or limitedUse.maxUsesFormula %}true{% endif %}",
         },
       ]
     },

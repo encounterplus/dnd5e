@@ -51,7 +51,7 @@
       "attribute": "traits",
       "form": {
         "title": "Trait",
-        "partial": "generic-feature"
+        "partial": "species-trait"
       }
     },
     {

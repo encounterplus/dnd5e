@@ -83,6 +83,7 @@
           "ignoreWeight": "data.ignoreWeight",
           "charges": "data.charges",
           "recharge": "data.recharge",
+          "actions": "data.actions",
           "modifiers": "modifiers"
         }
       },

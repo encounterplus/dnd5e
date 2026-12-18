@@ -82,7 +82,8 @@
           "custom": {
             "map": {
               "descr": "descr",
-              "modifiers": "modifiers" 
+              "modifiers": "modifiers",
+              "actions": "data.actions"
             },
           },
         },

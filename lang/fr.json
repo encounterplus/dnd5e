@@ -1,4 +1,8 @@
 {
+  "Action.MaxUses": "Utilisations",
+  "Action.MaxUsesFormula": "Formule d'utilisations",
+  "Action.ResetOn": "Réinitialisation",
+  "Action.SaveAbility": "Jet de sauvegarde",
   "Roll.Advantage": "Avantage",
   "Roll.Critical": "Dégâts critiques",
   "Roll.Disadvantage": "Désavantage",

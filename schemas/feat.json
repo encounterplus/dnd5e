@@ -1,6 +1,8 @@
 {
   "data": {
     "category": "FeatCategory",
-    "prerequisite": "string"
+    "prerequisite": "string",
+    // the actions it grants
+    "actions": ["Action"]
   }
 }

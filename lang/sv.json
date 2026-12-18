@@ -1,4 +1,8 @@
 {
+  "Action.MaxUses": "Användningar",
+  "Action.MaxUsesFormula": "Formel för användningar",
+  "Action.ResetOn": "Återställs",
+  "Action.SaveAbility": "Räddningsslag",
   "Roll.Advantage": "Fördel",
   "Roll.Critical": "Kritisk skada",
   "Roll.Disadvantage": "Nackdel",

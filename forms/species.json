@@ -35,7 +35,7 @@
       "attribute": "data.traits",
       "form": {
         "title": "Species.Trait",
-        "partial": "generic-feature"
+        "partial": "species-trait"
       }
     }
   ]

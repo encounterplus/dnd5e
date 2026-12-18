@@ -28,6 +28,15 @@
       ]
     },
     {
+      "title": "Monster.Actions",
+      "type": "list",
+      "attribute": "actions",
+      "form": {
+        "title": "Monster.Action",
+        "partial": "character-action"
+      }
+    },
+    {
       "type": "group",
       "title": "Reference",
       "fields": [

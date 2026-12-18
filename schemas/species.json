@@ -4,6 +4,6 @@
     "creatureType": "CreatureType",
     "size": "Size",
     "speed": "Speed",
-    "traits": ["Feature"]
+    "traits": ["Trait"]
   }
 }
