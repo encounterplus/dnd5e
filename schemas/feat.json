@@ -2,8 +2,11 @@
   "data": {
     "category": "FeatCategory",
     "prerequisite": "string",
-    // the actions and spells it grants
+    // the actions and spells it grants; options, the choice it offers (a boon's ability), and the
+    // ability its spells are cast with when they name none, as a species trait's
     "actions": ["Action"],
-    "spells": ["GrantedSpell"]
+    "spells": ["GrantedSpell"],
+    "options": ["TraitOption"],
+    "spellcastingAbility": "Ability"
   }
 }

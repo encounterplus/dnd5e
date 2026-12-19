@@ -46,6 +46,19 @@
         "title": "Monster.Action",
         "partial": "character-action"
       }
+    },
+    // a choice (Divine Order: Protector or Thaumaturge): only the chosen option counts
+    {
+      "title": "Trait.Options",
+      "type": "list",
+      "attribute": "options",
+      "custom": {
+        "itemDetail": "{% if chosen %}{{'Trait.Chosen'|l}}{% endif %}"
+      },
+      "form": {
+        "title": "Trait.Option",
+        "partial": "trait-option"
+      }
     }
   ]
 }

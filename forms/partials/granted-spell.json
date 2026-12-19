@@ -34,6 +34,20 @@
           "attribute": "charges"
         },
         {
+          "title": "GrantedSpell.UpcastCharges",
+          "type": "number",
+          "placeholder": "—",
+          "attribute": "upcastCharges",
+          "visibleIf": "{{charges}}"
+        },
+        {
+          "title": "GrantedSpell.MaxLevel",
+          "type": "number",
+          "placeholder": "9",
+          "attribute": "maxLevel",
+          "visibleIf": "{{upcastCharges}}"
+        },
+        {
           "title": "Action.MaxUses",
           "type": "number",
           "attribute": "limitedUse.maxUses"
@@ -76,8 +90,9 @@
         }
       ]
     },
-    // what it does to a target: a spell attack or a save, and its damage (a formula:
-    // @{cantripDice}d10 grows as cantrips do)
+    // what it does to a target: a spell attack or a save, its damage (a formula:
+    // @{cantripDice}d10 grows as cantrips do) and healing (@abilityModifier: the spellcasting
+    // ability's), and the dice each slot level above the spell's adds
     {
       "type": "group",
       "title": "Spell.Effect",
@@ -105,6 +120,23 @@
           "attribute": "damageType",
           "attributeType": "Damage",
           "visibleIf": "{{damage}}"
+        },
+        {
+          "title": "Spell.Healing",
+          "placeholder": "2d8 + @abilityModifier",
+          "attribute": "healing"
+        },
+        {
+          "title": "Spell.HigherLevelDamage",
+          "placeholder": "1d6",
+          "attribute": "higherLevelDamage",
+          "visibleIf": "{{damage}}"
+        },
+        {
+          "title": "Spell.HigherLevelHealing",
+          "placeholder": "2d8",
+          "attribute": "higherLevelHealing",
+          "visibleIf": "{{healing}}"
         }
       ]
     },

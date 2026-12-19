@@ -2211,6 +2211,14 @@ main:is(#class, #subclass) {
   margin-bottom: 0.3rem;
 }
 
+/* a pool of uses (Lay on Hands, Focus Points): the number spent */
+#character.sheet .uses .uses-count {
+  width: 4.5rem;
+  margin: 0;
+  padding-top: 0.15rem;
+  padding-bottom: 0.15rem;
+}
+
 #character.sheet .remove {
   display: inline-flex;
   padding: 0.2rem;
@@ -2224,6 +2232,59 @@ main:is(#class, #subclass) {
   }
 
   &:hover {
+    color: var(--primary-color);
+  }
+}
+
+/* an action's or a spell's damage and healing rolls, one per line, the type beside each; the
+   damage type to pick when the action offers a choice (Breath Weapon's), Use for self-healing */
+#character.sheet .effect-roll {
+  display: block;
+  white-space: nowrap;
+
+  small {
+    display: inline;
+    margin-left: 0.3rem;
+  }
+
+  .damage-type {
+    display: inline-block;
+    width: auto;
+    height: auto;
+    margin: 0 0 0 0.3rem;
+    padding: 0.1rem 1.8rem 0.1rem 0.4rem;
+    background-position: center right 0.4rem;
+    font-size: 0.7857rem;
+  }
+
+  button {
+    margin-left: 0.3rem;
+  }
+}
+
+/* Cast: a button, or the button with the menu of slots laid over it, unseen (as the Move menu) */
+#character.sheet button.cast {
+  white-space: nowrap;
+}
+
+#character.sheet .cast-menu {
+  position: relative;
+  display: inline-flex;
+
+  select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  &:hover button,
+  &:focus-within button {
+    border-color: var(--primary-color);
     color: var(--primary-color);
   }
 }
@@ -2330,6 +2391,64 @@ main:is(#class, #subclass) {
   margin-left: 0.4rem;
 }
 
+/* a choice not made yet (a trait's or feat's options, none chosen): marked for a review */
+#character.sheet .feature summary small.open-choice {
+  color: var(--primary-color);
+  font-style: italic;
+}
+
+/* a trait's or feat's choice: the menu of its options, the chosen one's text under it; then the
+   names of the spells it grants, the ability they are cast with and Add Spell */
+#character.sheet .choice {
+  margin-top: 0.4rem;
+
+  select {
+    width: auto;
+    min-width: 12rem;
+    margin: 0 0 0.3rem;
+    padding-top: 0.2rem;
+    padding-bottom: 0.2rem;
+  }
+}
+
+/* a granted spell source's kind beside its name in the Granted Spells table: Item, Feat, Elf */
+#character.sheet .spells .source-kind {
+  margin-left: 0.4rem;
+  font-weight: normal;
+  font-style: italic;
+  opacity: 0.75;
+}
+
+/* the spells a trait or feat grants, by name (the Spells tab casts them) */
+#character.sheet .choice-spells {
+  margin: 0.4rem 0 0;
+
+  .label {
+    margin-right: 0.3rem;
+  }
+}
+
+#character.sheet .choice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.4rem 0.8rem;
+  margin-top: 0.4rem;
+
+  label {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+  }
+
+  select {
+    width: auto;
+    margin: 0;
+    padding-top: 0.2rem;
+    padding-bottom: 0.2rem;
+  }
+}
+
 /* the Story tab: two columns when there is room */
 #character.sheet .story-columns {
   display: grid;
@@ -2353,5 +2472,80 @@ main:is(#class, #subclass) {
 
   .personality label + label {
     margin-top: 0.4rem;
+  }
+}
+
+/* ---- 11.9 Roll Card ---- */
+
+/* the roll card (components/Outcome): what a cast or an attack came to and the rolls that follow,
+   over the foot of the page, above the status line. It is outside #character (App.svelte), so
+   its buttons get the sheet's small size here */
+:root.character-sheet .outcome {
+  position: fixed;
+  right: 0.75rem;
+  bottom: 2.75rem;
+  left: 0.75rem;
+  z-index: 101;
+  max-width: 26rem;
+  margin: 0 auto;
+  padding: 0 0.9rem 0.8rem;
+  border: 1px solid var(--panel-border-color);
+  border-radius: 10px;
+  background-color: var(--panel-color);
+  box-shadow: 0 0.5rem 2rem var(--panel-shadow-color);
+  color: var(--text-color);
+  font-size: 0.9286rem;
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin: 0 -0.9rem 0.5rem;
+    padding: 0.45rem 0.9rem 0.35rem;
+    border-bottom: 2px solid var(--primary-color);
+
+    strong {
+      color: var(--tint-color);
+      font-family: var(--heading-font-family);
+      font-size: 1.25rem;
+      font-weight: normal;
+    }
+  }
+
+  .close {
+    margin: 0;
+    padding: 0 0.3rem;
+    border: none;
+    background: none;
+    color: var(--muted-color);
+    font-size: 1.3rem;
+    line-height: 1;
+  }
+
+  p {
+    margin: 0 0 0.3rem;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.5rem;
+  }
+
+  .actions button {
+    margin: 0;
+    padding: 0.2rem 0.6rem;
+    font-size: 0.8571rem;
+  }
+
+  /* a natural 20 in gold, a natural 1 muted */
+  &.critical header {
+    border-bottom-color: var(--gold-color);
+  }
+
+  &.miss header strong {
+    color: var(--muted-color);
   }
 }

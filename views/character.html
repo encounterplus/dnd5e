@@ -123,17 +123,17 @@
   {% endif %}
 
   {# features by name, linked to their entries: class features up to the class level, species
-     traits, feats #}
+     traits, feats; a choice after its feature, trait or feat: the chosen option or Not chosen #}
   {% if data.classes or data.species.traits or data.feats %}
   <h3 class="stats-section">{{'Character.Features'|l}}</h3>
   {% for class in data.classes %}{% if class.features %}
-  <p class="list"><strong>{{class.name}}</strong> {% for feature in class.features %}{% if feature.level <= class.level %}<span>{% if class.reference %}<a href="{{class.reference}}">{{feature.name}}</a>{% else %}{{feature.name}}{% endif %}</span>{% endif %}{% endfor %}</p>
+  <p class="list"><strong>{{class.name}}</strong> {% for feature in class.features %}{% if feature.level <= class.level %}<span>{% if class.reference %}<a href="{{class.reference}}">{{feature.name}}</a>{% else %}{{feature.name}}{% endif %}{% if feature.options %}{% set picked %}{% for option in feature.options %}{% if option.chosen %}{{option.name}}{% endif %}{% endfor %}{% endset %} ({% if picked %}{{picked}}{% else %}<em>{{'Character.NotChosen'|l}}</em>{% endif %}){% endif %}</span>{% endif %}{% endfor %}</p>
   {% endif %}{% endfor %}
   {% if data.species.traits %}
-  <p class="list"><strong>{{data.species.name}}</strong> {% for feature in data.species.traits %}<span>{% if data.species.reference %}<a href="{{data.species.reference}}">{{feature.name}}</a>{% else %}{{feature.name}}{% endif %}</span>{% endfor %}</p>
+  <p class="list"><strong>{{data.species.name}}</strong> {% for feature in data.species.traits %}<span>{% if data.species.reference %}<a href="{{data.species.reference}}">{{feature.name}}</a>{% else %}{{feature.name}}{% endif %}{% if feature.options %}{% set picked %}{% for option in feature.options %}{% if option.chosen %}{{option.name}}{% endif %}{% endfor %}{% endset %} ({% if picked %}{{picked}}{% else %}<em>{{'Character.NotChosen'|l}}</em>{% endif %}){% endif %}</span>{% endfor %}</p>
   {% endif %}
   {% if data.feats %}
-  <p class="list"><strong>{{'Character.Feats'|l}}</strong> {% for feat in data.feats %}<span>{% include "reference-link.html" feat %}</span>{% endfor %}</p>
+  <p class="list"><strong>{{'Character.Feats'|l}}</strong> {% for feat in data.feats %}<span>{% include "reference-link.html" feat %}{% if feat.options %}{% set picked %}{% for option in feat.options %}{% if option.chosen %}{{option.name}}{% endif %}{% endfor %}{% endset %} ({% if picked %}{{picked}}{% else %}<em>{{'Character.NotChosen'|l}}</em>{% endif %}){% endif %}</span>{% endfor %}</p>
   {% endif %}
   {% endif %}
 

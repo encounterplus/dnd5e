@@ -61,7 +61,10 @@
           "attackType": "data.attackType",
           "saveAbility": "data.saveAbility",
           "damage": "data.damage",
-          "damageType": "data.damageType"
+          "damageType": "data.damageType",
+          "healing": "data.healing",
+          "higherLevelDamage": "data.higherLevelDamage",
+          "higherLevelHealing": "data.higherLevelHealing"
         },
         "itemDetail": "{% if level > 0 %}{{'Common.Level'|l}} {{level}}{% else %}{{'SpellLevel.Cantrip'|l}}{% endif %}{% if charges %} • {{charges}} {{'GrantedSpell.Charges'|l}}{% endif %}"
       },
@@ -69,6 +72,29 @@
         "title": "Entity.Spell",
         "partial": "granted-spell"
       }
+    },
+    {
+      "title": "Trait.Options",
+      "type": "list",
+      "attribute": "options",
+      "custom": {
+        "itemDetail": "{% if chosen %}{{'Trait.Chosen'|l}}{% endif %}"
+      },
+      "form": {
+        "title": "Trait.Option",
+        "partial": "trait-option"
+      }
+    },
+    {
+      "type": "group",
+      "fields": [
+        {
+          "title": "Trait.SpellcastingAbility",
+          "type": "picker",
+          "attribute": "spellcastingAbility",
+          "attributeType": "Ability"
+        }
+      ]
     },
     {
       "type": "group",

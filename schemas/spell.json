@@ -19,11 +19,16 @@
     "ritual": "boolean",
     // what it does to a target: a spell attack (attackType, melee or ranged) or a save
     // (saveAbility), and its damage, a formula (Fire Bolt: @{cantripDice}d10, growing as cantrips
-    // do) of damageType
+    // do) of damageType; healing, the hit points it restores (Cure Wounds: 2d8 + @abilityModifier,
+    // the spellcasting ability's). The higher-level dice are what each slot level above the
+    // spell's adds (Fireball: 1d6)
     "attackType": "Attack",
     "saveAbility": "Ability",
     "damage": "string",
     "damageType": "Damage",
+    "healing": "string",
+    "higherLevelDamage": "string",
+    "higherLevelHealing": "string",
     // class names from the tags field ("Wizard" or "Wizard|XPHB")
     "classes": ["string"]
   }

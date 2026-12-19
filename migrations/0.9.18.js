@@ -23,7 +23,8 @@ var ITEM_KEYS = [
 var SPELL_KEYS = [
   "level", "school", "activation", "rangeType", "range", "rangeUnits", "areaEffectShape",
   "areaEffectSize", "components", "componentsDetail", "durationType", "duration",
-  "durationUnit", "ritual", "attackType", "saveAbility", "damage", "damageType"
+  "durationUnit", "ritual", "attackType", "saveAbility", "damage", "damageType",
+  "healing", "higherLevelDamage", "higherLevelHealing"
 ]
 
 function has(value) {
@@ -80,8 +81,9 @@ function fillSpell(spell) {
   return changed
 }
 
-// gives each of a copy's traits or features the key (actions, spells) its namesake in the entry
-// has, when it has none: they were copied before traits and features granted actions and spells
+// gives each of a copy's traits or features the key (actions, spells, options) its namesake in the
+// entry has, when it has none: they were copied before traits and features granted actions and
+// spells and offered choices. None of the options is chosen: the player picks on the sheet
 function fillGranted(copies, sources, key) {
   if (!Array.isArray(copies) || !Array.isArray(sources)) return false
   var changed = false
@@ -109,6 +111,7 @@ function fillClass(cls) {
   if (fillKey(cls, "hd", source.hd)) changed = true
   if (fillKey(cls, "spellcastingAbility", source.spellcasting && source.spellcasting.ability)) changed = true
   if (fillGranted(cls.features, source.features, "actions")) changed = true
+  if (fillGranted(cls.features, source.features, "options")) changed = true
   return changed
 }
 
@@ -119,6 +122,7 @@ function fillSpecies(species) {
   var changed = false
   if (fillGranted(species.traits, traits, "actions")) changed = true
   if (fillGranted(species.traits, traits, "spells")) changed = true
+  if (fillGranted(species.traits, traits, "options")) changed = true
   return changed
 }
 
@@ -129,6 +133,7 @@ function fillFeat(feat) {
   var changed = false
   if (fillKey(feat, "actions", source.actions)) changed = true
   if (fillKey(feat, "spells", source.spells)) changed = true
+  if (fillKey(feat, "options", source.options)) changed = true
   return changed
 }
 

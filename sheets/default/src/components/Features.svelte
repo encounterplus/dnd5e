@@ -1,7 +1,10 @@
 <script lang="ts">
+  import type { CharacterData } from '../../../../cache/schemas/character'
   import { sheetList, type Character, type CharacterSnapshot } from '../lib/character'
+  import { change } from '../lib/change'
   import { label, properties, t, tf } from '../lib/labels'
-  import { addFromLibrary, copyKeys } from '../lib/library'
+  import { addFromLibrary, addGrantedSpell, copyKeys } from '../lib/library'
+  import { abilities } from '../lib/rules'
   import Markdown from '../lib/Markdown.svelte'
   import Charges from '../lib/Charges.svelte'
   import Reference from '../lib/Reference.svelte'
@@ -14,19 +17,100 @@
   const species = $derived(view.species?.name ? view.species : view.race)
 
   /**
-   * Each class with the features it has reached. The transform renders every class's features in
-   * one list, class by class (sheet.classFeatures), so each class takes as many as it stores.
+   * Each class with the features it has reached, each with its stored index (where its choice is
+   * written) and its options. The transform renders every class's features in one list, class by
+   * class (sheet.classFeatures), so each class takes as many as it stores; their options likewise
+   * (sheet.classFeatureOptions).
    */
   const classes = $derived.by(() => {
     const rendered = sheetList(snapshot, 'classFeatures')
+    const allOptions = optionsOf((data.classes ?? []).flatMap((entry) => entry.features ?? []), sheetList(snapshot, 'classFeatureOptions'))
     let start = 0
-    return (data.classes ?? []).map((entry) => {
+    return (data.classes ?? []).map((entry, classIndex) => {
       const stored = entry.features ?? []
-      const features = stored.map((feature, index) => ({ ...feature, textHTML: rendered[start + index]?.name === feature.name ? rendered[start + index].textHTML : undefined }))
+      const features = stored.map((feature, index) => ({
+        feature: { ...feature, textHTML: rendered[start + index]?.name === feature.name ? rendered[start + index].textHTML : undefined },
+        index,
+        options: allOptions[start + index] ?? []
+      }))
       start += stored.length
-      return { entry, features: features.filter((feature) => (feature.level ?? 1) <= (entry.level ?? 1)) }
+      return { entry, classIndex, features: features.filter(({ feature }) => (feature.level ?? 1) <= (entry.level ?? 1)) }
     })
   })
+
+  /**
+   * Each trait's or feat's options, with their text as HTML. The transform renders every trait's
+   * options in one list, trait by trait (sheet.traitOptions, sheet.featOptions), so each takes as
+   * many as it stores.
+   */
+  function optionsOf(owners: any[] | undefined, rendered: any[]) {
+    let start = 0
+    return (owners ?? []).map((owner) => {
+      const stored: any[] = owner?.options ?? []
+      const options = stored.map((option, index) => ({ ...option, textHTML: rendered[start + index]?.name === option.name ? rendered[start + index].textHTML : undefined }))
+      start += stored.length
+      return options
+    })
+  }
+
+  const traitOptions = $derived(optionsOf(data.species?.traits, sheetList(snapshot, 'traitOptions')))
+  const featOptions = $derived(optionsOf(data.feats, sheetList(snapshot, 'featOptions')))
+
+  /** A trait, feat or class feature that is a choice: its options, the chosen one's index (-1 for none), and where it's stored. */
+  interface Choice {
+    name: string
+    options: any[]
+    path: string
+    /** The trait, feat or class feature in a draft of the data, for `change`. */
+    owner: (draft: CharacterData) => { options?: { chosen?: boolean }[] } | undefined
+    /**
+     * It grants spells, itself or through an option: its spellcasting ability is asked for (not a
+     * class feature's: its spells are cast with the class's ability).
+     */
+    casts: boolean
+    spellcastingAbility?: string
+    /** Spells can be added from the sheet: every feat (Magic Initiate's picks), a trait once it grants spells. */
+    addsSpells: boolean
+    /** The names of the spells it grants now: its own (those added here among them) and the chosen option's. */
+    spells: string[]
+  }
+
+  function choiceOf(owner: any, options: any[], path: string, find: Choice['owner'], kind: 'trait' | 'feat' | 'feature' = 'trait'): Choice {
+    const feature = kind === 'feature'
+    const casts = !feature && (!!owner?.spells?.length || options.some((option) => option.spells?.length))
+    return {
+      name: owner?.name ?? '', options, path, owner: find, casts,
+      spellcastingAbility: feature ? undefined : owner?.spellcastingAbility,
+      addsSpells: !feature && (kind === 'feat' || casts || !!owner?.spellcastingAbility),
+      spells: [...(owner?.spells ?? []), ...(options.find((option) => option.chosen)?.spells ?? [])]
+        .map((spell: any) => spell?.name)
+        .filter(Boolean)
+    }
+  }
+
+  /** Picks one option of a choice by its index, or none: one is chosen at a time. */
+  function choose(choice: Choice, event: Event) {
+    const index = Number((event.currentTarget as HTMLSelectElement).value)
+    change(character, (draft) => {
+      choice.owner(draft)?.options?.forEach((option, at) => {
+        if (at === index) option.chosen = true
+        else delete option.chosen
+      })
+    })
+  }
+
+  /** Sets the ability a trait's or feat's spells are cast with, or none. */
+  function setAbility(choice: Choice, event: Event) {
+    const value = (event.currentTarget as HTMLSelectElement).value
+    if (value) character.set(`${choice.path}.spellcastingAbility`, value).catch(() => {})
+    else character.remove(`${choice.path}.spellcastingAbility`).catch(() => {})
+  }
+
+  /** `Not chosen`, or the chosen option's name: the line beside a choice's name. */
+  function choiceDetail(options: any[]) {
+    if (!options.length) return undefined
+    return options.find((option) => option.chosen)?.name ?? t('Character.NotChosen')
+  }
 
   /**
    * The magic items in use, as the transform counts them for modifiers: a rarity (mundane gear has
@@ -43,19 +127,64 @@
   })
 </script>
 
-<!-- a feature: its name, opened for its text -->
-{#snippet feature(name: string | undefined, html: string | undefined, detail?: string)}
+<!-- a feature: its name, opened for its text, and a choice's controls when it is one -->
+{#snippet feature(name: string | undefined, html: string | undefined, detail?: string, choice?: Choice)}
   <details class="feature">
-    <summary><strong>{name ?? ''}</strong>{#if detail}<small>{detail}</small>{/if}</summary>
+    <summary><strong>{name ?? ''}</strong>{#if detail}<small class:open-choice={choice && !choice.options.some((option) => option.chosen) && choice.options.length}>{detail}</small>{/if}</summary>
     <Markdown {html} />
+    {#if choice}{@render controls(choice)}{/if}
   </details>
 {/snippet}
 
-{#each classes as { entry, features }}
+<!-- a trait's or feat's choice: a menu of its options (another can be picked, or none) with the
+     chosen one's text; the ability its spells are cast with, once it grants any; Add Spell on a
+     feat (Magic Initiate's picks) or a trait that grants spells (the Spells tab lists them under
+     Granted Spells; the form adds them to any other) -->
+{#snippet controls(choice: Choice)}
+  {@const chosen = choice.options.findIndex((option) => option.chosen)}
+  {#if choice.options.length}
+    <div class="choice">
+      <select aria-label={tf('Character.ChoiceOf', { name: choice.name })} value={String(chosen)} onchange={(event) => choose(choice, event)}>
+        <option value="-1">{chosen < 0 ? t('Character.Choose') : t('Common.None')}</option>
+        {#each choice.options as option, index}
+          <option value={String(index)}>{option.name}</option>
+        {/each}
+      </select>
+      {#if chosen >= 0}
+        <Markdown html={choice.options[chosen].textHTML ?? choice.options[chosen].text} />
+      {/if}
+    </div>
+  {/if}
+  {#if choice.spells.length}
+    <p class="choice-spells"><span class="label">{t('Entity.Spell.many')}</span> {choice.spells.join(', ')}</p>
+  {/if}
+  {#if choice.casts || choice.spellcastingAbility || choice.addsSpells}
+  <div class="choice-actions">
+    {#if choice.casts || choice.spellcastingAbility}
+      <label>
+        <span class="label">{t('Trait.SpellcastingAbility')}</span>
+        <select aria-label={tf('Character.SpellcastingAbilityOf', { name: choice.name })} value={choice.spellcastingAbility ?? ''} onchange={(event) => setAbility(choice, event)}>
+          <option value="">—</option>
+          {#each abilities as ability}
+            <option value={ability}>{label('Ability', ability)}</option>
+          {/each}
+        </select>
+      </label>
+    {/if}
+    {#if choice.addsSpells}
+      <button class="outline small" title={tf('Character.AddSpellTo', { name: choice.name })} onclick={() => addGrantedSpell(character, choice.path)}>{t('Character.AddSpell')}</button>
+    {/if}
+  </div>
+  {/if}
+{/snippet}
+
+{#each classes as { entry, classIndex, features }}
   <section class="box">
     <h3><Reference {entry} />{#if entry.subclass}&nbsp;({entry.subclass}){/if}</h3>
-    {#each features as item}
-      {@render feature(item.name, item.textHTML ?? item.text, tf('Character.LevelN', { level: item.level ?? 1 }))}
+    {#each features as { feature: item, index, options }}
+      {@const choice = options.length ? choiceOf(item, options, `data.classes[${classIndex}].features[${index}]`, (draft) => draft.classes?.[classIndex]?.features?.[index] as any, 'feature') : undefined}
+      {@const picked = choiceDetail(options)}
+      {@render feature(item.name, item.textHTML ?? item.text, [tf('Character.LevelN', { level: item.level ?? 1 }), picked].filter(Boolean).join(' · '), choice)}
     {:else}
       <p class="empty">{t('Character.NoFeatures')}</p>
     {/each}
@@ -65,8 +194,10 @@
 {#if species?.name}
   <section class="box">
     <h3><Reference entry={species} /></h3>
-    {#each species.traits ?? [] as item}
-      {@render feature(item.name, item.textHTML ?? item.text)}
+    {#each species.traits ?? [] as item, index}
+      {@const options = view.species?.name ? (traitOptions[index] ?? []) : []}
+      {@const choice = view.species?.name ? choiceOf(data.species?.traits?.[index], options, `data.species.traits[${index}]`, (draft) => draft.species?.traits?.[index]) : undefined}
+      {@render feature(item.name, item.textHTML ?? item.text, choiceDetail(options), choice)}
     {:else}
       <p class="empty">{t('Character.NoFeatures')}</p>
     {/each}
@@ -107,10 +238,14 @@
     <button class="outline small" onclick={() => addFromLibrary(character, 'data.feats', 'Feat', copyKeys.Feat)}>{t('Character.AddFeat')}</button>
   </div>
   {#each view.feats ?? [] as feat, index}
+    {@const options = featOptions[index] ?? []}
+    {@const choice = choiceOf(data.feats?.[index], options, `data.feats[${index}]`, (draft) => draft.feats?.[index], 'feat')}
+    {@const detail = choiceDetail(options)}
     <div class="feat-row">
       <details class="feature">
-        <summary><strong><Reference entry={feat} /></strong></summary>
+        <summary><strong><Reference entry={feat} /></strong>{#if detail}<small class:open-choice={!options.some((option) => option.chosen)}>{detail}</small>{/if}</summary>
         <Markdown html={feat.descrHTML} />
+        {@render controls(choice)}
       </details>
       <RemoveButton name={feat.name} onremove={() => character.remove(`data.feats[${index}]`)} />
     </div>

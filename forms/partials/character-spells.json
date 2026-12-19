@@ -117,7 +117,10 @@
           "attackType": "data.attackType",
           "saveAbility": "data.saveAbility",
           "damage": "data.damage",
-          "damageType": "data.damageType"
+          "damageType": "data.damageType",
+          "healing": "data.healing",
+          "higherLevelDamage": "data.higherLevelDamage",
+          "higherLevelHealing": "data.higherLevelHealing"
         },
         // as config.json's Spell collection detail
         "itemDetail": "{% if level > 0 %}{{'Common.Level'|l}} {{level}} {{school|map: 'SpellSchool'}}{% else %}{{school|map: 'SpellSchool'}} {{'SpellLevel.Cantrip'|l}}{% endif %}"

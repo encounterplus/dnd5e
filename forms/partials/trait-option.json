@@ -1,0 +1,85 @@
+// one option of a species trait's or a feat's choice, as schemas/partials/common.json declares
+// TraitOption: its text, and the actions, spells and modifiers it grants once chosen. The sheet's
+// choice menu sets chosen (one per trait); here it can be set by hand too
+{
+  "sections": [
+    {
+      "type": "group",
+      "fields": [
+        {
+          "placeholder": "Common.Name",
+          "attribute": "name"
+        },
+        {
+          "title": "Trait.Chosen",
+          "type": "toggle",
+          "attribute": "chosen"
+        },
+        {
+          "title": "Common.Modifiers",
+          "type": "modifiers",
+          "attribute": "modifiers"
+        }
+      ]
+    },
+    {
+      "title": "Common.Description",
+      "type": "group",
+      "fields": [
+        {
+          "type": "textArea",
+          "attribute": "text",
+          "custom": {
+            "lines": 6
+          }
+        }
+      ]
+    },
+    {
+      "title": "Monster.Actions",
+      "type": "list",
+      "attribute": "actions",
+      "form": {
+        "title": "Monster.Action",
+        "partial": "character-action"
+      }
+    },
+    {
+      "title": "Entity.Spell.many",
+      "type": "list",
+      "attribute": "spells",
+      "attributeType": "Spell",
+      "custom": {
+        // a picked spell's values, as a character's spells keep them
+        "map": {
+          "level": "data.level",
+          "school": "data.school",
+          "activation": "data.activation",
+          "rangeType": "data.rangeType",
+          "range": "data.range",
+          "rangeUnits": "data.rangeUnits",
+          "areaEffectShape": "data.areaEffectShape",
+          "areaEffectSize": "data.areaEffectSize",
+          "components": "data.components",
+          "componentsDetail": "data.componentsDetail",
+          "durationType": "data.durationType",
+          "duration": "data.duration",
+          "durationUnit": "data.durationUnit",
+          "ritual": "data.ritual",
+          "attackType": "data.attackType",
+          "saveAbility": "data.saveAbility",
+          "damage": "data.damage",
+          "damageType": "data.damageType",
+          "healing": "data.healing",
+          "higherLevelDamage": "data.higherLevelDamage",
+          "higherLevelHealing": "data.higherLevelHealing"
+        },
+        "itemDetail": "{% if level > 0 %}{{'Common.Level'|l}} {{level}}{% else %}{{'SpellLevel.Cantrip'|l}}{% endif %}{% if charges %} • {{charges}} {{'GrantedSpell.Charges'|l}}{% endif %}"
+      },
+      "form": {
+        "title": "Entity.Spell",
+        "partial": "granted-spell"
+      }
+    }
+  ]
+}

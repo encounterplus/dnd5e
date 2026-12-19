@@ -84,7 +84,9 @@
               "descr": "descr",
               "modifiers": "modifiers",
               "actions": "data.actions",
-              "spells": "data.spells"
+              "spells": "data.spells",
+              "options": "data.options",
+              "spellcastingAbility": "data.spellcastingAbility"
             },
           },
         },

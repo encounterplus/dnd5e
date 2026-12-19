@@ -11,10 +11,10 @@ export const character = EP.entity as Character | null
 
 /**
  * A list the transform's SHEET block adds to the view (views/transforms/character.json):
- * `items`, `spells`, `classes`, `classFeatures`, in stored order. Empty when the character has
+ * `items`, `spells`, `classes`, `classFeatures`, `traitOptions`, `featOptions`, `classFeatureOptions`, in stored order. Empty when the character has
  * none (the transform then leaves an object, not a list).
  */
-export function sheetList(snapshot: CharacterSnapshot, key: 'items' | 'spells' | 'classes' | 'classFeatures'): any[] {
+export function sheetList(snapshot: CharacterSnapshot, key: 'items' | 'spells' | 'classes' | 'classFeatures' | 'traitOptions' | 'featOptions' | 'classFeatureOptions'): any[] {
   const list = (snapshot.view.sheet as Record<string, unknown> | undefined)?.[key]
   return Array.isArray(list) ? list : []
 }

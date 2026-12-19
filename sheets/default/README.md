@@ -32,8 +32,12 @@ senses and skills in a column beside the tabs, and below 768 px one column, wher
 first tab, Abilities.
 
 - `src/lib/` — the store (`character.ts`), labels, `Pips`, `RollLink`, and the rules the sheet
-  applies (`rules.ts`: rolls, action formulas, Hit Point Dice, rests).
-- `src/components/` — the header, stats and vitals, the side columns and the tabs.
+  applies (`rules.ts`: rolls, action formulas, higher-level and critical dice, Hit Point Dice,
+  rests); rolls the sheet reads and the roll card after them (`dice.ts`, `rolls.ts`,
+  `outcome.svelte.ts`); casting a spell with a slot, a use or charges (`casting.ts`,
+  `CastButton.svelte`).
+- `src/components/` — the header, stats and vitals, the side columns, the tabs, and the roll card
+  (`Outcome.svelte`).
 
 ## Data
 

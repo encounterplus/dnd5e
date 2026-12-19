@@ -1,6 +1,7 @@
-// The rules the sheet applies itself (SRD 5.2.1, systems/dnd5e/rules): rolls, healing,
-// death saves, hit point dice and rests. Everything the transform derives (ability modifiers,
-// saving throw and skill bonuses, AC, passives) it reads from the view.
+// The rules the sheet applies itself (SRD 5.2.1, systems/dnd5e/rules): rolls and their formulas
+// (higher-level spells, critical hits), healing, death saves, hit point dice and rests.
+// Everything the transform derives (ability modifiers, saving throw and skill bonuses, AC,
+// passives, uses) it reads from the view.
 
 import type { Ability, CharacterData, ProficiencyLevel, Skill } from '../../../../cache/schemas/character'
 
@@ -103,53 +104,168 @@ export function saveDC(action: Record<string, any>) {
   return dc.includes('@') ? evaluate(fillFormula(dc, action)) : dc
 }
 
-/** An action's damage roll, `1d8 + 3`: the formula with its variables filled in and zeros dropped. */
+/**
+ * A roll's formula, `1d8 + 3`: its variables filled in from `values`, the numbers added up into
+ * one at the end (`1d8 + 1 + 1` → `1d8 + 2`), a zero dropped.
+ */
+export function rollFormula(formula: string | undefined, values: Record<string, any>) {
+  if (!formula) return null
+  const filled = fillFormula(String(formula), values)
+  // arithmetic alone is worked out (Preserve Life's 5 * @classLevel → 15)
+  const whole = evaluate(filled)
+  if (whole !== null) return whole ? String(whole) : null
+  // no dice of a kind (Sear Undead's @{abilityModifier}d8 at +0) are left out
+  const list = terms(filled).filter((term) => !(term.faces && !term.count))
+  const total = list.reduce((sum, term) => sum + (term.value !== undefined ? term.sign * term.value : 0), 0)
+  const rest = list.filter((term) => term.value === undefined)
+  if (total) rest.push({ sign: total < 0 ? -1 : 1, value: Math.abs(total), text: '' })
+  return joinTerms(rest) || null
+}
+
+/** An action's damage roll, `1d8 + 3`. */
 export function damageFormula(action: Record<string, any>) {
-  if (!action.damage) return null
-  const filled = fillFormula(String(action.damage), action)
-  const parts = filled.split(/\s*\+\s*/).filter((part) => part && part !== '0')
-  return parts.join(' + ').replace(/\+ -/g, '- ') || null
+  return rollFormula(action.damage, action)
+}
+
+/** An action's healing roll, `1d10 + 3` (Second Wind's `1d10 + @classLevel`). */
+export function healingFormula(action: Record<string, any>) {
+  return rollFormula(action.healing, action)
+}
+
+/**
+ * The action whose uses an action spends (its usesFrom: Divine Spark's Channel Divinity), among
+ * the transform's actions: one of the same class first, since each class has its own, else any
+ * with uses. `undefined` when it names none or none is found.
+ */
+export function poolOf(action: Record<string, any>, actions: Record<string, any>[]) {
+  const name = String(action.usesFrom ?? '').trim().toLowerCase()
+  if (!name) return undefined
+  const pools = actions.filter((each) => each !== action && each.path && each.limitedUse?.maxUses && String(each.name ?? '').trim().toLowerCase() === name)
+  return pools.find((each) => action.className && each.className === action.className) ?? pools[0]
+}
+
+/** The uses a pool has left. */
+export function usesLeft(pool: Record<string, any>) {
+  return Math.max(0, (Number(pool.limitedUse?.maxUses) || 0) - (Number(pool.limitedUse?.numberUsed) || 0))
+}
+
+// DICE TERMS
+
+interface Term { sign: 1 | -1, count?: number, faces?: number, value?: number, text: string }
+
+/** A formula's terms: `2d8 + 3 - 1d4` → dice and numbers with their signs; others kept as text. */
+function terms(formula: string): Term[] {
+  const result: Term[] = []
+  for (const match of formula.replace(/\s+/g, '').matchAll(/([+-]?)([^+-]+)/g)) {
+    const sign = match[1] === '-' ? -1 : 1
+    const text = match[2]
+    const dice = text.match(/^(\d*)d(\d+)$/i)
+    if (dice) result.push({ sign, count: dice[1] === '' ? 1 : Number(dice[1]), faces: Number(dice[2]), text })
+    else if (/^\d+$/.test(text)) result.push({ sign, value: Number(text), text })
+    else result.push({ sign, text })
+  }
+  return result
+}
+
+function joinTerms(list: Term[]) {
+  return list.map((term, index) => {
+    const text = term.faces ? `${term.count}d${term.faces}` : term.value !== undefined ? String(term.value) : term.text
+    return index === 0 ? (term.sign < 0 ? `-${text}` : text) : `${term.sign < 0 ? '-' : '+'} ${text}`
+  }).join(' ')
+}
+
+/**
+ * A spell's roll at a higher slot level: `perLevel` added `steps` times, like dice merged into the
+ * formula's (Fireball at 5th: `8d6` and 2 × `1d6` → `10d6`; Cure Wounds at 2nd: `2d8 + 3` and
+ * `2d8` → `4d8 + 3`). Without a step or what each adds, the formula as it is.
+ */
+export function atLevel(formula: string | null, perLevel: string | null | undefined, steps: number) {
+  if (!formula || !perLevel || steps <= 0) return formula
+  const list = terms(formula)
+  for (const extra of terms(perLevel)) {
+    const same = extra.faces ? list.find((term) => term.faces === extra.faces && term.sign === extra.sign) : undefined
+    if (same && extra.count) same.count = (same.count ?? 0) + extra.count * steps
+    else if (extra.count) list.push({ ...extra, count: extra.count * steps })
+    else if (extra.value !== undefined) {
+      const number = list.find((term) => term.value !== undefined && term.sign === extra.sign)
+      if (number) number.value = (number.value ?? 0) + extra.value * steps
+      else list.push({ ...extra, value: extra.value * steps })
+    } else {
+      for (let step = 0; step < steps; step++) list.push(extra)
+    }
+  }
+  return joinTerms(list)
+}
+
+/** The damage of a critical hit: every die rolled twice, what's added once (`1d8 + 3` → `2d8 + 3`). */
+export function criticalFormula(formula: string) {
+  return joinTerms(terms(formula).map((term) => (term.faces ? { ...term, count: (term.count ?? 1) * 2 } : term)))
+}
+
+/** The face of the d20 that counted (the higher or lower one with advantage or disadvantage). */
+export function naturalD20(roll: EPRoll | null | undefined) {
+  const group = roll?.dice?.find((dice) => dice.faces === 20)
+  return group?.rolls.find((die) => !die.dropped)?.value
 }
 
 // HIT POINTS
 
 type Draft = CharacterData
 
-/** Healing up to the maximum; any healing at 0 hit points clears the death saves. */
+/**
+ * Healing up to the maximum (none stored: no limit, rather than none at all); any healing at 0
+ * hit points clears the death saves.
+ */
 export function heal(data: Draft, amount: number) {
   data.hp ??= {}
+  const current = (data.hp.current ?? 0) + amount
   const maximum = data.hp.maximum ?? 0
-  data.hp.current = Math.min((data.hp.current ?? 0) + amount, maximum)
+  data.hp.current = maximum > 0 ? Math.min(current, maximum) : current
   delete data.deathSaves
 }
 
 // RESTS
 
+type Uses = { limitedUse?: { numberUsed?: number, resetOn?: string, shortRestRegain?: number } }
+type Granting = { actions?: Uses[], spells?: Uses[] }
+
+/** A trait's, feat's or class feature's actions and spells, and those of each of its options (chosen or not). */
+function granted(source: Granting & { options?: Granting[] }) {
+  return [source, ...(source.options ?? [])].flatMap((entry) => [...(entry.actions ?? []), ...(entry.spells ?? [])])
+}
+
 /**
  * Everything with uses the character stores: its own actions, and the actions and spells its
- * items, feats, species traits and class features grant (the transform gathers the same ones).
+ * items, feats, species traits (and their options) and class features grant (the transform
+ * gathers the same ones).
  */
-function storedActions(data: Draft): { limitedUse?: { numberUsed?: number, resetOn?: string } }[] {
+function storedActions(data: Draft): Uses[] {
   return [
     ...(data.actions ?? []),
     ...(data.items ?? []).flatMap((item) => [...(item.actions ?? []), ...(item.spells ?? [])]),
-    ...(data.feats ?? []).flatMap((feat) => [...(feat.actions ?? []), ...(feat.spells ?? [])]),
-    ...(data.species?.traits ?? []).flatMap((trait) => [...(trait.actions ?? []), ...(trait.spells ?? [])]),
-    ...(data.classes ?? []).flatMap((entry) => (entry.features ?? []).flatMap((feature) => feature.actions ?? []))
+    ...(data.feats ?? []).flatMap(granted),
+    ...(data.species?.traits ?? []).flatMap(granted),
+    ...(data.classes ?? []).flatMap((entry) => (entry.features ?? []).flatMap((feature) => granted(feature as Granting & { options?: Granting[] })))
   ]
 }
 
-/** Uses that a rest of `kind` recharges: a short rest its own, a long rest all of them. */
+/**
+ * Uses that a rest of `kind` recharges: a long rest all of them, a short rest its own and, of
+ * the others, as many as it gives back (shortRestRegain: Channel Divinity's one).
+ */
 function resetUses(data: Draft, kind: 'short' | 'long') {
   for (const action of storedActions(data)) {
-    const reset = action.limitedUse?.resetOn
-    if (action.limitedUse?.numberUsed && (kind === 'long' || reset === 'shortRest')) {
-      action.limitedUse.numberUsed = 0
-    }
+    const limited = action.limitedUse
+    if (!limited?.numberUsed) continue
+    if (kind === 'long' || limited.resetOn === 'shortRest') limited.numberUsed = 0
+    else if (limited.shortRestRegain) limited.numberUsed = Math.max(0, limited.numberUsed - limited.shortRestRegain)
   }
 }
 
-/** A Short Rest: Pact Magic slots and short rest uses come back. Hit Point Dice are spent one by one. */
+/**
+ * A Short Rest: Pact Magic slots and short rest uses come back, and some of the others
+ * (shortRestRegain). Hit Point Dice are spent one by one.
+ */
 export function shortRest(data: Draft) {
   if (data.pactMagic?.used) data.pactMagic.used = 0
   resetUses(data, 'short')

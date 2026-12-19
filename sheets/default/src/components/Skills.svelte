@@ -17,7 +17,9 @@
   <ul class="checks">
     {#each skills as key}
       {@const skill = view.skills?.[key] ?? {}}
-      {@const proficiency = data.skills?.[key]?.proficiency}
+      <!-- the proficiency as the transform has it, a species trait's or feat's choice included
+           (Keen Senses' Perception); a click stores the next one -->
+      {@const proficiency = skill.proficiency ?? data.skills?.[key]?.proficiency}
       {@const name = label('Skill', key)}
       <li class={proficiency}>
         <button class="mark" aria-label={tf('Character.ProficiencyOf', { name, level: proficiency ? label('ProficiencyLevel', proficiency) : t('Common.None') })}

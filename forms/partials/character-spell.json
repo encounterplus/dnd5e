@@ -267,6 +267,23 @@
           "attribute": "damageType",
           "attributeType": "Damage",
           "visibleIf": "{{damage}}"
+        },
+        {
+          "title": "Spell.Healing",
+          "placeholder": "2d8 + @abilityModifier",
+          "attribute": "healing"
+        },
+        {
+          "title": "Spell.HigherLevelDamage",
+          "placeholder": "1d6",
+          "attribute": "higherLevelDamage",
+          "visibleIf": "{{damage}}"
+        },
+        {
+          "title": "Spell.HigherLevelHealing",
+          "placeholder": "2d8",
+          "attribute": "higherLevelHealing",
+          "visibleIf": "{{healing}}"
         }
       ]
     },

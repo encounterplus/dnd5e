@@ -115,7 +115,9 @@
         "descr": "text",
         "modifiers": ["Modifier"],
         "actions": ["Action"],
-        "spells": ["GrantedSpell"]
+        "spells": ["GrantedSpell"],
+        "options": ["TraitOption"],
+        "spellcastingAbility": "Ability"
       }
     }],
 
@@ -232,7 +234,10 @@
         "attackType": "Attack",
         "saveAbility": "Ability",
         "damage": "string",
-        "damageType": "Damage"
+        "damageType": "Damage",
+        "healing": "string",
+        "higherLevelDamage": "string",
+        "higherLevelHealing": "string"
       }
     }],
 

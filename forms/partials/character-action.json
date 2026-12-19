@@ -31,7 +31,7 @@
         }
       ]
     },
-    // an attack roll, a save, or neither (healing in damage): every action can have any of them
+    // an attack roll, a save, or neither: every action can have any of them
     {
       "type": "group",
       "fields": [
@@ -62,6 +62,25 @@
           "type": "picker",
           "attribute": "damageType",
           "attributeType": "Damage"
+        },
+        // the types the player picks the damage type from on the sheet (Breath Weapon's)
+        {
+          "title": "Action.DamageTypes",
+          "type": "multiPicker",
+          "attribute": "damageTypes",
+          "attributeType": "Damage"
+        },
+        // hit points it restores; selfHealing: the sheet's Use adds them to the character's own
+        {
+          "title": "Spell.Healing",
+          "placeholder": "1d10 + @classLevel",
+          "attribute": "healing"
+        },
+        {
+          "title": "Action.SelfHealing",
+          "type": "toggle",
+          "attribute": "selfHealing",
+          "visibleIf": "{{healing}}"
         },
         {
           "title": "Ability",
@@ -129,9 +148,92 @@
           "type": "picker",
           "attribute": "limitedUse.resetOn",
           "attributeType": "limitedUseResetType",
-          "visibleIf": "{% if limitedUse.maxUses or limitedUse.maxUsesFormula %}true{% endif %}",
+          "visibleIf": "{% if limitedUse.maxUses or limitedUse.maxUsesFormula or limitedUse.maxUsesByLevel %}true{% endif %}",
+        },
+        // the uses a Short Rest gives back of those a Long Rest resets (Channel Divinity: 1)
+        {
+          "title": "Action.ShortRestRegain",
+          "type": "number",
+          "attribute": "limitedUse.shortRestRegain",
+          "visibleIf": "{% if limitedUse.resetOn == 'longRest' %}true{% endif %}",
+        },
+        // or the uses of another action it spends, by that action's name (Divine Spark: Channel
+        // Divinity), looked for in the same class first; the sheet's Use spends usesCost of them
+        {
+          "title": "Action.UsesFrom",
+          "placeholder": "Channel Divinity",
+          "attribute": "usesFrom",
+        },
+        {
+          "title": "Action.UsesCost",
+          "type": "number",
+          "attribute": "usesCost",
+          "placeholder": "1",
+          "visibleIf": "{{usesFrom}}",
         },
       ]
+    },
+    // uses that step up with the level: the class level for a class feature's action, else the
+    // character level; the transform takes the last step reached (it replaces Uses)
+    {
+      "title": "Action.MaxUsesByLevel",
+      "type": "list",
+      "attribute": "limitedUse.maxUsesByLevel",
+      "custom": {
+        "itemTitle": "{{'Common.Level'|l}} {{level}}",
+        "itemDetail": "{{uses}}"
+      },
+      "form": {
+        "title": "Action.UsesStep",
+        "sections": [
+          {
+            "type": "group",
+            "fields": [
+              {
+                "title": "Common.Level",
+                "type": "number",
+                "attribute": "level"
+              },
+              {
+                "title": "Action.MaxUses",
+                "type": "number",
+                "attribute": "uses"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    // @scale in its formulas, stepping up with the level as the uses above (Divine Spark's
+    // @{scale}d8: 1, 2 at 7, 3 at 13, 4 at 18)
+    {
+      "title": "Action.ScaleByLevel",
+      "type": "list",
+      "attribute": "scaleByLevel",
+      "custom": {
+        "itemTitle": "{{'Common.Level'|l}} {{level}}",
+        "itemDetail": "{{value}}"
+      },
+      "form": {
+        "title": "Action.ScaleStep",
+        "sections": [
+          {
+            "type": "group",
+            "fields": [
+              {
+                "title": "Common.Level",
+                "type": "number",
+                "attribute": "level"
+              },
+              {
+                "title": "Action.ScaleValue",
+                "type": "number",
+                "attribute": "value"
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "type": "group",

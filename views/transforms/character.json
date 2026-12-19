@@ -11,7 +11,12 @@
     "data.classes.features",
     "data.species",
     { "attribute": "data.items", "filter": "parentId == nil and equipped != false and (attunement != true or attuned == true)" },
-    "data.feats"
+    "data.feats",
+    // the chosen option of a species trait's, a feat's or a class feature's choice (a Wood Elf's
+    // Speed, a boon's +1)
+    { "attribute": "data.species.traits.options", "filter": "chosen == true" },
+    { "attribute": "data.feats.options", "filter": "chosen == true" },
+    { "attribute": "data.classes.features.options", "filter": "chosen == true" }
   ],
   //computed attributes
   "attributes": [
@@ -108,6 +113,14 @@
       "data.passiveInvestigation": "#{% if data.passiveInvestigation %}{{data.passiveInvestigation}}{% else %} 10 + {{data.skills.investigation.bonus}} {% endif %}",
       "data.passiveInsight": "#{% if data.passiveInsight %}{{data.passiveInsight}}{% else %} 10 + {{data.skills.insight.bonus}} {% endif %}"
     },
+    {
+      // speed and senses modifiers (a Wood Elf's Speed 35, a Drow's Darkvision 120, mode upgrade):
+      // the species' speed, which the sheet and the card show, and the character's senses
+      "modifiers": [
+        "data.species.speed.",
+        "data.senses."
+      ],
+    },
     // SPELLCASTING & SPELLS
     {
       // bonuses to every class's spell attack and save DC, from modifiers only (a Wand of the War
@@ -124,19 +137,26 @@
         "filter": "castSpells == true",
         "map": {
           "spellAttack": "#{{data.abilities[self.spellcastingAbility].modifier|default: 0}} + {{data.proficiencyBonus|default: 0}} + {{data.spellAttackBonus|default: 0}}",
-          "spellDC": "#8 + {{data.abilities[self.spellcastingAbility].modifier|default: 0}} + {{data.proficiencyBonus|default: 0}} + {{data.spellDCBonus|default: 0}}"
+          "spellDC": "#8 + {{data.abilities[self.spellcastingAbility].modifier|default: 0}} + {{data.proficiencyBonus|default: 0}} + {{data.spellDCBonus|default: 0}}",
+          // the spellcasting ability's modifier: spell formulas read it as @abilityModifier
+          "abilityModifier": "#{{data.abilities[self.spellcastingAbility].modifier|default: 0}}"
         }
       },
     },
     {
       // the spells the character's things grant (parents, as their actions below): items in use,
-      // with the item's path and charges, which casting spends; species traits and feats once the
-      // character's level reaches the spell's minLevel
+      // with the item's path and charges, which casting spends; species traits and feats, and the
+      // chosen option of their choice, once the character's level reaches the spell's minLevel.
+      // A trait's or feat's spell without an ability of its own takes the trait's or feat's
+      // spellcastingAbility (an Elf's lineage: Intelligence, Wisdom or Charisma). source names
+      // the item, trait or feat (with the chosen option); sourceKind what it is (item, species,
+      // feat), which the sheet shows beside it
       "itemSpells": {
         "attribute": "data.items.spells",
         "parents": true,
         "map": {
           "source": "{{self.parent.name}}",
+          "sourceKind": "item",
           "sourcePath": "{{self.parent.path}}",
           "sourceCharges": "#{{self.parent.charges|default: 0}}",
           "sourceChargesUsed": "#{{self.parent.chargesUsed|default: 0}}"
@@ -146,14 +166,53 @@
       "traitSpells": {
         "attribute": "data.species.traits.spells",
         "parents": true,
-        "map": { "source": "{{self.parent.name}}" },
+        "map": {
+          "source": "{{self.parent.name}}",
+          "sourceKind": "species",
+          "ability": "{% if self.ability %}{{self.ability}}{% else %}{{self.parent.spellcastingAbility}}{% endif %}"
+        },
         "filter": "minLevel == nil or minLevel <= $data.level"
       },
       "featSpells": {
         "attribute": "data.feats.spells",
         "parents": true,
-        "map": { "source": "{{self.parent.name}}" },
+        "map": {
+          "source": "{{self.parent.name}}",
+          "sourceKind": "feat",
+          "ability": "{% if self.ability %}{{self.ability}}{% else %}{{self.parent.spellcastingAbility}}{% endif %}"
+        },
         "filter": "minLevel == nil or minLevel <= $data.level"
+      },
+      "traitOptionSpells": {
+        "attribute": "data.species.traits.options.spells",
+        "parents": true,
+        "map": {
+          "source": "{{self.parent.parent.name}} ({{self.parent.name}})",
+          "sourceKind": "species",
+          "ability": "{% if self.ability %}{{self.ability}}{% else %}{{self.parent.parent.spellcastingAbility}}{% endif %}"
+        },
+        "filter": "parent.chosen == true and (minLevel == nil or minLevel <= $data.level)"
+      },
+      // a class feature's chosen option: its spells are cast with the class's ability
+      "classFeatureOptionSpells": {
+        "attribute": "data.classes.features.options.spells",
+        "parents": true,
+        "map": {
+          "source": "{{self.parent.parent.name}} ({{self.parent.name}})",
+          "sourceKind": "class",
+          "ability": "{% if self.ability %}{{self.ability}}{% else %}{{self.parent.parent.parent.spellcastingAbility}}{% endif %}"
+        },
+        "filter": "parent.chosen == true and (parent.parent.level == nil or parent.parent.level <= parent.parent.parent.level) and (minLevel == nil or minLevel <= $data.level)"
+      },
+      "featOptionSpells": {
+        "attribute": "data.feats.options.spells",
+        "parents": true,
+        "map": {
+          "source": "{{self.parent.parent.name}} ({{self.parent.name}})",
+          "sourceKind": "feat",
+          "ability": "{% if self.ability %}{{self.ability}}{% else %}{{self.parent.parent.spellcastingAbility}}{% endif %}"
+        },
+        "filter": "parent.chosen == true and (minLevel == nil or minLevel <= $data.level)"
       },
     },
     {
@@ -161,18 +220,23 @@
         "merge": [
           "itemSpells",
           "traitSpells",
+          "traitOptionSpells",
           "featSpells",
+          "featOptionSpells",
+          "classFeatureOptionSpells",
         ]
       }
     },
     {
       // a granted spell's DC and attack: the source's own, else from its ability, else the first
-      // casting class's; uses from a formula as an action's
+      // casting class's; its spellcasting modifier (@abilityModifier) the same way; uses from a
+      // formula as an action's
       "grantedSpells": {
         "attribute": "grantedSpells",
         "map": {
           "saveDC": "#{% if self.saveDC %}{{self.saveDC}}{% elif self.ability %}8 + {{data.abilities[self.ability].modifier|default: 0}} + {{data.proficiencyBonus|default: 2}}{% elif spellCasters.first %}{{spellCasters.first.spellDC}}{% else %}8 + {{data.proficiencyBonus|default: 2}}{% endif %}",
           "attackBonus": "#{% if self.attackBonus %}{{self.attackBonus}}{% elif self.ability %}{{data.abilities[self.ability].modifier|default: 0}} + {{data.proficiencyBonus|default: 2}}{% elif spellCasters.first %}{{spellCasters.first.spellAttack}}{% else %}{{data.proficiencyBonus|default: 2}}{% endif %}",
+          "abilityModifier": "#{% if self.ability %}{{data.abilities[self.ability].modifier|default: 0}}{% elif spellCasters.first %}{{spellCasters.first.abilityModifier|default: 0}}{% else %}0{% endif %}",
           "limitedUse.maxUses": "{% if self.limitedUse.maxUsesFormula %}#{{self.limitedUse.maxUsesFormula|formula}}{% endif %}"
         }
       }
@@ -267,6 +331,7 @@
       // (parents: the app gives each its real path and, for the map and filter, its parent):
       // items in use (as the modifiers' filter above), class features the class has reached,
       // species traits, feats. A class feature's actions also get the class level (@classLevel)
+      // and the class's name (className: an action's usesFrom is looked for in its class first)
       "itemActions": {
         "attribute": "data.items.actions",
         "parents": true,
@@ -278,9 +343,21 @@
         "parents": true,
         "map": {
           "source": "{{self.parent.name}}",
-          "classLevel": "#{{self.parent.parent.level|default: 1}}"
+          "classLevel": "#{{self.parent.parent.level|default: 1}}",
+          "className": "{{self.parent.parent.name}}"
         },
         "filter": "parent.level == nil or parent.level <= parent.parent.level or (parent.parent.level == nil and parent.level <= 1)"
+      },
+      // the chosen option of a class feature the class has reached (Blessed Strikes: Divine Strike)
+      "classFeatureOptionActions": {
+        "attribute": "data.classes.features.options.actions",
+        "parents": true,
+        "map": {
+          "source": "{{self.parent.parent.name}} ({{self.parent.name}})",
+          "classLevel": "#{{self.parent.parent.parent.level|default: 1}}",
+          "className": "{{self.parent.parent.parent.name}}"
+        },
+        "filter": "parent.chosen == true and (parent.parent.level == nil or parent.parent.level <= parent.parent.parent.level or (parent.parent.parent.level == nil and parent.parent.level <= 1))"
       },
       "traitActions": {
         "attribute": "data.species.traits.actions",
@@ -292,6 +369,19 @@
         "parents": true,
         "map": { "source": "{{self.parent.name}}" }
       },
+      // the chosen option's actions (a Goliath's Fire's Burn), named after the trait and the option
+      "traitOptionActions": {
+        "attribute": "data.species.traits.options.actions",
+        "parents": true,
+        "map": { "source": "{{self.parent.parent.name}} ({{self.parent.name}})" },
+        "filter": "parent.chosen == true"
+      },
+      "featOptionActions": {
+        "attribute": "data.feats.options.actions",
+        "parents": true,
+        "map": { "source": "{{self.parent.parent.name}} ({{self.parent.name}})" },
+        "filter": "parent.chosen == true"
+      },
     },
     {
       // the weapons' attacks, the granted actions, then the character's own (the form's)
@@ -300,8 +390,11 @@
           "weaponActions",
           "itemActions",
           "classFeatureActions",
+          "classFeatureOptionActions",
           "traitActions",
+          "traitOptionActions",
           "featActions",
+          "featOptionActions",
           "data.actions",
         ]
       }
@@ -312,11 +405,19 @@
         "map": {
           "proficiency": "#{{data.proficiencyBonus}}",
           "proficiencyHalf": "#floor({{data.proficiencyBonus}} / 2)",
-          "abilityModifier": "#{{data.abilities[self.ability].modifier}}",
+          // the modifier of the action's ability; 0 without one (a lookup by a missing ability is a
+          // template error)
+          "abilityModifier": "#{% if self.ability %}{{data.abilities[self.ability].modifier|default: 0}}{% else %}0{% endif %}",
           // as cantrips scale (data.cantripDice), for formulas: Breath Weapon's @{cantripDice}d10
           "cantripDice": "#{{data.cantripDice}}",
-          // uses from a formula of the character's values (Breath Weapon: @data.proficiencyBonus)
-          "limitedUse.maxUses": "{% if self.limitedUse.maxUsesFormula %}#{{self.limitedUse.maxUsesFormula|formula}}{% endif %}",
+          // uses from a formula of the character's values (Breath Weapon: @data.proficiencyBonus;
+          // @classLevel filled in first, since the formula filter reads only the character's), else
+          // from the last step of maxUsesByLevel reached: the class level for a class feature's
+          // action, else the character level (max takes two values at least, hence the zeros)
+          // @scale: the last step of scaleByLevel reached, by the same level as the uses below
+          // (Divine Spark's @{scale}d8); steps are taken to grow, so the largest value reached
+          "scale": "{% if self.scaleByLevel %}#max(0, 0{% for step in self.scaleByLevel %}{% if self.classLevel %}{% if step.level <= self.classLevel %}, {{step.value|default: 0}}{% endif %}{% elif step.level <= data.level %}, {{step.value|default: 0}}{% endif %}{% endfor %}){% endif %}",
+          "limitedUse.maxUses": "{% if self.limitedUse.maxUsesFormula %}{% set uses %}{% for part in self.limitedUse.maxUsesFormula|split:'@classLevel' %}{{part}}{% if not forloop.last %}{% if self.classLevel %}{{self.classLevel}}{% else %}{{data.level|default: 1}}{% endif %}{% endif %}{% endfor %}{% endset %}#{{uses|formula}}{% elif self.limitedUse.maxUsesByLevel %}#max(0, 0{% for step in self.limitedUse.maxUsesByLevel %}{% if self.classLevel %}{% if step.level <= self.classLevel %}, {{step.uses|default: 0}}{% endif %}{% elif step.level <= data.level %}, {{step.uses|default: 0}}{% endif %}{% endfor %}){% endif %}",
         }
       }
     },
@@ -353,6 +454,11 @@
       // every class's features in one list, class by class: the sheet splits it by the counts
       "sheet.classFeatures": { "attribute": "data.classes.features", "map": { "textHTML": "{{self.text|md}}" } },
       "data.species.traits": { "attribute": "data.species.traits", "map": { "textHTML": "{{self.text|md}}" } },
+      // every trait's options in one list, trait by trait, and every feat's: the sheet splits them
+      // by the counts, as the class features
+      "sheet.traitOptions": { "attribute": "data.species.traits.options", "map": { "textHTML": "{{self.text|md}}" } },
+      "sheet.featOptions": { "attribute": "data.feats.options", "map": { "textHTML": "{{self.text|md}}" } },
+      "sheet.classFeatureOptions": { "attribute": "data.classes.features.options", "map": { "textHTML": "{{self.text|md}}" } },
       "data.background.entries": { "attribute": "data.background.entries", "map": { "textHTML": "{{self.text|md}}" } },
       "data.feats": { "attribute": "data.feats", "map": { "descrHTML": "{{self.descr|md}}" } },
       "data.actions": { "attribute": "data.actions", "map": { "descrHTML": "{{self.descr|md}}" } },
@@ -367,11 +473,17 @@
       "weaponActions": {},
       "itemActions": {},
       "classFeatureActions": {},
+      "classFeatureOptionActions": {},
       "traitActions": {},
+      "traitOptionActions": {},
       "featActions": {},
+      "featOptionActions": {},
       "itemSpells": {},
       "traitSpells": {},
+      "traitOptionSpells": {},
       "featSpells": {},
+      "featOptionSpells": {},
+      "classFeatureOptionSpells": {},
       "data.spells": {},
       // "data.items": {},
       // "data.actions": {},

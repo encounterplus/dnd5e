@@ -16,6 +16,7 @@
   import Story from './components/Story.svelte'
   import Footer from './components/Footer.svelte'
   import Status from './components/Status.svelte'
+  import Outcome from './components/Outcome.svelte'
 
   // the sheet renders from the store's snapshots; inputs write through `EP.field` and the store
   let { character }: { character: Character } = $props()
@@ -108,3 +109,5 @@
   <Footer {character} snapshot={$character} />
 </main>
 <Status {character} snapshot={$character} />
+<!-- the roll card: a cast's or an attack's rolls that follow (lib/rolls) -->
+<Outcome {locked} />

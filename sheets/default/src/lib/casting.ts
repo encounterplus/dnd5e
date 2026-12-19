@@ -1,0 +1,119 @@
+// Casting a spell from the Spells tab: what a cast can spend (a slot of the spell's level or
+// higher, Pact Magic, a granted spell's free use or its item's charges, nothing for a cantrip or a
+// ritual), spending it, and the card that follows with the rolls at the level it was cast at.
+
+import type { CharacterData } from '../../../../cache/schemas/character'
+import type { Character } from './character'
+import { ordinal, t, tf } from './labels'
+import { atLevel, rollFormula } from './rules'
+import { showCast, type Effect } from './rolls'
+
+export interface CastOption {
+  id: string
+  label: string
+  /** The level it's cast at. */
+  level: number
+  /** Nothing of it left. */
+  disabled?: boolean
+  /** Spends what casting takes; nothing for a cantrip, a ritual, an at-will spell. */
+  spend?: (character: Character) => Promise<void>
+}
+
+/** The spell slots of the spell's level and higher that the character has, and Pact Magic if it's high enough. */
+function slotOptions(level: number, data: CharacterData): CastOption[] {
+  const options: CastOption[] = []
+  for (let slot = Math.max(level, 1); slot <= 9; slot++) {
+    const slots = data.spellSlots?.[slot]
+    const available = slots?.available ?? 0
+    if (!available) continue
+    const left = available - (slots?.used ?? 0)
+    options.push({
+      id: `slot${slot}`, level: slot, disabled: left <= 0,
+      label: tf('Character.CastSlot', { level: ordinal(slot), left: Math.max(left, 0) }),
+      spend: (character) => character.increment(`data.spellSlots.${slot}.used`, 1)
+    })
+  }
+  const pact = data.pactMagic
+  const pactLevel = pact?.level ?? 1
+  if (pact?.available && pactLevel >= level) {
+    const left = pact.available - (pact.used ?? 0)
+    options.push({
+      id: 'pact', level: pactLevel, disabled: left <= 0,
+      label: tf('Character.CastPact', { level: ordinal(pactLevel), left: Math.max(left, 0) }),
+      spend: (character) => character.increment('data.pactMagic.used', 1)
+    })
+  }
+  return options
+}
+
+/** How the character can cast one of its own spells: a cantrip at will, else a slot, or as a ritual. */
+export function ownCastOptions(spell: Record<string, any>, data: CharacterData): CastOption[] {
+  const level = Number(spell.level ?? 0) || 0
+  if (!level) return [{ id: 'atWill', level: 0, label: t('Character.AtWill') }]
+  const options = slotOptions(level, data)
+  if (spell.ritual) options.push({ id: 'ritual', level, label: t('Character.CastRitual') })
+  return options
+}
+
+/**
+ * How the character can cast a granted spell: with its item's charges (each level above the
+ * spell's costs `upcastCharges` more, up to `maxLevel`), with its free use, or at will; a species
+ * trait's or a feat's leveled spell also with spell slots, as the SRD has it for every one of them.
+ */
+export function grantedCastOptions(spell: Record<string, any>, data: CharacterData): CastOption[] {
+  const level = Number(spell.level ?? 0) || 0
+  const options: CastOption[] = []
+  if (spell.charges && spell.sourcePath) {
+    const left = (spell.sourceCharges ?? 0) - (spell.sourceChargesUsed ?? 0)
+    const top = spell.upcastCharges ? Math.max(level, Math.min(9, spell.maxLevel ?? 9)) : level
+    for (let at = level; at <= top; at++) {
+      const cost = spell.charges + (spell.upcastCharges ?? 0) * (at - level)
+      options.push({
+        id: `charges${at}`, level: at, disabled: left < cost,
+        label: tf(cost === 1 ? 'Character.CastCharge' : 'Character.CastCharges', { level: at ? ordinal(at) : t('SpellLevel.Cantrip'), count: cost }),
+        spend: (character) => character.increment(`${spell.sourcePath}.chargesUsed`, cost)
+      })
+    }
+  } else if (spell.limitedUse?.maxUses) {
+    const left = spell.limitedUse.maxUses - (spell.limitedUse.numberUsed ?? 0)
+    options.push({
+      id: 'free', level, disabled: left <= 0,
+      label: tf('Character.CastFree', { left: Math.max(left, 0) }),
+      spend: (character) => character.increment(`${spell.path}.limitedUse.numberUsed`, 1)
+    })
+  } else {
+    options.push({ id: 'atWill', level, label: t('Character.AtWill') })
+  }
+  if (!spell.sourcePath && level > 0) options.push(...slotOptions(level, data))
+  return options
+}
+
+/**
+ * What a spell does when cast at `castLevel`: its damage and healing with their variables filled
+ * in (@{cantripDice}, @abilityModifier: the spellcasting ability's) and the dice of each level above
+ * the spell's added; the attack bonus for a spell attack, the DC for a save.
+ */
+export function spellEffect(spell: Record<string, any>, castLevel: number, values: { attack?: number, dc?: number | string, abilityModifier?: number, cantripDice?: number }): Effect {
+  const steps = Math.max(0, castLevel - (Number(spell.level ?? 0) || 0))
+  const variables = { cantripDice: values.cantripDice ?? 1, abilityModifier: values.abilityModifier ?? 0 }
+  return {
+    name: spell.name ?? '',
+    attack: spell.attackType && values.attack !== undefined ? values.attack : null,
+    dc: spell.saveAbility ? values.dc : null,
+    saveAbility: spell.saveAbility,
+    damage: atLevel(rollFormula(spell.damage, variables), spell.higherLevelDamage, steps),
+    damageType: spell.damageType,
+    healing: atLevel(rollFormula(spell.healing, variables), spell.higherLevelHealing, steps)
+  }
+}
+
+/** Casts with an option: spends it (a refusal reaches the status line and stops the cast), then shows the card. */
+export async function cast(character: Character, option: CastOption, effect: Effect) {
+  if (option.disabled) return
+  try {
+    await option.spend?.(character)
+  } catch {
+    return
+  }
+  showCast(effect, option.level)
+}
