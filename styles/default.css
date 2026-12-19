@@ -1029,6 +1029,11 @@ main:is(#class, #subclass) {
     content: ", ";
   }
 
+  /* a choice's chosen options after its name, "(Careful Spell, Quickened Spell)" */
+  .list > span > span + span::before {
+    content: ", ";
+  }
+
   .list:not(:has(> span)) {
     display: none;
   }
@@ -2408,6 +2413,38 @@ main:is(#class, #subclass) {
     margin: 0 0 0.3rem;
     padding-top: 0.2rem;
     padding-bottom: 0.2rem;
+  }
+}
+
+/* a choice of several (Metamagic): its options as checkboxes in columns, then each chosen one's
+   name and text */
+#character.sheet .choice-multiple {
+  fieldset {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    gap: 0.15rem 0.8rem;
+    margin: 0 0 0.4rem;
+    padding: 0;
+    border: 0;
+  }
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0;
+  }
+
+  input[type="checkbox"] {
+    margin: 0;
+  }
+
+  .choice-option {
+    margin-top: 0.3rem;
+
+    strong {
+      display: block;
+    }
   }
 }
 

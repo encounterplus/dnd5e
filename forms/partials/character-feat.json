@@ -88,6 +88,12 @@
     {
       "type": "group",
       "fields": [
+        // more than one of its options can be chosen (Metamagic)
+        {
+          "title": "Trait.MultipleChoice",
+          "type": "toggle",
+          "attribute": "multipleChoice"
+        },
         {
           "title": "Trait.SpellcastingAbility",
           "type": "picker",

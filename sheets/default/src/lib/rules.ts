@@ -46,10 +46,16 @@ export function nextProficiency(current?: ProficiencyLevel | string): Proficienc
 
 /**
  * An action's formula with its `@` variables (the transform's: @abilityModifier, @proficiency,
- * @cantripDice…) filled in; braces end a name before what follows it, `@{cantripDice}d10`.
+ * @cantripDice…) filled in; braces end a name before what follows it, `@{cantripDice}d10`. A
+ * path reads through the values (`@data.abilities.wis.modifier`, when they hold the character's
+ * `data`, as the Actions tab gives them).
  */
 export function fillFormula(formula: string | undefined, action: Record<string, any>) {
-  return (formula ?? '').replace(/@\{?(\w+)\}?/g, (_, name) => String(Number(action[name] ?? 0) || 0))
+  return (formula ?? '').replace(/@\{([\w.]+)\}|@(\w+(?:\.\w+)*)/g, (_, braced, plain) => {
+    let value: any = action
+    for (const key of String(braced ?? plain).split('.')) value = value?.[key]
+    return String(Number(value ?? 0) || 0)
+  })
 }
 
 /** The value of `+ - * /` arithmetic over whole numbers, or `null` for anything else (dice). */
@@ -130,6 +136,11 @@ export function damageFormula(action: Record<string, any>) {
 /** An action's healing roll, `1d10 + 3` (Second Wind's `1d10 + @classLevel`). */
 export function healingFormula(action: Record<string, any>) {
   return rollFormula(action.healing, action)
+}
+
+/** An action's other roll, neither damage nor healing: Bardic Inspiration's `1d@{scale}` → `1d8`. */
+export function otherRoll(action: Record<string, any>) {
+  return rollFormula(action.roll, action)
 }
 
 /**
@@ -226,7 +237,7 @@ export function heal(data: Draft, amount: number) {
 
 // RESTS
 
-type Uses = { limitedUse?: { numberUsed?: number, resetOn?: string, shortRestRegain?: number } }
+type Uses = { limitedUse?: { numberUsed?: number, resetOn?: string, shortRestRegain?: number, shortRestFromLevel?: number } }
 type Granting = { actions?: Uses[], spells?: Uses[] }
 
 /** A trait's, feat's or class feature's actions and spells, and those of each of its options (chosen or not). */
@@ -235,29 +246,34 @@ function granted(source: Granting & { options?: Granting[] }) {
 }
 
 /**
- * Everything with uses the character stores: its own actions, and the actions and spells its
- * items, feats, species traits (and their options) and class features grant (the transform
+ * Everything with uses the character stores, with the level its uses go by (a class feature's
+ * the class level, the others the character level): its own actions, and the actions and spells
+ * its items, feats, species traits (and their options) and class features grant (the transform
  * gathers the same ones).
  */
-function storedActions(data: Draft): Uses[] {
+function storedActions(data: Draft): { uses: Uses, level: number }[] {
+  const level = (data.classes ?? []).reduce((sum, entry) => sum + (Number(entry.level) || 0), 0) || 1
+  const atLevel = (list: Uses[], at = level) => list.map((uses) => ({ uses, level: at }))
   return [
-    ...(data.actions ?? []),
-    ...(data.items ?? []).flatMap((item) => [...(item.actions ?? []), ...(item.spells ?? [])]),
-    ...(data.feats ?? []).flatMap(granted),
-    ...(data.species?.traits ?? []).flatMap(granted),
-    ...(data.classes ?? []).flatMap((entry) => (entry.features ?? []).flatMap((feature) => granted(feature as Granting & { options?: Granting[] })))
+    ...atLevel(data.actions ?? []),
+    ...atLevel((data.items ?? []).flatMap((item) => [...(item.actions ?? []), ...(item.spells ?? [])])),
+    ...atLevel((data.feats ?? []).flatMap(granted)),
+    ...atLevel((data.species?.traits ?? []).flatMap(granted)),
+    ...(data.classes ?? []).flatMap((entry) => atLevel((entry.features ?? []).flatMap((feature) => granted(feature as Granting & { options?: Granting[] })), Number(entry.level) || 1))
   ]
 }
 
 /**
- * Uses that a rest of `kind` recharges: a long rest all of them, a short rest its own and, of
- * the others, as many as it gives back (shortRestRegain: Channel Divinity's one).
+ * Uses that a rest of `kind` recharges: a long rest all of them, a short rest its own (and all of
+ * those that recharge on one from a level reached: Bardic Inspiration from Bard 5) and, of the
+ * others, as many as it gives back (shortRestRegain: Channel Divinity's one).
  */
 function resetUses(data: Draft, kind: 'short' | 'long') {
-  for (const action of storedActions(data)) {
-    const limited = action.limitedUse
+  for (const { uses, level } of storedActions(data)) {
+    const limited = uses.limitedUse
     if (!limited?.numberUsed) continue
-    if (kind === 'long' || limited.resetOn === 'shortRest') limited.numberUsed = 0
+    const shortRest = limited.resetOn === 'shortRest' || (!!limited.shortRestFromLevel && level >= limited.shortRestFromLevel)
+    if (kind === 'long' || shortRest) limited.numberUsed = 0
     else if (limited.shortRestRegain) limited.numberUsed = Math.max(0, limited.numberUsed - limited.shortRestRegain)
   }
 }

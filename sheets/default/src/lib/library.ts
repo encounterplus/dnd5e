@@ -80,5 +80,5 @@ export const copyKeys = {
     'durationUnit', 'ritual', 'attackType', 'saveAbility', 'damage', 'damageType',
     'healing', 'higherLevelDamage', 'higherLevelHealing'
   ],
-  Feat: ['descr', 'modifiers', 'actions', 'spells', 'options', 'spellcastingAbility']
+  Feat: ['descr', 'modifiers', 'actions', 'spells', 'options', 'multipleChoice', 'spellcastingAbility']
 }

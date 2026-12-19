@@ -73,6 +73,8 @@
     addsSpells: boolean
     /** The names of the spells it grants now: its own (those added here among them) and the chosen option's. */
     spells: string[]
+    /** Several options can be chosen (Metamagic): checkboxes rather than a menu. */
+    multiple: boolean
   }
 
   function choiceOf(owner: any, options: any[], path: string, find: Choice['owner'], kind: 'trait' | 'feat' | 'feature' = 'trait'): Choice {
@@ -82,10 +84,22 @@
       name: owner?.name ?? '', options, path, owner: find, casts,
       spellcastingAbility: feature ? undefined : owner?.spellcastingAbility,
       addsSpells: !feature && (kind === 'feat' || casts || !!owner?.spellcastingAbility),
-      spells: [...(owner?.spells ?? []), ...(options.find((option) => option.chosen)?.spells ?? [])]
+      multiple: !!owner?.multipleChoice,
+      spells: [...(owner?.spells ?? []), ...options.filter((option) => option.chosen).flatMap((option) => option.spells ?? [])]
         .map((spell: any) => spell?.name)
         .filter(Boolean)
     }
+  }
+
+  /** Picks or unpicks one option of a choice that allows several. */
+  function toggle(choice: Choice, index: number, event: Event) {
+    const checked = (event.currentTarget as HTMLInputElement).checked
+    change(character, (draft) => {
+      const option = choice.owner(draft)?.options?.[index]
+      if (!option) return
+      if (checked) option.chosen = true
+      else delete option.chosen
+    })
   }
 
   /** Picks one option of a choice by its index, or none: one is chosen at a time. */
@@ -106,10 +120,11 @@
     else character.remove(`${choice.path}.spellcastingAbility`).catch(() => {})
   }
 
-  /** `Not chosen`, or the chosen option's name: the line beside a choice's name. */
+  /** `Not chosen`, or the chosen options' names: the line beside a choice's name. */
   function choiceDetail(options: any[]) {
     if (!options.length) return undefined
-    return options.find((option) => option.chosen)?.name ?? t('Character.NotChosen')
+    const names = options.filter((option) => option.chosen).map((option) => option.name)
+    return names.length ? names.join(', ') : t('Character.NotChosen')
   }
 
   /**
@@ -136,13 +151,25 @@
   </details>
 {/snippet}
 
-<!-- a trait's or feat's choice: a menu of its options (another can be picked, or none) with the
-     chosen one's text; the ability its spells are cast with, once it grants any; Add Spell on a
+<!-- a trait's, feat's or class feature's choice: a menu of its options (another can be picked, or
+     none) with the chosen one's text, or checkboxes when several can be chosen (Metamagic), the
+     chosen ones' text under them; the ability its spells are cast with, once it grants any; Add Spell on a
      feat (Magic Initiate's picks) or a trait that grants spells (the Spells tab lists them under
      Granted Spells; the form adds them to any other) -->
 {#snippet controls(choice: Choice)}
   {@const chosen = choice.options.findIndex((option) => option.chosen)}
-  {#if choice.options.length}
+  {#if choice.options.length && choice.multiple}
+    <div class="choice choice-multiple">
+      <fieldset aria-label={tf('Character.ChoiceOf', { name: choice.name })}>
+        {#each choice.options as option, index}
+          <label><input type="checkbox" checked={!!option.chosen} onchange={(event) => toggle(choice, index, event)}> {option.name}</label>
+        {/each}
+      </fieldset>
+      {#each choice.options.filter((option) => option.chosen) as option}
+        <div class="choice-option"><strong>{option.name}.</strong> <Markdown html={option.textHTML ?? option.text} /></div>
+      {/each}
+    </div>
+  {:else if choice.options.length}
     <div class="choice">
       <select aria-label={tf('Character.ChoiceOf', { name: choice.name })} value={String(chosen)} onchange={(event) => choose(choice, event)}>
         <option value="-1">{chosen < 0 ? t('Character.Choose') : t('Common.None')}</option>

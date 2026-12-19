@@ -3,7 +3,7 @@
   import { set } from '../lib/change'
   import { label, properties, t, tf } from '../lib/labels'
   import { rollAttack, useAction, useSelfHealing, type Effect } from '../lib/rolls'
-  import { attackBonus, d20, damageFormula, healingFormula, poolOf, saveDC, signed } from '../lib/rules'
+  import { attackBonus, d20, damageFormula, healingFormula, otherRoll, poolOf, saveDC, signed } from '../lib/rules'
   import Markdown from '../lib/Markdown.svelte'
   import Pips from '../lib/Pips.svelte'
   import Reference from '../lib/Reference.svelte'
@@ -13,8 +13,9 @@
 
   // the transform's actions: the equipped weapons' attacks, the actions the character's items,
   // class features, species traits and feats grant (each with its source), then the character's
-  // own (data.actions). Each carries the path it's stored at, where its uses are written
-  const actions = $derived<any[]>(snapshot.view.data.actions ?? [])
+  // own (data.actions). Each carries the path it's stored at, where its uses are written, and
+  // the character's data, which formulas can read (`@data.abilities.wis.modifier`)
+  const actions = $derived<any[]>((snapshot.view.data.actions ?? []).map((action: any) => ({ ...action, data: snapshot.view.data })))
 
   const groups = $derived([
     { title: t('Monster.Actions'), units: ['action'] },
@@ -37,7 +38,7 @@
   /** What an action does, its formulas filled in: what its attack's card offers after it. */
   function effectOf(action: any): Effect {
     return {
-      name: action.name ?? '', attack: attackBonus(action), damage: damageFormula(action), damageType: action.damageType, healing: healingFormula(action),
+      name: action.name ?? '', attack: attackBonus(action), damage: damageFormula(action), damageType: action.damageType, healing: healingFormula(action), roll: otherRoll(action),
       dc: action.savingThrow ? saveDC(action) : undefined, saveAbility: action.savingThrow ? action.saveAbility ?? action.ability : undefined
     }
   }
@@ -103,6 +104,7 @@
           {@const bonus = effect.attack}
           {@const damage = effect.damage}
           {@const healing = effect.healing}
+          {@const other = effect.roll}
           {@const choosing = !!action.damageTypes?.length && !!action.path}
           <tbody>
             <tr>
@@ -141,7 +143,13 @@
                     <small>{t('Spell.Healing')}</small>
                   </span>
                 {/if}
-                {#if !damage && !healing && !pool}—{/if}
+                {#if other}
+                  <span class="effect-roll">
+                    <RollLink formula={other} label={action.name ?? ''} type="check">{other}</RollLink>
+                    <small>{t('Action.Roll')}</small>
+                  </span>
+                {/if}
+                {#if !damage && !healing && !other && !pool}—{/if}
                 <!-- Use: an action that heals the character (Second Wind) rolls and adds the hit points;
                      one that spends another's uses (Divine Spark) spends them and shows its card -->
                 {#if action.path && healing && action.selfHealing}

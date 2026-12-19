@@ -134,6 +134,7 @@ function fillFeat(feat) {
   if (fillKey(feat, "actions", source.actions)) changed = true
   if (fillKey(feat, "spells", source.spells)) changed = true
   if (fillKey(feat, "options", source.options)) changed = true
+  if (fillKey(feat, "multipleChoice", source.multipleChoice)) changed = true
   return changed
 }
 

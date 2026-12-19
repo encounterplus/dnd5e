@@ -59,6 +59,17 @@
         "title": "Trait.Option",
         "partial": "trait-option"
       }
+    },
+    // more than one of its options can be chosen (Metamagic)
+    {
+      "type": "group",
+      "fields": [
+        {
+          "title": "Trait.MultipleChoice",
+          "type": "toggle",
+          "attribute": "multipleChoice"
+        }
+      ]
     }
   ]
 }

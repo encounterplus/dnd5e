@@ -17,6 +17,8 @@
     "actions": ["Action"],
     "spells": ["GrantedSpell"],
     "options": ["TraitOption"],
+    // more than one option can be chosen (Metamagic); else one at a time
+    "multipleChoice": "boolean",
     "spellcastingAbility": "Ability"
   },
 
@@ -24,7 +26,7 @@
   // Strength, Divine Strike), as forms/partials/trait-option.json writes it. Only the chosen one
   // counts: its actions, spells and modifiers join the trait's own. chosen is kept on the option,
   // so the transform's filters test a value of the option itself; the sheet keeps one chosen per
-  // trait
+  // trait, unless the trait allows multipleChoice
   "TraitOption": {
     "name": "string",
     "text": "text",
@@ -89,7 +91,10 @@
     "numberUsed": { "type": "integer", "min": 0 },
     "resetOn": "limitedUseResetType",
     // the uses a Short Rest gives back when a Long Rest resets them (Channel Divinity: 1)
-    "shortRestRegain": { "type": "integer", "min": 0 }
+    "shortRestRegain": { "type": "integer", "min": 0 },
+    // from this level on (the class level for a class feature's action), a Short Rest gives back
+    // all of them (Bardic Inspiration: 5, Font of Inspiration)
+    "shortRestFromLevel": { "type": "integer", "min": 1, "max": 20 }
   },
 
   // one step of uses by level: from this level on, this many
@@ -114,7 +119,8 @@
   // the hit points. damageTypes: the types the player picks damageType from (Breath Weapon's).
   // usesFrom: the name of the action whose uses it spends, usesCost of them (Divine Spark spends
   // one of Channel Divinity's), looked for in the same class first. scaleByLevel: the value of
-  // @scale in its formulas, the last step reached (the class level for a class feature's action)
+  // @scale in its formulas, the last step reached (the class level for a class feature's action).
+  // roll: dice it rolls that are neither damage nor healing (Bardic Inspiration's 1d@{scale})
   "Action": {
     "name": "string",
     "descr": "text",
@@ -127,6 +133,7 @@
     "damageTypes": ["Damage"],
     "healing": "string",
     "selfHealing": "boolean",
+    "roll": "string",
     "ability": "Ability",
     "proficiency": "ProficiencyLevel",
     "activation": "Activation",
@@ -170,7 +177,8 @@
     // the actions it grants (a Fighter's Second Wind)
     "actions": ["Action"],
     // a choice (Divine Order: Protector or Thaumaturge): only the chosen option counts
-    "options": ["TraitOption"]
+    "options": ["TraitOption"],
+    "multipleChoice": "boolean"
   },
 
   // speeds in feet, as forms/partials/movement.json writes them; other is free text after them

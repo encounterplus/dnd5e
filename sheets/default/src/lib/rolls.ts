@@ -23,6 +23,8 @@ export interface Effect {
   damage?: string | null
   damageType?: string
   healing?: string | null
+  /** Dice that are neither damage nor healing (Bardic Inspiration's die). */
+  roll?: string | null
 }
 
 /** Rolls through the app with the status line saying so; `null` when the roller was closed or it failed. */
@@ -48,6 +50,10 @@ export function rollHealing(effect: Effect) {
   return effect.healing ? roll(effect.healing, tf('Common.NameHealing', { name: effect.name }), 'heal') : null
 }
 
+export function rollOther(effect: Effect) {
+  return effect.roll ? roll(effect.roll, effect.name, 'check') : null
+}
+
 /** The damage and healing buttons; after a critical hit, the critical damage first. */
 function effectRolls(effect: Effect, critical = false): OutcomeAction[] {
   const actions: OutcomeAction[] = []
@@ -60,6 +66,9 @@ function effectRolls(effect: Effect, critical = false): OutcomeAction[] {
   }
   if (effect.healing) {
     actions.push({ label: tf('Character.HealingButton', { formula: effect.healing }), run: () => rollHealing(effect) })
+  }
+  if (effect.roll) {
+    actions.push({ label: tf('Character.RollButton', { formula: effect.roll }), run: () => rollOther(effect) })
   }
   return actions
 }

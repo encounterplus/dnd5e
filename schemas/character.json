@@ -117,6 +117,7 @@
         "actions": ["Action"],
         "spells": ["GrantedSpell"],
         "options": ["TraitOption"],
+        "multipleChoice": "boolean",
         "spellcastingAbility": "Ability"
       }
     }],

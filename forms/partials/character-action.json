@@ -82,6 +82,12 @@
           "attribute": "selfHealing",
           "visibleIf": "{{healing}}"
         },
+        // dice it rolls that are neither damage nor healing (Bardic Inspiration's 1d@{scale})
+        {
+          "title": "Action.Roll",
+          "placeholder": "1d@{scale}",
+          "attribute": "roll"
+        },
         {
           "title": "Ability",
           "type": "picker",
@@ -155,6 +161,14 @@
           "title": "Action.ShortRestRegain",
           "type": "number",
           "attribute": "limitedUse.shortRestRegain",
+          "visibleIf": "{% if limitedUse.resetOn == 'longRest' %}true{% endif %}",
+        },
+        // from this level on (the class level for a class feature's), a Short Rest gives back all
+        // of them (Bardic Inspiration: 5)
+        {
+          "title": "Action.ShortRestFromLevel",
+          "type": "number",
+          "attribute": "limitedUse.shortRestFromLevel",
           "visibleIf": "{% if limitedUse.resetOn == 'longRest' %}true{% endif %}",
         },
         // or the uses of another action it spends, by that action's name (Divine Spark: Channel

@@ -86,6 +86,7 @@
               "actions": "data.actions",
               "spells": "data.spells",
               "options": "data.options",
+              "multipleChoice": "data.multipleChoice",
               "spellcastingAbility": "data.spellcastingAbility"
             },
           },
