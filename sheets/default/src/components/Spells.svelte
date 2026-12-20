@@ -155,6 +155,24 @@
     return `${activation.time && activation.time !== 1 ? `${activation.time} ` : ''}${label('ActivationUnit', activation.unit)}`
   }
 
+  /**
+   * What the table's columns leave out, for the opened row: the duration (the transform's, as the
+   * spell page phrases it: Concentration, up to 10 Minutes), the components with the material's
+   * details, and the area.
+   */
+  function facts(spell: any): { label: string, text: string }[] {
+    const list: { label: string, text: string }[] = []
+    const duration = String(spell.durationText ?? '').trim()
+    if (duration) list.push({ label: t('Spell.Duration'), text: duration })
+    if (spell.components?.length) {
+      list.push({ label: t('Spell.Components'), text: `${spell.components.join(', ')}${spell.componentsDetail ? ` (${spell.componentsDetail})` : ''}` })
+    }
+    if (spell.areaEffectSize && spell.areaEffectShape) {
+      list.push({ label: t('Spell.AreaEffect'), text: `${spell.areaEffectSize} ft. ${label('AreaEffectShape', spell.areaEffectShape)}` })
+    }
+    return list
+  }
+
   function range(spell: any) {
     if (spell.rangeType) return label('SpellRange', spell.rangeType)
     return spell.range ? `${spell.range} ${spell.rangeUnits === 'miles' ? 'mi.' : 'ft.'}` : '—'
@@ -281,7 +299,8 @@
           </tbody>
           {#each entries as { spell, index }, row (index)}
             {@const path = `data.spells[${index}]`}
-            {@const expandable = !!spell.descrHTML?.trim()}
+            {@const details = facts(spell)}
+            {@const expandable = !!spell.descrHTML?.trim() || details.length > 0}
             {@const open = expandable && opened.has(path)}
             {@const base = ownEffect(spell)}
             <tbody class:odd={row % 2 === 0}>
@@ -343,7 +362,15 @@
               {#if open}
                 <tr class="detail">
                   <td></td>
-                  <td colspan="7"><Markdown html={spell.descrHTML} /></td>
+                  <td colspan="7">
+                    <!-- what the columns leave out, then the description -->
+                    {#if details.length}
+                      <p class="spell-facts">
+                        {#each details as fact}<span><strong>{fact.label}:</strong> {fact.text}</span>{/each}
+                      </p>
+                    {/if}
+                    {#if spell.descrHTML?.trim()}<Markdown html={spell.descrHTML} />{/if}
+                  </td>
                 </tr>
               {/if}
             </tbody>

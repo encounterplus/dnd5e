@@ -2195,6 +2195,15 @@ main:is(#class, #subclass) {
     transform: none;
   }
 
+  /* an opened spell's duration, components and area, above its description, on one wrapping line */
+  &.spells .spell-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 1rem;
+    margin: 0 0 0.5rem;
+    font-size: 0.9286rem;
+  }
+
   /* a spell's uses of its own (Mystic Arcanum), under its name: the pips and how they come back */
   &.spells .spell-uses {
     display: flex;

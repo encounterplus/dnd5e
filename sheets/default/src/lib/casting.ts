@@ -144,5 +144,5 @@ export async function cast(character: Character, option: CastOption, effect: Eff
     if (data.concentrating) ended = data.concentration || t('Character.Concentrating')
     change(character, (draft) => startConcentration(draft, effect.name))
   }
-  showCast(effect, option.level, ended)
+  showCast(effect, option.level, ended, option.id === 'ritual')
 }

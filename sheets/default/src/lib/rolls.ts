@@ -93,8 +93,10 @@ export async function rollAttack(effect: Effect) {
 }
 
 /** The card after a cast: its level, the save to make, and the attack, damage and healing rolls. */
-export function showCast(effect: Effect, level: number, ended?: string) {
+export function showCast(effect: Effect, level: number, ended?: string, ritual = false) {
   const lines: string[] = []
+  // a ritual spends no slot and takes 10 minutes longer (SRD Rituals)
+  if (ritual) lines.push(t('Character.CastAsRitualLine'))
   // what casting a Concentration spell did: it's concentrated on now, and the previous one ended
   if (effect.concentration) {
     if (ended) lines.push(tf('Character.ConcentrationEnds', { name: ended }))

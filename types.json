@@ -115,6 +115,13 @@
     "hour": "SpellDurationUnit.Hour",
     "day": "SpellDurationUnit.Day"
   },
+  // the units for a duration of more than one (10 Minutes): spell-duration.md picks by the number
+  "SpellDurationUnits": {
+    "round": "SpellDurationUnit.Rounds",
+    "minute": "SpellDurationUnit.Minutes",
+    "hour": "SpellDurationUnit.Hours",
+    "day": "SpellDurationUnit.Days"
+  },
   "SpellComponent": {
     "V": "SpellComponent.Verbal",
     "S": "SpellComponent.Somatic",
