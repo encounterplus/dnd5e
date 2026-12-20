@@ -222,7 +222,6 @@
         "source": "string",
         "prepared": "boolean",
         "alwaysPrepared": "boolean",
-        "spellSlot": "boolean",
         "countsAsKnownSpell": "boolean",
         "castOnlyAsRitual": "boolean",
         // copied from the entry's data, as schemas/spell.json declares it (all but classes)
@@ -245,7 +244,10 @@
         "damageType": "Damage",
         "healing": "string",
         "higherLevelDamage": "string",
-        "higherLevelHealing": "string"
+        "higherLevelHealing": "string",
+        // uses to cast it without a slot (a Warlock's Mystic Arcanum: 1 per Long Rest), the
+        // character's own: never copied from the entry
+        "limitedUse": "LimitedUse"
       }
     }],
 

@@ -18,3 +18,19 @@ export function sheetList(snapshot: CharacterSnapshot, key: 'items' | 'spells' |
   const list = (snapshot.view.sheet as Record<string, unknown> | undefined)?.[key]
   return Array.isArray(list) ? list : []
 }
+
+/**
+ * The character's own spells as the sheet shows them, in stored order: the stored copy (the
+ * model, which the sheet writes) over the transform's (sheet.spells: the description as HTML),
+ * with the uses its formula gives (`limitedUse.maxUsesFormula`, worked out by the transform) and
+ * the path it's stored at.
+ */
+export function ownSpells(snapshot: CharacterSnapshot): { spell: any, index: number, path: string }[] {
+  const resolved = sheetList(snapshot, 'spells')
+  return (snapshot.model.data.spells ?? []).map((stored: any, index) => {
+    const spell = { ...(resolved[index] ?? {}), ...stored }
+    const worked = Number(resolved[index]?.limitedUse?.maxUses)
+    if (stored.limitedUse && worked) spell.limitedUse = { ...stored.limitedUse, maxUses: worked }
+    return { spell, index, path: `data.spells[${index}]` }
+  })
+}

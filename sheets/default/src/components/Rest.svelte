@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { sheetList, type Character, type CharacterSnapshot } from '../lib/character'
+  import { ownSpells, sheetList, type Character, type CharacterSnapshot } from '../lib/character'
   import { change, set } from '../lib/change'
   import { dialogs } from '../lib/dialogs.svelte'
   import { label, t, tf } from '../lib/labels'
@@ -44,7 +44,8 @@
     }
     if (data.pactMagic?.used) lines.push(t('Character.ReturnsPactMagic'))
     const level = Number(view.level) || 1
-    const spent = [...((view.actions ?? []) as any[]), ...(((snapshot.view as any).grantedSpells ?? []) as any[])]
+    const spells = ownSpells(snapshot).map(({ spell, path }) => ({ ...spell, path }))
+    const spent = [...((view.actions ?? []) as any[]), ...(((snapshot.view as any).grantedSpells ?? []) as any[]), ...spells]
       .filter((each) => each.path && each.limitedUse?.maxUses && each.limitedUse?.numberUsed)
     for (const each of spent) {
       const limited = each.limitedUse

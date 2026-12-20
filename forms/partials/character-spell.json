@@ -216,11 +216,6 @@
           "type": "toggle",
           "attribute": "alwaysPrepared",
         },
-        {
-          "title": "Spell Slot",
-          "type": "toggle",
-          "attribute": "spellSlot",
-        },
       ]
     },
     {
@@ -236,6 +231,29 @@
           "type": "toggle",
           "attribute": "castOnlyAsRitual",
         },
+      ]
+    },
+    // casting it without a slot, so many times per rest (Mystic Arcanum: 1 per Long Rest)
+    {
+      "type": "group",
+      "fields": [
+        {
+          "title": "Action.MaxUses",
+          "type": "number",
+          "attribute": "limitedUse.maxUses"
+        },
+        {
+          "title": "Action.MaxUsesFormula",
+          "placeholder": "@data.proficiencyBonus",
+          "attribute": "limitedUse.maxUsesFormula"
+        },
+        {
+          "title": "Action.ResetOn",
+          "type": "picker",
+          "attribute": "limitedUse.resetOn",
+          "attributeType": "limitedUseResetType",
+          "visibleIf": "{% if limitedUse.maxUses or limitedUse.maxUsesFormula %}true{% endif %}"
+        }
       ]
     },
     // what it does to a target: a spell attack or a save, and its damage (a formula:

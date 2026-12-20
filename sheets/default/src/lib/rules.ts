@@ -247,15 +247,16 @@ function granted(source: Granting & { options?: Granting[] }) {
 
 /**
  * Everything with uses the character stores, with the level its uses go by (a class feature's
- * the class level, the others the character level): its own actions, and the actions and spells
- * its items, feats, species traits (and their options) and class features grant (the transform
- * gathers the same ones).
+ * the class level, the others the character level): its own actions and spells (Mystic Arcanum),
+ * and the actions and spells its items, feats, species traits (and their options) and class
+ * features grant (the transform gathers the same ones).
  */
 function storedActions(data: Draft): { uses: Uses, level: number }[] {
   const level = (data.classes ?? []).reduce((sum, entry) => sum + (Number(entry.level) || 0), 0) || 1
   const atLevel = (list: Uses[], at = level) => list.map((uses) => ({ uses, level: at }))
   return [
     ...atLevel(data.actions ?? []),
+    ...atLevel((data.spells ?? []) as Uses[]),
     ...atLevel((data.items ?? []).flatMap((item) => [...(item.actions ?? []), ...(item.spells ?? [])])),
     ...atLevel((data.feats ?? []).flatMap(granted)),
     ...atLevel((data.species?.traits ?? []).flatMap(granted)),

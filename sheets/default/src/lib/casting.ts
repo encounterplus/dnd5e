@@ -46,12 +46,28 @@ function slotOptions(level: number, data: CharacterData): CastOption[] {
   return options
 }
 
-/** How the character can cast one of its own spells: a cantrip at will, else a slot, or as a ritual. */
-export function ownCastOptions(spell: Record<string, any>, data: CharacterData): CastOption[] {
+/**
+ * How the character can cast one of its own spells (stored at `path`): with a use of its own
+ * when it has uses (Mystic Arcanum; a cantrip with uses only so); else a cantrip at will; a
+ * leveled spell also with a slot or as a ritual; only as a ritual when it's marked so.
+ */
+export function ownCastOptions(spell: Record<string, any>, data: CharacterData, path: string): CastOption[] {
   const level = Number(spell.level ?? 0) || 0
-  if (!level) return [{ id: 'atWill', level: 0, label: t('Character.AtWill') }]
-  const options = slotOptions(level, data)
-  if (spell.ritual) options.push({ id: 'ritual', level, label: t('Character.CastRitual') })
+  const ritual: CastOption = { id: 'ritual', level, label: t('Character.CastRitual') }
+  if (level && spell.castOnlyAsRitual) return [ritual]
+  const options: CastOption[] = []
+  const maxUses = Number(spell.limitedUse?.maxUses) || 0
+  if (maxUses) {
+    const left = maxUses - (Number(spell.limitedUse?.numberUsed) || 0)
+    options.push({
+      id: 'free', level, disabled: left <= 0,
+      label: tf('Character.CastFree', { left: Math.max(left, 0) }),
+      spend: (character) => character.increment(`${path}.limitedUse.numberUsed`, 1)
+    })
+  }
+  if (!level) return options.length ? options : [{ id: 'atWill', level: 0, label: t('Character.AtWill') }]
+  options.push(...slotOptions(level, data))
+  if (spell.ritual) options.push(ritual)
   return options
 }
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { sheetList, type Character, type CharacterSnapshot } from '../lib/character'
+  import { ownSpells, type Character, type CharacterSnapshot } from '../lib/character'
   import { set } from '../lib/change'
   import { label, ordinal, properties, t, tf } from '../lib/labels'
   import { addFromLibrary, copyKeys } from '../lib/library'
@@ -20,8 +20,6 @@
   const data = $derived(snapshot.model.data)
   // each casting class's attack and DC (the transform's spellCasters)
   const casters = $derived<any[]>((snapshot.view.spellCasters as any[]) ?? [])
-  // the spells with their description as HTML (the transform's sheet.spells), in stored order
-  const resolved = $derived(sheetList(snapshot, 'spells'))
 
   // the spells the character's items, species traits and feats grant (the transform's
   // grantedSpells), by source: an item, a trait or a feat of the same name are separate sources
@@ -94,6 +92,26 @@
   })
   const slotLevels = $derived(levels.filter((level) => slotData.spellSlots[level].available > 0))
 
+  /**
+   * A casting class's cantrips and prepared spells against its table's row at its level (the
+   * class's Cantrips and Prepared Spells columns), when it has one: only shown, never enforced.
+   * Its spells are those whose source names it, and those with none for the first class; always
+   * prepared ones and those that don't count as known (countsAsKnownSpell off) are left out. A
+   * class that doesn't prepare spells counts all of its leveled ones.
+   */
+  function countsOf(caster: any, at: number) {
+    const row = caster.spellcastingLevels?.[(Number(caster.level) || 1) - 1]
+    if (!row || (row.cantrips === undefined && row.spells === undefined)) return null
+    const mine = spells.map(({ spell }) => spell)
+      .filter((spell) => !spell.alwaysPrepared && spell.countsAsKnownSpell !== false && (spell.source ? spell.source === caster.name : at === 0))
+    return {
+      cantrips: mine.filter((spell) => !Number(spell.level ?? 0)).length,
+      cantripsMax: row.cantrips as number | undefined,
+      prepared: mine.filter((spell) => Number(spell.level ?? 0) > 0 && (spell.prepared || !caster.prepareSpells)).length,
+      preparedMax: row.spells as number | undefined
+    }
+  }
+
   /** Sets the class a spell is cast with (its source, as the form's), or none: the first class. */
   function setClass(path: string, event: Event) {
     const value = (event.currentTarget as HTMLSelectElement).value
@@ -101,14 +119,16 @@
     else character.remove(`${path}.source`).catch(() => {})
   }
 
+  // the character's own spells, with their description as HTML and their uses (lib/character)
+  const spells = $derived(ownSpells(snapshot))
+
   /** The spells by level, cantrips first; each with the index it is stored at. */
   const groups = $derived.by(() => {
     const byLevel = new Map<number, { spell: any, index: number }[]>()
-    ;(data.spells ?? []).forEach((stored, index) => {
-      const spell = { ...(resolved[index] ?? {}), ...stored }
-      const level = Number(stored.level ?? 0) || 0
+    for (const { spell, index } of spells) {
+      const level = Number(spell.level ?? 0) || 0
       byLevel.set(level, [...(byLevel.get(level) ?? []), { spell, index }])
-    })
+    }
     return [...byLevel.entries()].sort(([a], [b]) => a - b)
   })
 
@@ -167,12 +187,20 @@
     <h3>{t('Character.Spellcasting')}</h3>
     <button class="outline small" aria-pressed={editing} onclick={() => (editing = !editing)}>{t(editing ? 'Common.Done' : 'Character.EditSlots')}</button>
   </div>
-  {#each casters as caster}
+  {#each casters as caster, at}
+    {@const counts = countsOf(caster, at)}
     <div class="caster">
       <strong>{caster.name}</strong>
       {#if caster.spellcastingAbility}<span>{label('Ability', caster.spellcastingAbility)}</span>{/if}
       <span>{t('Character.SpellAttack')} <RollLink formula={d20(caster.spellAttack)} label={t('Character.SpellAttack')} type="attack">{signed(caster.spellAttack)}</RollLink></span>
       <span>{t('Character.SpellSaveDC')} <strong>{caster.spellDC ?? 10}</strong></span>
+      <!-- how many it has of what its table allows at its level, marked when over -->
+      {#if counts?.cantripsMax !== undefined}
+        <span>{t('Character.Cantrips')} <strong class:over={counts.cantrips > counts.cantripsMax}>{counts.cantrips}/{counts.cantripsMax}</strong></span>
+      {/if}
+      {#if counts?.preparedMax !== undefined}
+        <span>{t(caster.prepareSpells ? 'Character.Prepared' : 'Class.SpellsKnown')} <strong class:over={counts.prepared > counts.preparedMax}>{counts.prepared}/{counts.preparedMax}</strong></span>
+      {/if}
     </div>
   {:else}
     <p class="empty">{t('Character.NoSpellcasting')}</p>
@@ -268,6 +296,14 @@
                       <small>{properties(spell.school ? label('SpellSchool', spell.school) : '', spell.durationType === 'concentration' ? t('SpellDuration.Concentration') : '', spell.ritual ? t('Spell.Ritual') : '', casters.length > 1 ? '' : spell.source)}</small>
                       <!-- with more than one casting class, the class it's cast with: its ability, attack,
                            DC and whether it's prepared; none set is the first class, as it reads -->
+                      <!-- uses of its own, to cast it without a slot (Mystic Arcanum) -->
+                      {#if spell.limitedUse?.maxUses}
+                        <span class="spell-uses">
+                          <Pips value={spell.limitedUse.numberUsed} boxes={spell.limitedUse.maxUses} label={t('Character.Uses')}
+                            onchange={(count) => set(character, `${path}.limitedUse.numberUsed`, count)} />
+                          {#if spell.limitedUse.resetOn}<small>{label('limitedUseResetType', spell.limitedUse.resetOn)}</small>{/if}
+                        </span>
+                      {/if}
                       {#if casters.length > 1}
                         {@const spellClass = spell.source || casters[0].name}
                         <select class="spell-class" aria-label={tf('Character.SpellClassOf', { name: spell.name ?? '' })} value={spellClass} onchange={(event) => setClass(path, event)}>
@@ -291,7 +327,7 @@
                 <td>{@render effectCell(base)}</td>
                 <td class="narrow">
                   {#if castable(spell)}
-                    <CastButton name={spell.name ?? ''} options={ownCastOptions(spell, slotData)}
+                    <CastButton name={spell.name ?? ''} options={ownCastOptions(spell, slotData, path)}
                       oncast={(option: CastOption) => cast(character, option, ownEffect(spell, option.level))} />
                   {/if}
                 </td>

@@ -520,7 +520,8 @@
     // and the spells as stored, before the cleanup below removes them (sheet.items is made before
     // the items transform, under ITEMS). Templates use the filters directly
     {
-      "sheet.spells": { "attribute": "data.spells", "map": { "descrHTML": "{{self.descr|md}}" } },
+      // with the uses a formula gives (a spell's own uses, as a granted spell's)
+      "sheet.spells": { "attribute": "data.spells", "map": { "descrHTML": "{{self.descr|md}}", "limitedUse.maxUses": "{% if self.limitedUse.maxUsesFormula %}#{{self.limitedUse.maxUsesFormula|formula}}{% endif %}" } },
       // the class's hit die, as its copy holds it
       "sheet.classes": { "attribute": "data.classes", "map": { "hitDie": "#{{self.hd|default: 8}}" } },
       // every class's features in one list, class by class: the sheet splits it by the counts

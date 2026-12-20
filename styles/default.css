@@ -2176,6 +2176,14 @@ main:is(#class, #subclass) {
     transform: none;
   }
 
+  /* a spell's uses of its own (Mystic Arcanum), under its name: the pips and how they come back */
+  &.spells .spell-uses {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.2rem;
+  }
+
   /* the class a spell is cast with, under its name, when there is more than one casting class:
      as small as the damage type menu */
   &.spells .spell-class {
