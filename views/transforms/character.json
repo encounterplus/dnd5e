@@ -248,7 +248,7 @@
     // With one class that has slots at its level, its own row; with more, the multiclass table
     // (types.json MulticlassSpellSlots1–9) at the sum of their counted levels. A class without a
     // table counts by its multiclass key alone. Pact Magic is apart: a pact class's row holds one
-    // slot level and its count. What the form stores replaces the worked-out values, level by level
+    // slot level and its count. What the form stores replaces the worked-out values, level by level, 0 included
     {
       "slotCasters": {
         "attribute": "data.classes",
@@ -300,18 +300,19 @@
       "spellSlotTable.9": "#{% if spellSlotTable.casters == 1 and spellSlotTable.tableCasters == 1 %}0{% for caster in slotCasters %} + {{caster.row9}}{% endfor %}{% elif spellSlotTable.casters > 0 %}{{spellSlotTable.level|valueMap: 'MulticlassSpellSlots9'|default: 0}}{% else %}0{% endif %}"
     },
     {
-      // the slots the sheet and the card read: the form's number where it has one
-      "data.spellSlots.1.available": "#{% if data.spellSlots.1.available %}{{data.spellSlots.1.available}}{% else %}{{spellSlotTable.1}}{% endif %}",
-      "data.spellSlots.2.available": "#{% if data.spellSlots.2.available %}{{data.spellSlots.2.available}}{% else %}{{spellSlotTable.2}}{% endif %}",
-      "data.spellSlots.3.available": "#{% if data.spellSlots.3.available %}{{data.spellSlots.3.available}}{% else %}{{spellSlotTable.3}}{% endif %}",
-      "data.spellSlots.4.available": "#{% if data.spellSlots.4.available %}{{data.spellSlots.4.available}}{% else %}{{spellSlotTable.4}}{% endif %}",
-      "data.spellSlots.5.available": "#{% if data.spellSlots.5.available %}{{data.spellSlots.5.available}}{% else %}{{spellSlotTable.5}}{% endif %}",
-      "data.spellSlots.6.available": "#{% if data.spellSlots.6.available %}{{data.spellSlots.6.available}}{% else %}{{spellSlotTable.6}}{% endif %}",
-      "data.spellSlots.7.available": "#{% if data.spellSlots.7.available %}{{data.spellSlots.7.available}}{% else %}{{spellSlotTable.7}}{% endif %}",
-      "data.spellSlots.8.available": "#{% if data.spellSlots.8.available %}{{data.spellSlots.8.available}}{% else %}{{spellSlotTable.8}}{% endif %}",
-      "data.spellSlots.9.available": "#{% if data.spellSlots.9.available %}{{data.spellSlots.9.available}}{% else %}{{spellSlotTable.9}}{% endif %}",
-      "data.pactMagic.available": "#{% if data.pactMagic.available %}{{data.pactMagic.available}}{% else %}{{spellSlotTable.pact}}{% endif %}",
-      "data.pactMagic.level": "#{% if data.pactMagic.level %}{{data.pactMagic.level}}{% else %}{{spellSlotTable.pactLevel}}{% endif %}"
+      // the slots the sheet and the card read: the form's number where it has one, 0 included
+      // (default fills in only a missing value; a comparison with 0 can't tell the two apart)
+      "data.spellSlots.1.available": "#{{data.spellSlots.1.available|default: spellSlotTable.1}}",
+      "data.spellSlots.2.available": "#{{data.spellSlots.2.available|default: spellSlotTable.2}}",
+      "data.spellSlots.3.available": "#{{data.spellSlots.3.available|default: spellSlotTable.3}}",
+      "data.spellSlots.4.available": "#{{data.spellSlots.4.available|default: spellSlotTable.4}}",
+      "data.spellSlots.5.available": "#{{data.spellSlots.5.available|default: spellSlotTable.5}}",
+      "data.spellSlots.6.available": "#{{data.spellSlots.6.available|default: spellSlotTable.6}}",
+      "data.spellSlots.7.available": "#{{data.spellSlots.7.available|default: spellSlotTable.7}}",
+      "data.spellSlots.8.available": "#{{data.spellSlots.8.available|default: spellSlotTable.8}}",
+      "data.spellSlots.9.available": "#{{data.spellSlots.9.available|default: spellSlotTable.9}}",
+      "data.pactMagic.available": "#{{data.pactMagic.available|default: spellSlotTable.pact}}",
+      "data.pactMagic.level": "#{{data.pactMagic.level|default: spellSlotTable.pactLevel}}"
     },
     {
       // custom spellbook organization

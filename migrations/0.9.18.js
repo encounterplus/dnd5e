@@ -114,6 +114,7 @@ function fillClass(cls) {
   // what the transform works out the spell slots from, and whether the class prepares its spells
   if (fillKey(cls, "prepareSpells", spellcasting.prepareSpells)) changed = true
   if (fillKey(cls, "spellcastingMulticlass", spellcasting.multiclass)) changed = true
+  if (fillKey(cls, "ritualCaster", spellcasting.ritualCaster)) changed = true
   if (spellcasting.levels && spellcasting.levels.length && fillKey(cls, "spellcastingLevels", spellcasting.levels)) changed = true
   if (fillGranted(cls.features, source.features, "actions")) changed = true
   if (fillGranted(cls.features, source.features, "options")) changed = true

@@ -67,10 +67,17 @@
   }
 
   /**
-   * Whether the character can cast one of its spells: a cantrip, a prepared or always prepared
-   * spell, or any spell of a class that doesn't prepare them (none set counts as not preparing).
+   * Whether one of the character's spells is ready to cast: a cantrip, a prepared or always
+   * prepared spell, or any spell of a class that doesn't prepare them (none set counts as not
+   * preparing).
    */
-  const castable = (spell: any) => !Number(spell.level ?? 0) || spell.prepared || spell.alwaysPrepared || !casterOf(spell)?.prepareSpells
+  const ready = (spell: any) => !Number(spell.level ?? 0) || spell.prepared || spell.alwaysPrepared || !casterOf(spell)?.prepareSpells
+
+  /** An unprepared ritual spell of a class that casts rituals unprepared (a Wizard's Ritual Adept): only as a ritual. */
+  const ritualOnly = (spell: any) => !ready(spell) && !!spell.ritual && !!casterOf(spell)?.ritualCaster
+
+  /** Whether the character can cast one of its spells: ready, or as a ritual only. */
+  const castable = (spell: any) => ready(spell) || ritualOnly(spell)
 
   const levels = [1, 2, 3, 4, 5, 6, 7, 8, 9]
 
@@ -327,7 +334,7 @@
                 <td>{@render effectCell(base)}</td>
                 <td class="narrow">
                   {#if castable(spell)}
-                    <CastButton name={spell.name ?? ''} options={ownCastOptions(spell, slotData, path)}
+                    <CastButton name={spell.name ?? ''} options={ownCastOptions(spell, slotData, path, ritualOnly(spell))}
                       oncast={(option: CastOption) => cast(character, option, ownEffect(spell, option.level))} />
                   {/if}
                 </td>

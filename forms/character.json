@@ -65,6 +65,7 @@
               "spellcastingAbility": "data.spellcasting.ability",
               "prepareSpells": "data.spellcasting.prepareSpells",
               "spellcastingMulticlass": "data.spellcasting.multiclass",
+              "ritualCaster": "data.spellcasting.ritualCaster",
               "spellcastingLevels": "data.spellcasting.levels"
             },
           },

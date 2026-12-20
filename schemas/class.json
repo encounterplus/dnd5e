@@ -17,6 +17,7 @@
     "spellcasting": {
       "properties": {
         "ability": "Ability",
+        // casts its ritual spells without preparing them (a Wizard's Ritual Adept)
         "ritualCaster": "boolean",
         // the class's spells must be prepared to be cast (the sheet's Prepared column)
         "prepareSpells": "boolean",

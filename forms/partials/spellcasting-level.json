@@ -11,7 +11,7 @@
           "attribute": "cantrips",
         },
         {
-          "title": "Class.SpellsKnown",
+          "title": "Class.PreparedSpells",
           "type": "number",
           "attribute": "spells",
         },

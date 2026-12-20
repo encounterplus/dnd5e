@@ -81,6 +81,11 @@
           "attribute": "spellcastingMulticlass",
           "attributeType": "SpellcastingMulticlass"
         },
+        {
+          "title": "Class.RitualSpellcaster",
+          "type": "toggle",
+          "attribute": "ritualCaster"
+        },
       ]
     },
     {
