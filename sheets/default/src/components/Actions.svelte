@@ -3,7 +3,7 @@
   import { set } from '../lib/change'
   import { label, properties, t, tf } from '../lib/labels'
   import { rollAttack, useAction, useSelfHealing, type Effect } from '../lib/rolls'
-  import { attackBonus, d20, damageFormula, healingFormula, otherRoll, poolOf, saveDC, signed } from '../lib/rules'
+  import { attackBonus, d20, damageFormula, healingFormula, otherRoll, poolOf, saveDC, signed, usesLeft } from '../lib/rules'
   import Markdown from '../lib/Markdown.svelte'
   import Pips from '../lib/Pips.svelte'
   import Reference from '../lib/Reference.svelte'
@@ -35,6 +35,12 @@
   // more uses than this are a number field rather than pips
   const manyUses = 10
 
+  /** Whether an action's name or source already names the pool it spends (Channel Divinity: Divine Spark). */
+  function names(action: any, pool: any): boolean {
+    const name = String(pool.name ?? '').trim().toLowerCase()
+    return !!name && [action.name, action.source].some((text) => String(text ?? '').toLowerCase().includes(name))
+  }
+
   /** What an action does, its formulas filled in: what its attack's card offers after it. */
   function effectOf(action: any): Effect {
     return {
@@ -62,8 +68,8 @@
 </script>
 
 <!-- an action's uses: pips, or the number spent for a big pool (Lay on Hands, Focus Points), and
-     when they come back; `spender`: the action that spends these uses of another's -->
-{#snippet uses(source: any, spender?: any)}
+     when they come back -->
+{#snippet uses(source: any)}
   <div class="uses">
     <span class="label">{t('Character.Uses')}</span>
     {#if source.limitedUse.maxUses > manyUses}
@@ -75,10 +81,21 @@
         onchange={(count) => set(character, `${source.path}.limitedUse.numberUsed`, count)} />
     {/if}
     {#if source.limitedUse.resetOn}<small>{label('limitedUseResetType', source.limitedUse.resetOn)}</small>{/if}
-    {#if spender}
-      <small>{Number(spender.usesCost) > 1
-        ? tf('Character.SharedWithCost', { name: source.name ?? '', count: Number(spender.usesCost) })
-        : tf('Character.SharedWith', { name: source.name ?? '' })}</small>
+  </div>
+{/snippet}
+
+<!-- the uses of the pool an action spends (Divine Spark: Channel Divinity's), as left of the most:
+     the pool's own row has the pips and when they come back. Whose they are only when the
+     action's name or source doesn't already say (Channel Divinity: Divine Spark) -->
+{#snippet sharedUses(pool: any, spender: any)}
+  {@const cost = Number(spender.usesCost) > 1 ? Number(spender.usesCost) : 0}
+  <div class="uses">
+    <span class="label">{t('Character.Uses')}</span>
+    <span class="label uses-left">{usesLeft(pool)}/{pool.limitedUse.maxUses}</span>
+    {#if !names(spender, pool)}
+      <small>{cost ? tf('Character.SharedWithCost', { name: pool.name ?? '', count: cost }) : tf('Character.SharedWith', { name: pool.name ?? '' })}</small>
+    {:else if cost}
+      <small>{tf('Character.PerUse', { count: cost })}</small>
     {/if}
   </div>
 {/snippet}
@@ -162,10 +179,9 @@
             {#if action.descrHTML || usable || pool}
               <tr class="detail">
                 <td colspan="4">
-                  <!-- an action that spends another's uses (Divine Spark) shows that pool's, the same
-                       pips (ticking them is ticking the pool's), and whose they are -->
+                  <!-- an action that spends another's uses (Divine Spark) shows how many that pool has left -->
                   {#if pool}
-                    {@render uses(pool, action)}
+                    {@render sharedUses(pool, action)}
                   {:else if usable}
                     {@render uses(action)}
                   {/if}

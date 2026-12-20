@@ -2,12 +2,11 @@
   import type { CharacterData } from '../../../../cache/schemas/character'
   import { sheetList, type Character, type CharacterSnapshot } from '../lib/character'
   import { change } from '../lib/change'
-  import { label, properties, t, tf } from '../lib/labels'
+  import { label, t, tf } from '../lib/labels'
   import { addFromLibrary, addGrantedSpell, copyKeys, subclassesOf } from '../lib/library'
   import { dialogs } from '../lib/dialogs.svelte'
   import { abilities } from '../lib/rules'
   import Markdown from '../lib/Markdown.svelte'
-  import Charges from '../lib/Charges.svelte'
   import Reference from '../lib/Reference.svelte'
   import RemoveButton from '../lib/RemoveButton.svelte'
 
@@ -153,20 +152,6 @@
     const names = options.filter((option) => option.chosen).map((option) => option.name)
     return names.length ? names.join(', ') : t('Character.NotChosen')
   }
-
-  /**
-   * The magic items in use, as the transform counts them for modifiers: a rarity (mundane gear has
-   * none), not in a container, not unequipped, and attuned when they need attunement.
-   */
-  const magicItems = $derived.by(() => {
-    const resolved = sheetList(snapshot, 'items')
-    return (data.items ?? [])
-      .map((stored: any, index: number) => ({
-        item: { ...(resolved[index] ?? {}), ...stored },
-        path: stored.id ? `data.items[${stored.id}]` : `data.items[${index}]`
-      }))
-      .filter(({ item }) => item.rarity && !item.parentId && item.equipped !== false && (!item.attunement || item.attuned))
-  })
 </script>
 
 <!-- a feature: its name, opened for its text, and a choice's controls when it is one -->
@@ -276,24 +261,6 @@
       {@render feature(item.name, item.textHTML ?? item.text)}
     {/each}
     {#if !view.background.entries?.length}<Markdown html={view.backgroundHTML} />{/if}
-  </section>
-{/if}
-
-<!-- the magic items in use: their properties as features, their charges always in sight -->
-{#if magicItems.length}
-  <section class="box">
-    <h3>{t('Character.MagicItems')}</h3>
-    {#each magicItems as { item, path } (path)}
-      <div class="magic-item">
-        <details class="feature">
-          <summary><strong><Reference entry={item} /></strong><small>{properties(label('ItemRarity', item.rarity), item.attuned ? t('Character.AttunedLabel') : '')}</small></summary>
-          <Markdown html={item.descrHTML} />
-        </details>
-        {#if item.charges}
-          <Charges {character} {item} {path} />
-        {/if}
-      </div>
-    {/each}
   </section>
 {/if}
 

@@ -2188,16 +2188,16 @@ main:is(#class, #subclass) {
   }
 }
 
-/* a magic item's charges, under its name whether it's open or not */
-#character.sheet .magic-item .uses {
-  margin: 0.2rem 0 0;
-}
-
 #character.sheet .uses {
   display: flex;
   align-items: center;
   gap: 0.4rem;
   margin-bottom: 0.3rem;
+}
+
+/* the uses left of the pool an action spends (Divine Spark: 2/2), a size above its label */
+#character.sheet .uses .uses-left {
+  font-size: 0.8571rem;
 }
 
 /* a pool of uses (Lay on Hands, Focus Points): the number spent */
@@ -2358,8 +2358,7 @@ main:is(#class, #subclass) {
 }
 
 #character.sheet .feature + .feature,
-#character.sheet .feat-row + .feat-row,
-#character.sheet .magic-item + .magic-item {
+#character.sheet .feat-row + .feat-row {
   margin-top: 0.3rem;
   padding-top: 0.3rem;
   border-top: 1px solid var(--ability-mod-color);
@@ -2589,6 +2588,9 @@ main:is(#class, #subclass) {
 /* the panels from the right (lib/Panel: components/Rest, ClassFeatures), as Pirate Borg's and
    Dračí Hlídka's sheets have them. Outside #character (App.svelte), so their sizes are set here */
 :root.character-sheet dialog.panel-dialog {
+  /* a slight darkening behind the panel, not Pico's blur, as the other systems' sheets */
+  --pico-modal-overlay-backdrop-filter: none;
+
   justify-content: flex-end;
   align-items: stretch;
   padding: 0;
