@@ -36,8 +36,9 @@ first tab, Abilities.
   rests); rolls the sheet reads and the roll card after them (`dice.ts`, `rolls.ts`,
   `outcome.svelte.ts`); casting a spell with a slot, a use or charges (`casting.ts`,
   `CastButton.svelte`).
-- `src/components/` — the header, stats and vitals, the side columns, the tabs, and the roll card
-  (`Outcome.svelte`).
+- `src/components/` — the header, stats and vitals, the side columns, the tabs, the roll card
+  (`Outcome.svelte`), and the panels from the right: the rest (`Rest.svelte`) and a class's
+  features picker (`ClassFeatures.svelte`), both in `lib/Panel.svelte`.
 
 ## Data
 

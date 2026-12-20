@@ -82,3 +82,66 @@ export const copyKeys = {
   ],
   Feat: ['descr', 'modifiers', 'actions', 'spells', 'options', 'multipleChoice', 'spellcastingAbility']
 }
+
+// CLASS FEATURES AND SUBCLASSES
+
+/** Whether a subclass's `data.class` ("Cleric" or "Cleric|SRD-521", as the form's picker stores it) names the class. */
+function ofClass(subclassClass: unknown, className: string) {
+  const value = String(subclassClass ?? '')
+  return !!className && (value === className || value.startsWith(`${className}|`))
+}
+
+/** The library's subclasses of a class, by name: what the class's subclass menu offers. */
+export async function subclassesOf(className: string): Promise<string[]> {
+  const result = await EP.query({ entity: 'Subclass', keys: ['data.class'], sort: 'name', limit: 200 }).catch(() => null)
+  const names = (result?.entries ?? []).filter((entry) => ofClass((entry.data as any)?.class, className)).map((entry) => entry.name)
+  return [...new Set(names)]
+}
+
+/** A feature the library offers a class: the class's own, or its subclass's (`subclass` names it). */
+export interface LibraryFeature {
+  feature: Record<string, any>
+  subclass?: string
+}
+
+/**
+ * The features the library offers a class copy: its class entry's (the one its reference points
+ * at, else the first of its name), then its subclass's, when it names one the library has.
+ */
+export async function featuresFor(copy: { name?: string, reference?: string, subclass?: string }): Promise<LibraryFeature[]> {
+  const name = copy.name ?? ''
+  const classes = await EP.query({ entity: 'Class', where: { name }, keys: ['data.features'], limit: 20 }).catch(() => null)
+  const entries = classes?.entries ?? []
+  const entry = entries.find((each) => copy.reference && each.reference === copy.reference) ?? entries[0]
+  const features: LibraryFeature[] = ((entry?.data as any)?.features ?? []).map((feature: any) => ({ feature }))
+  if (copy.subclass) {
+    const subclasses = await EP.query({ entity: 'Subclass', where: { name: copy.subclass }, keys: ['data.class', 'data.features'], limit: 20 }).catch(() => null)
+    const subclass = (subclasses?.entries ?? []).find((each) => ofClass((each.data as any)?.class, name))
+    for (const feature of (subclass?.data as any)?.features ?? []) features.push({ feature, subclass: copy.subclass })
+  }
+  return features
+}
+
+/** Whether a stored feature is the library's: the same name at the same level. */
+export function sameFeature(a: { name?: string, level?: number }, b: { name?: string, level?: number }) {
+  return (a.name ?? '').trim().toLowerCase() === (b.name ?? '').trim().toLowerCase() && (Number(a.level) || 1) === (Number(b.level) || 1)
+}
+
+/**
+ * Gives a class copy a copy of a library feature (its actions and options with it, none of them
+ * chosen), placed among the class's features by level.
+ */
+export async function addClassFeature(character: Character, classIndex: number, feature: Record<string, any>) {
+  const stored: any[] = (character.model.data as any).classes?.[classIndex]?.features ?? []
+  const level = Number(feature.level) || 1
+  const index = stored.findIndex((each) => (Number(each.level) || 1) > level)
+  const copy = JSON.parse(JSON.stringify(feature))
+  await character.insert(`data.classes[${classIndex}].features`, copy, index < 0 ? undefined : index).catch(() => {})
+}
+
+/** Takes a feature off a class copy, found by name and level when it's asked (the list may have moved). */
+export async function removeClassFeature(character: Character, classIndex: number, feature: { name?: string, level?: number }) {
+  const stored: any[] = (character.model.data as any).classes?.[classIndex]?.features ?? []
+  const index = stored.findIndex((each) => sameFeature(each, feature))
+  if (index >= 0) await character.remove(`data.classes[${classIndex}].features[${index}]`).catch(() => {})
+}

@@ -171,6 +171,13 @@
           "attribute": "limitedUse.shortRestFromLevel",
           "visibleIf": "{% if limitedUse.resetOn == 'longRest' %}true{% endif %}",
         },
+        // the rest it's used in (Arcane Recovery: Short Rest): the sheet's Rest panel lists it
+        {
+          "title": "Action.RestAction",
+          "type": "picker",
+          "attribute": "restAction",
+          "attributeType": "limitedUseResetType",
+        },
         // or the uses of another action it spends, by that action's name (Divine Spark: Channel
         // Divinity), looked for in the same class first; the sheet's Use spends usesCost of them
         {

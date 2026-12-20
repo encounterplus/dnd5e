@@ -1,8 +1,9 @@
 <script lang="ts">
   import type { Character, CharacterSnapshot } from '../lib/character'
-  import { change, set } from '../lib/change'
-  import { t, tf } from '../lib/labels'
-  import { levelXP, longRest, shortRest } from '../lib/rules'
+  import { set } from '../lib/change'
+  import { dialogs } from '../lib/dialogs.svelte'
+  import { t } from '../lib/labels'
+  import { levelXP } from '../lib/rules'
   import Reference from '../lib/Reference.svelte'
 
   let { character, snapshot }: { character: Character, snapshot: CharacterSnapshot } = $props()
@@ -16,16 +17,9 @@
 
   /** The XP the next level needs; none at level 20. */
   const nextLevelXP = $derived(levelXP[level + 1] ?? null)
-
-  async function rest(kind: 'short' | 'long') {
-    const question = t(kind === 'short' ? 'Character.ShortRestConfirm' : 'Character.LongRestConfirm')
-    if (await EP.confirm(question, { action: t(kind === 'short' ? 'Character.ShortRest' : 'Character.LongRest') })) {
-      change(character, kind === 'short' ? shortRest : longRest)
-    }
-  }
 </script>
 
-<!-- portrait, name and origin; level, experience, inspiration and the rests at the right -->
+<!-- portrait, name and origin; level, experience, inspiration and Rest (its panel: components/Rest) at the right -->
 <header class="sheet-title box">
   {#if portrait}<img class="portrait" alt={t('Character.Portrait')} src={portrait}>{/if}
   <hgroup>
@@ -53,9 +47,8 @@
       onclick={() => set(character, 'data.inspiration', !data.inspiration)}>
       {t('Character.Inspiration')}
     </button>
-    <div class="rests" role="group" aria-label={t('Character.Rest')}>
-      <button class="outline" title={tf('Character.TakeRest', { rest: t('Character.ShortRest') })} onclick={() => rest('short')}>{t('Character.ShortRest')}</button>
-      <button class="outline" title={tf('Character.TakeRest', { rest: t('Character.LongRest') })} onclick={() => rest('long')}>{t('Character.LongRest')}</button>
+    <div class="rests">
+      <button class="outline" onclick={() => (dialogs.open = 'rest')}>{t('Character.Rest')}</button>
     </div>
   </div>
 </header>

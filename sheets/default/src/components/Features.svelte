@@ -3,7 +3,8 @@
   import { sheetList, type Character, type CharacterSnapshot } from '../lib/character'
   import { change } from '../lib/change'
   import { label, properties, t, tf } from '../lib/labels'
-  import { addFromLibrary, addGrantedSpell, copyKeys } from '../lib/library'
+  import { addFromLibrary, addGrantedSpell, copyKeys, subclassesOf } from '../lib/library'
+  import { dialogs } from '../lib/dialogs.svelte'
   import { abilities } from '../lib/rules'
   import Markdown from '../lib/Markdown.svelte'
   import Charges from '../lib/Charges.svelte'
@@ -51,6 +52,32 @@
       start += stored.length
       return options
     })
+  }
+
+  // the library's subclasses of each class, by class name (loaded once per name): the subclass menu
+  let subclasses = $state<Record<string, string[]>>({})
+  $effect(() => {
+    for (const entry of data.classes ?? []) {
+      const name = entry.name ?? ''
+      if (name && !(name in subclasses)) {
+        subclasses[name] = []
+        subclassesOf(name).then((names) => { subclasses[name] = names })
+      }
+    }
+  })
+
+  /** A class's subclass menu: the library's, and the stored one when the library lacks it (homebrew). */
+  function subclassChoices(entry: { name?: string, subclass?: string }) {
+    const names = [...(subclasses[entry.name ?? ''] ?? [])]
+    if (entry.subclass && !names.includes(entry.subclass)) names.push(entry.subclass)
+    return names
+  }
+
+  /** Writes the picked subclass on the class copy, or none. Its features are picked in the features picker. */
+  function setSubclass(classIndex: number, event: Event) {
+    const value = (event.currentTarget as HTMLSelectElement).value
+    if (value) character.set(`data.classes[${classIndex}].subclass`, value).catch(() => {})
+    else character.remove(`data.classes[${classIndex}].subclass`).catch(() => {})
   }
 
   const traitOptions = $derived(optionsOf(data.species?.traits, sheetList(snapshot, 'traitOptions')))
@@ -205,9 +232,20 @@
   {/if}
 {/snippet}
 
+<!-- each class: its name, its subclass menu (the library's subclasses of it) and the features
+     picker; then the features it has reached -->
 {#each classes as { entry, classIndex, features }}
   <section class="box">
-    <h3><Reference {entry} />{#if entry.subclass}&nbsp;({entry.subclass}){/if}</h3>
+    <div class="box-header class-header">
+      <h3><Reference {entry} /></h3>
+      <select class="subclass" aria-label={tf('Character.SubclassOf', { name: entry.name ?? '' })} value={entry.subclass ?? ''} onchange={(event) => setSubclass(classIndex, event)}>
+        <option value="">{entry.subclass ? t('Common.None') : t('Character.ChooseSubclass')}</option>
+        {#each subclassChoices(entry) as name}
+          <option value={name}>{name}</option>
+        {/each}
+      </select>
+      <button class="outline small" title={tf('Character.FeaturesOf', { name: entry.name ?? '' })} onclick={() => { dialogs.classIndex = classIndex; dialogs.open = 'features' }}>{t('Character.Features')}</button>
+    </div>
     {#each features as { feature: item, index, options }}
       {@const choice = options.length ? choiceOf(item, options, `data.classes[${classIndex}].features[${index}]`, (draft) => draft.classes?.[classIndex]?.features?.[index] as any, 'feature') : undefined}
       {@const picked = choiceDetail(options)}

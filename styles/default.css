@@ -1347,10 +1347,19 @@ main:is(#class, #subclass) {
   background-repeat: repeat;
 }
 
-#character.sheet {
-  --sheet-gap: 0.75rem;
-  --box-radius: 10px;
+/* Pico's checked boxes, radios and primary buttons in the sheet's red, not its blue: on the page,
+   so the panels outside #character (11.10) have it too */
+:root.character-sheet {
+  --pico-primary-background: var(--tint-color);
+  --pico-primary-border: var(--tint-color);
+  --pico-primary-hover-background: var(--primary-color);
+  --pico-primary-hover-border: var(--primary-color);
+  --pico-primary-focus: color-mix(in srgb, var(--tint-color) 25%, transparent);
+  --pico-primary-inverse: #fff;
+}
 
+#character.sheet,
+:root.character-sheet dialog.panel-dialog {
   /* form controls on the panel in either color scheme, as the paper (section 3): Pico's dark
      scheme would draw them dark on the light page; the night theme's variables turn them dark */
   --pico-form-element-background-color: var(--panel-color);
@@ -1361,6 +1370,11 @@ main:is(#class, #subclass) {
   --pico-form-element-focus-color: var(--table-row-color);
   --pico-form-element-color: var(--text-color);
   --pico-form-element-placeholder-color: var(--muted-color);
+}
+
+#character.sheet {
+  --sheet-gap: 0.75rem;
+  --box-radius: 10px;
 
   /* compact form controls */
   --pico-form-element-spacing-vertical: 0.25rem;
@@ -1754,35 +1768,14 @@ main:is(#class, #subclass) {
   }
 }
 
-/* hit dice, death saves and exhaustion; on a phone two across */
+/* death saves and exhaustion (the Hit Point Dice are in the Rest panel, 11.10) */
 #character.sheet .sheet-vitals {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--sheet-gap);
 
   .box + .box {
     margin: 0;
-  }
-
-  .hit-die {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.4rem;
-
-    span {
-      flex: 1;
-    }
-
-    small {
-      flex-basis: 100%;
-      order: -1;
-      color: var(--subtitle2-color);
-    }
-  }
-
-  .hit-die + .hit-die {
-    margin-top: 0.3rem;
   }
 
   .track {
@@ -1806,15 +1799,6 @@ main:is(#class, #subclass) {
   }
 }
 
-@media (max-width: 767.98px) {
-  #character.sheet .sheet-vitals {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-
-    .exhaustion {
-      grid-column: 1 / -1;
-    }
-  }
-}
 
 /* ---- 11.4 Pips ---- */
 
@@ -2512,6 +2496,19 @@ main:is(#class, #subclass) {
   }
 }
 
+/* a class's heading on the Features tab: its name, the subclass menu, the features picker's button */
+#character.sheet .class-header {
+  flex-wrap: wrap;
+
+  select.subclass {
+    width: auto;
+    min-width: 11rem;
+    margin: 0;
+    padding-top: 0.2rem;
+    padding-bottom: 0.2rem;
+  }
+}
+
 /* ---- 11.9 Roll Card ---- */
 
 /* the roll card (components/Outcome): what a cast or an attack came to and the rolls that follow,
@@ -2584,5 +2581,238 @@ main:is(#class, #subclass) {
 
   &.miss header strong {
     color: var(--muted-color);
+  }
+}
+
+/* ---- 11.10 Panels: Rest, Features ---- */
+
+/* the panels from the right (lib/Panel: components/Rest, ClassFeatures), as Pirate Borg's and
+   Dračí Hlídka's sheets have them. Outside #character (App.svelte), so their sizes are set here */
+:root.character-sheet dialog.panel-dialog {
+  justify-content: flex-end;
+  align-items: stretch;
+  padding: 0;
+  background: rgb(0 0 0 / 0.35);
+  /* the panel scrolls itself; the overlay only clips it. Not hidden: showModal() focuses the close
+     button while the panel is still off the edge, and a hidden overlay scrolls to it, cancelling
+     the slide */
+  overflow: clip;
+
+  > article {
+    width: min(30rem, 100%);
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0.8rem 1.1rem 1.5rem;
+    overflow-y: auto;
+    border-left: 2px solid var(--primary-color);
+    border-radius: 0;
+    background-color: var(--panel-color);
+    box-shadow: 0 0 2rem var(--panel-shadow-color);
+    color: var(--text-color);
+    font-size: 0.9286rem;
+    animation: panel-in 200ms ease-out;
+  }
+
+  &.closing > article {
+    animation: panel-out 180ms ease-in forwards;
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin: 0 0 0.8rem;
+    padding: 0 0 0.3rem;
+    border-bottom: 2px solid var(--primary-color);
+    background: none;
+
+    h2 {
+      margin: 0;
+      padding: 0;
+      border: none;
+      background: none;
+      color: var(--tint-color);
+      font-family: var(--heading-font-family);
+      font-size: 1.5rem;
+      font-weight: normal;
+    }
+  }
+
+  .dismiss {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--muted-color);
+
+    svg {
+      width: 1.3rem;
+      height: 1.3rem;
+    }
+  }
+
+  h3 {
+    margin: 1rem 0 0.4rem;
+    padding-bottom: 0.1rem;
+    border-bottom: 1px solid var(--card-line-color);
+    color: var(--tint-color);
+    font-family: var(--pico-font-family);
+    font-size: 0.8571rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+
+  .label {
+    font-size: 0.7143rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--muted-color);
+  }
+
+  .empty {
+    color: var(--muted-color);
+  }
+
+  fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  /* a hint after a radio's text, on its line: not Pico's help line under a field */
+  label > input + small {
+    display: inline;
+    width: auto;
+    margin: 0;
+  }
+
+  button.small {
+    margin: 0;
+    padding: 0.1rem 0.5rem;
+    font-size: 0.7857rem;
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    flex: none;
+    margin: 0 0.35rem 0 0;
+  }
+}
+
+@keyframes panel-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes panel-out {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root.character-sheet dialog.panel-dialog > article {
+    animation: none !important;
+  }
+}
+
+/* the Rest panel: Short or Long, the hit points, the Hit Point Dice (a Short Rest), the actions
+   used in the rest with their uses and text, what comes back, and Take */
+:root.character-sheet .panel-dialog .rest {
+  .choices label {
+    display: block;
+    margin-bottom: 0.35rem;
+
+    small {
+      color: var(--muted-color);
+    }
+  }
+
+  .rest-hp {
+    margin: 0.6rem 0 0;
+  }
+
+  .hit-die {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+
+    span {
+      flex: 1;
+    }
+
+    small {
+      margin-left: 0.4rem;
+      color: var(--subtitle2-color);
+    }
+  }
+
+  .hit-die + .hit-die {
+    margin-top: 0.3rem;
+  }
+
+  .rest-action + .rest-action {
+    margin-top: 0.6rem;
+  }
+
+  .rest-action-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.6rem;
+
+    small {
+      color: var(--muted-color);
+    }
+  }
+
+  .rest-summary {
+    margin: 0 0 1rem;
+    padding-left: 1.2rem;
+
+    li {
+      margin-bottom: 0.2rem;
+    }
+  }
+
+  button.primary {
+    width: 100%;
+    margin-top: 0.4rem;
+  }
+}
+
+/* a class's features (components/ClassFeatures): by level, one column; levels the class hasn't
+   reached are muted, still pickable */
+:root.character-sheet .panel-dialog .feature-picks {
+  .feature-level {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.4rem 0;
+    border-bottom: 1px solid var(--card-line-color);
+
+    &.later {
+      opacity: 0.6;
+    }
+  }
+
+  label {
+    display: flex;
+    align-items: baseline;
+    margin: 0;
+
+    small {
+      margin-left: 0.4rem;
+      color: var(--muted-color);
+    }
   }
 }

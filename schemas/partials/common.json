@@ -120,7 +120,8 @@
   // usesFrom: the name of the action whose uses it spends, usesCost of them (Divine Spark spends
   // one of Channel Divinity's), looked for in the same class first. scaleByLevel: the value of
   // @scale in its formulas, the last step reached (the class level for a class feature's action).
-  // roll: dice it rolls that are neither damage nor healing (Bardic Inspiration's 1d@{scale})
+  // roll: dice it rolls that are neither damage nor healing (Bardic Inspiration's 1d@{scale}).
+  // restAction: the rest it's used in (Arcane Recovery: shortRest), listed in the sheet's Rest panel
   "Action": {
     "name": "string",
     "descr": "text",
@@ -140,6 +141,7 @@
     "range": "string",
     "reference": "url",
     "limitedUse": "LimitedUse",
+    "restAction": "limitedUseResetType",
     "usesFrom": "string",
     "usesCost": { "type": "integer", "min": 1 },
     "scaleByLevel": ["ScaleStep"]
