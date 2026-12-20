@@ -3,7 +3,7 @@
   import { set } from '../lib/change'
   import { label, properties, t, tf } from '../lib/labels'
   import { chargeCost, consumesItem, rollAttack, useAction, useSelfHealing, type Effect } from '../lib/rolls'
-  import { attackBonus, d20, damageFormula, healingFormula, itemChargesLeft, itemQuantity, otherRoll, poolOf, saveDC, signed, usesLeft } from '../lib/rules'
+  import { attackBonus, d20, damageFormula, healingFormula, itemChargesLeft, itemQuantity, otherRoll, poolOf, rollFormula, saveDC, signed, testPenalty, usesLeft } from '../lib/rules'
   import Markdown from '../lib/Markdown.svelte'
   import Pips from '../lib/Pips.svelte'
   import Reference from '../lib/Reference.svelte'
@@ -17,6 +17,11 @@
   // item's action also its item's path, charges and quantity, which its Use spends), and the
   // character's data, which formulas can read (`@data.abilities.wis.modifier`)
   const actions = $derived<any[]>((snapshot.view.data.actions ?? []).map((action: any) => ({ ...action, data: snapshot.view.data })))
+
+  // what every D20 Test loses to Exhaustion (2024), and the lowest natural roll that is a critical
+  // hit with a weapon or an Unarmed Strike (the transform's, from modifiers: Improved Critical 19)
+  const penalty = $derived(testPenalty(snapshot))
+  const criticalRange = $derived(Number(snapshot.view.data.criticalRange) || 20)
 
   // the pools other actions spend (Channel Divinity, Focus Points, Sorcery Points): Use is on the
   // actions that spend them
@@ -64,11 +69,17 @@
     return !!name && [action.name, action.source].some((text) => String(text ?? '').toLowerCase().includes(name))
   }
 
-  /** What an action does, its formulas filled in: what its attack's card offers after it. */
+  /**
+   * What an action does, its formulas filled in: what its attack's card offers after it. A melee or
+   * ranged attack (a weapon's, the Unarmed Strike, a feature's) is a critical hit from the
+   * critical range; a spell attack only on a 20, as the rule names weapons and Unarmed Strikes.
+   */
   function effectOf(action: any): Effect {
     return {
       name: action.name ?? '', attack: attackBonus(action), damage: damageFormula(action), damageType: action.damageType, healing: healingFormula(action), roll: otherRoll(action),
-      dc: action.savingThrow ? saveDC(action) : undefined, saveAbility: action.savingThrow ? action.saveAbility ?? action.ability : undefined
+      versatileDamage: rollFormula(action.versatileDamage, action), extraDamage: rollFormula(action.extraDamage, action), extraDamageType: action.extraDamageType,
+      dc: action.savingThrow ? saveDC(action) : undefined, saveAbility: action.savingThrow ? action.saveAbility ?? action.ability : undefined,
+      penalty, criticalRange: action.attackType === 'melee' || action.attackType === 'ranged' ? criticalRange : 20
     }
   }
 
@@ -145,6 +156,8 @@
           {@const damage = effect.damage}
           {@const healing = effect.healing}
           {@const other = effect.roll}
+          {@const versatile = effect.versatileDamage}
+          {@const extra = effect.extraDamage}
           {@const choosing = !!action.damageTypes?.length && !!action.path}
           <!-- Use spends what the action costs: another's uses, its item's charges, its item, or one of its
                own uses (ownUse: not a pool others spend, such as Channel Divinity, which keeps only its pips) -->
@@ -154,11 +167,16 @@
               <td>
                 <strong><Reference entry={action} /></strong>
                 <small>{properties(action.attackType ? label('Attack', action.attackType) : '', action.weapon ? t('Character.Weapon') : action.source, itemCost(action, charges, consumes))}</small>
+                <!-- the mastery property of a weapon the character has mastered (the item copy's, which
+                     the weapon's attack carries), linked to its rule (the SRD module's: /combat/topple) -->
+                {#if action.weapon && action.mastered && action.mastery}
+                  <small class="mastery">{t('Item.Mastery')} <Reference entry={{ name: label('ItemMastery', action.mastery), reference: `/combat/${action.mastery}` }} /></small>
+                {/if}
               </td>
               <td>{action.range ? `${action.range} ft.` : '—'}</td>
               <td>
                 {#if bonus !== null}
-                  <RollLink formula={d20(bonus)} label={action.name} type="attack" run={() => rollAttack(effect)}>{signed(bonus)}</RollLink>
+                  <RollLink formula={d20(bonus, penalty)} label={action.name} type="attack" run={() => rollAttack(effect)}>{signed(bonus)}</RollLink>
                 {:else if action.savingThrow}
                   {@const against = action.saveAbility ?? action.ability}
                   {t('Character.SaveDC')} {saveDC(action)}{against ? ` ${label('AbilityAbbr', against)}` : ''}
@@ -178,6 +196,19 @@
                         {/each}
                       </select>
                     {:else if action.damageType}<small>{label('Damage', action.damageType)}</small>{/if}
+                  </span>
+                {/if}
+                <!-- a versatile weapon held in two hands, and damage of another type each hit adds -->
+                {#if versatile}
+                  <span class="effect-roll">
+                    <RollLink formula={versatile} label={tf('Common.NameDamage', { name: action.name ?? '' })} type="damage">{versatile}</RollLink>
+                    <small>{t('Character.TwoHanded')}</small>
+                  </span>
+                {/if}
+                {#if extra}
+                  <span class="effect-roll">
+                    <RollLink formula={extra} label={tf('Common.NameDamage', { name: action.name ?? '' })} type="damage">{extra}</RollLink>
+                    {#if action.extraDamageType}<small>{label('Damage', action.extraDamageType)}</small>{/if}
                   </span>
                 {/if}
                 {#if healing}

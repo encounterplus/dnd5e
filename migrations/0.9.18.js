@@ -18,13 +18,16 @@ var ITEM_KEYS = [
   "type", "typeDetail", "rarity", "attunement", "attunementDetail", "value", "weight",
   "ac", "acBonus", "stealth", "str",
   "properties", "mastery", "weaponCategory", "dmg1", "dmg2", "dmgType", "range",
-  "attackBonus", "damageBonus", "container", "capacity", "charges", "recharge", "actions", "spells"
+  "attackBonus", "damageBonus", "extraDamage", "extraDamageType", "toolAbility", "container",
+  "capacity",
+  "charges", "recharge", "actions", "spells"
 ]
 var SPELL_KEYS = [
   "level", "school", "activation", "rangeType", "range", "rangeUnits", "areaEffectShape",
   "areaEffectSize", "components", "componentsDetail", "durationType", "duration",
   "durationUnit", "ritual", "attackType", "saveAbility", "damage", "damageType",
-  "healing", "higherLevelDamage", "higherLevelHealing"
+  "healing", "higherLevelDamage", "higherLevelHealing", "extraDamage", "extraDamageType",
+  "higherLevelExtraDamage"
 ]
 
 function has(value) {

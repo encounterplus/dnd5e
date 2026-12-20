@@ -4,7 +4,8 @@
   import { label, properties, t, tf } from '../lib/labels'
   import { addFromLibrary, addToContainer, copyKeys } from '../lib/library'
   import { openedRows } from '../lib/opened.svelte'
-  import { coins } from '../lib/rules'
+  import { rechargeDice, rechargeItem } from '../lib/rolls'
+  import { carryingCapacity, coins } from '../lib/rules'
   import Charges from '../lib/Charges.svelte'
   import ExpandToggle from '../lib/ExpandToggle.svelte'
   import Markdown from '../lib/Markdown.svelte'
@@ -42,6 +43,11 @@
   // the weight of each container's contents, as the transform adds it up (not a container's inside it)
   const contentsWeight = $derived(new Map<string, number>((view.items?.container ?? []).map((container: any) => [container.id, container.contentsWeight ?? 0])))
   const pounds = (weight: number) => Math.round(weight * 100) / 100
+
+  // what the character can carry, by its Strength and size: marked when the total is over it, with
+  // no penalty (the SRD's Speed 5 ft. is for dragging, lifting and pushing more)
+  const capacity = $derived(carryingCapacity(Number(view.abilities?.str?.value ?? 10) || 10, view.species?.size ?? view.race?.size))
+  const carried = $derived(pounds(view.items?.weight ?? 0))
 
   /** A container's name, with the container it's in: "Pouch (in Backpack)". */
   function containerTitle(item: any) {
@@ -140,7 +146,8 @@
       {#each list as entry (entry.path)}
         {@const item = entry.item}
         {@const targets = destinations(item)}
-        {@const expandable = !!(item.descrHTML?.trim() || item.charges)}
+        {@const masterable = !!item.mastery && !inContainer && ['weapon', 'meleeWeapon', 'rangedWeapon'].includes(item.type)}
+        {@const expandable = !!(item.descrHTML?.trim() || item.charges || masterable)}
         {@const open = expandable && opened.has(entry.path)}
         <tbody>
           <tr class:equipped={!inContainer && item.equipped} class:open>
@@ -196,7 +203,22 @@
             <tr class="detail">
               {#if !inContainer}<td></td>{/if}
               <td colspan="4">
-                {#if item.charges}<Charges {character} {item} path={entry.path} />{/if}
+                {#if item.charges}
+                  <div class="charges-line">
+                    <Charges {character} {item} path={entry.path} />
+                    <!-- Recharge rolls the dice in the recharge text and gives back that many -->
+                    {#if rechargeDice(item.recharge) && item.chargesUsed}
+                      <button class="outline small" onclick={() => rechargeItem(character, item, entry.path)}>{t('Character.Recharge')}</button>
+                    {/if}
+                  </div>
+                {/if}
+                <!-- the weapon's mastery property, used once the character has mastered it (the attack row shows it) -->
+                {#if masterable}
+                  <label class="mastered">
+                    <input type="checkbox" use:EP.field={{ store: character, path: `${entry.path}.mastered` }}>
+                    {tf('Character.MasteredLabel', { mastery: label('ItemMastery', item.mastery) })}
+                  </label>
+                {/if}
                 <Markdown html={item.descrHTML} />
               </td>
             </tr>
@@ -265,7 +287,7 @@
     <h3>{t('Character.Equipment')}</h3>
     <button class="outline small" onclick={() => addFromLibrary(character, 'data.items', 'Item', copyKeys.Item)}>{t('Character.AddItem')}</button>
   </div>
-  <p class="summary">{tf('Character.TotalWeight', { weight: pounds(view.items?.weight ?? 0) })}</p>
+  <p class="summary"><span class:over={carried > capacity} title={carried > capacity ? t('Character.OverCapacity') : undefined}>{tf('Character.TotalWeightOf', { weight: carried, capacity })}</span></p>
   {@render itemTable(loose, false)}
 </section>
 

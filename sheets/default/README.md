@@ -27,7 +27,8 @@ build never includes the token.
 The header (portrait, name, origin, level, XP, Heroic Inspiration, rests), the six abilities with
 proficiency bonus, initiative, speed, AC and hit points, then the vitals (Hit Point Dice, death
 saves, exhaustion). Under them, as on D&D Beyond: saving throws and senses, skills, and the tabs
-(Actions, Spells, Inventory, Features, Story). At most 68rem wide, as Daggerheart's sheet; saves,
+(Actions, Spells, Inventory, Features, Story); the tool checks (the transform's `toolChecks`) under the
+skills. At most 68rem wide, as Daggerheart's sheet; saves,
 senses and skills in a column beside the tabs, and below 768 px one column, where they become the
 first tab, Abilities.
 
@@ -52,5 +53,9 @@ dnd5e has shipped, so the schema describes the shape characters already had. The
 optional keys (`inspiration`, `exhaustion`, `deathSaves`, `classes[].hitDiceSpent`, the story
 fields); changing an existing key needs a migration in `migrations/`.
 
-Scores, overrides (AC, initiative, passives), proficiencies and actions are edited in the
-character's form, as before. The styles are the system's, `styles/default.css` (11).
+Scores, overrides (AC, initiative, passives), proficiencies, defenses, the character's own bonuses
+(`data.bonuses.modifiers`) and actions are edited in the character's form, as before. The sheet
+applies some rules itself (`lib/rules.ts`): the 2024 Exhaustion penalty on every d20 it rolls,
+death saves written from their roll, the critical range on weapon attacks, the carrying capacity
+and the armor hints, an item's Recharge, how a granted spell may be cast (`castWith`, in
+`casting.ts`). The styles are the system's, `styles/default.css` (11).

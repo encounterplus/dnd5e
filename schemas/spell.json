@@ -29,6 +29,11 @@
     "healing": "string",
     "higherLevelDamage": "string",
     "higherLevelHealing": "string",
+    // a second damage part of another type (Ice Storm's 4d6 cold, Flame Strike's radiant), with
+    // the dice each slot level above adds to it
+    "extraDamage": "string",
+    "extraDamageType": "Damage",
+    "higherLevelExtraDamage": "string",
     // class names from the tags field ("Wizard" or "Wizard|XPHB")
     "classes": ["string"]
   }

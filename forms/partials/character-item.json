@@ -148,6 +148,42 @@
           "type": "number",
           "attribute": "damageBonus"
         },
+        // damage of another type each hit adds (Flame Tongue: 2d6 fire)
+        {
+          "title": "Item.ExtraDamage",
+          "placeholder": "2d6",
+          "type": "text",
+          "attribute": "extraDamage"
+        },
+        {
+          "title": "Item.ExtraDamageType",
+          "type": "picker",
+          "attribute": "extraDamageType",
+          "attributeType": "Damage",
+          "visibleIf": "{{extraDamage}}"
+        },
+        // the character's own: proficient with it (unset: from the weapon training), the ability its
+        // attack uses (unset: Strength, Dexterity for a ranged or finesse weapon), its mastery in use
+        {
+          "title": "Character.ProficientWeapon",
+          "type": "picker",
+          "attribute": "proficiency",
+          "attributeType": "WeaponProficiency",
+          "visibleIf": "type != 'ammunition'"
+        },
+        {
+          "title": "Character.AttackAbility",
+          "type": "picker",
+          "attribute": "attackAbility",
+          "attributeType": "Ability",
+          "visibleIf": "type != 'ammunition'"
+        },
+        {
+          "title": "Character.Mastered",
+          "type": "toggle",
+          "attribute": "mastered",
+          "visibleIf": "{{mastery}}"
+        },
         // no attack action while equipped; its modifiers still count
         {
           "title": "Item.HideAttack",
@@ -155,6 +191,27 @@
           "attribute": "hideAttack",
           "visibleIf": "type != 'ammunition'"
         },
+      ]
+    },
+    // a tool or a musical instrument: the ability its checks use, and the character's proficiency with it (unset: when
+    // its name is in the character's tool proficiencies)
+    {
+      "title": "Item.ToolProperties",
+      "visibleIf": "type == 'tool' or type == 'instrument'",
+      "type": "group",
+      "fields": [
+        {
+          "title": "Common.Ability",
+          "type": "picker",
+          "attribute": "toolAbility",
+          "attributeType": "Ability"
+        },
+        {
+          "title": "Character.ProficientWeapon",
+          "type": "picker",
+          "attribute": "proficiency",
+          "attributeType": "WeaponProficiency"
+        }
       ]
     },
     {
@@ -265,6 +322,9 @@
           "attackBonus": "data.attackBonus",
           "damageBonus": "data.damageBonus",
           "hideAttack": "data.hideAttack",
+          "extraDamage": "data.extraDamage",
+          "extraDamageType": "data.extraDamageType",
+          "toolAbility": "data.toolAbility",
           "container": "data.container",
           "capacity": "data.capacity",
           "ignoreWeight": "data.ignoreWeight",
@@ -318,7 +378,10 @@
           "damageType": "data.damageType",
           "healing": "data.healing",
           "higherLevelDamage": "data.higherLevelDamage",
-          "higherLevelHealing": "data.higherLevelHealing"
+          "higherLevelHealing": "data.higherLevelHealing",
+          "extraDamage": "data.extraDamage",
+          "extraDamageType": "data.extraDamageType",
+          "higherLevelExtraDamage": "data.higherLevelExtraDamage"
         },
         "itemDetail": "{% if level > 0 %}{{'Common.Level'|l}} {{level}}{% else %}{{'SpellLevel.Cantrip'|l}}{% endif %}{% if charges %} • {{charges}} {{'GrantedSpell.Charges'|l}}{% endif %}"
       },

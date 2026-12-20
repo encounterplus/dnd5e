@@ -6,7 +6,7 @@
   import { openedRows } from '../lib/opened.svelte'
   import { cast, grantedCastOptions, ownCastOptions, spellEffect, type CastOption } from '../lib/casting'
   import { rollAttack, type Effect } from '../lib/rolls'
-  import { d20, itemQuantity, signed } from '../lib/rules'
+  import { d20, itemQuantity, signed, testPenalty } from '../lib/rules'
   import CastButton from '../lib/CastButton.svelte'
   import ExpandToggle from '../lib/ExpandToggle.svelte'
   import Markdown from '../lib/Markdown.svelte'
@@ -21,7 +21,7 @@
   // each casting class's attack and DC (the transform's spellCasters)
   const casters = $derived<any[]>((snapshot.view.spellCasters as any[]) ?? [])
 
-  // the spells the character's items, species traits and feats grant (the transform's
+  // the spells the character's items, species traits, feats and class features grant (the transform's
   // grantedSpells), by source: an item, a trait or a feat of the same name are separate sources
   const granted = $derived<any[]>((snapshot.view.grantedSpells as any[]) ?? [])
   const grantedBySource = $derived.by(() => {
@@ -48,6 +48,8 @@
 
   // dice by character level, as cantrips scale (the transform's data.cantripDice)
   const cantripDice = $derived(Number(snapshot.view.data.cantripDice ?? 1) || 1)
+  // what every D20 Test loses to Exhaustion (2024): spell attack rolls included
+  const penalty = $derived(testPenalty(snapshot))
 
   /** The casting class a spell of the character's is cast with: its source, else the first. */
   const casterOf = (spell: any) => casters.find((caster) => caster.name === spell.source) ?? casters[0]
@@ -59,11 +61,11 @@
    */
   function ownEffect(spell: any, level = Number(spell.level ?? 0) || 0): Effect {
     const caster = casterOf(spell)
-    return spellEffect(spell, level, { attack: caster?.spellAttack, dc: caster?.spellDC, abilityModifier: caster?.abilityModifier, cantripDice })
+    return spellEffect(spell, level, { attack: caster?.spellAttack, dc: caster?.spellDC, abilityModifier: caster?.abilityModifier, cantripDice, penalty })
   }
 
   function grantedEffect(spell: any, level = Number(spell.level ?? 0) || 0): Effect {
-    return spellEffect(spell, level, { attack: spell.attackBonus, dc: spell.saveDC, abilityModifier: spell.abilityModifier, cantripDice })
+    return spellEffect(spell, level, { attack: spell.attackBonus, dc: spell.saveDC, abilityModifier: spell.abilityModifier, cantripDice, penalty })
   }
 
   /**
@@ -182,18 +184,25 @@
 <!-- a spell's attack roll (its card offers the damage after it) or save DC, at its own level -->
 {#snippet hit(effect: Effect)}
   {#if effect.attack !== null && effect.attack !== undefined}
-    <RollLink formula={d20(effect.attack)} label={effect.name} type="attack" run={() => rollAttack(effect)}>{signed(effect.attack)}</RollLink>
+    <RollLink formula={d20(effect.attack, penalty)} label={effect.name} type="attack" run={() => rollAttack(effect)}>{signed(effect.attack)}</RollLink>
   {:else if effect.saveAbility && effect.dc !== undefined && effect.dc !== null}
     {t('Character.SaveDC')} {effect.dc} {label('AbilityAbbr', effect.saveAbility)}
   {:else}—{/if}
 {/snippet}
 
-<!-- its damage and healing rolls at its own level; Cast's card has them at the level cast at -->
+<!-- its damage (and the extra part of another type: Ice Storm's cold) and healing rolls at its own
+     level; Cast's card has them at the level cast at -->
 {#snippet effectCell(effect: Effect)}
   {#if effect.damage}
     <span class="effect-roll">
       <RollLink formula={effect.damage} label={tf('Common.NameDamage', { name: effect.name })} type="damage">{effect.damage}</RollLink>
       {#if effect.damageType}<small>{label('Damage', effect.damageType)}</small>{/if}
+    </span>
+  {/if}
+  {#if effect.extraDamage}
+    <span class="effect-roll">
+      <RollLink formula={effect.extraDamage} label={tf('Common.NameDamage', { name: effect.name })} type="damage">{effect.extraDamage}</RollLink>
+      {#if effect.extraDamageType}<small>{label('Damage', effect.extraDamageType)}</small>{/if}
     </span>
   {/if}
   {#if effect.healing}
@@ -217,7 +226,7 @@
     <div class="caster">
       <strong>{caster.name}</strong>
       {#if caster.spellcastingAbility}<span>{label('Ability', caster.spellcastingAbility)}</span>{/if}
-      <span>{t('Character.SpellAttack')} <RollLink formula={d20(caster.spellAttack)} label={t('Character.SpellAttack')} type="attack">{signed(caster.spellAttack)}</RollLink></span>
+      <span>{t('Character.SpellAttack')} <RollLink formula={d20(caster.spellAttack, penalty)} label={t('Character.SpellAttack')} type="attack">{signed(caster.spellAttack)}</RollLink></span>
       <span>{t('Character.SpellSaveDC')} <strong>{caster.spellDC ?? 10}</strong></span>
       <!-- how many it has of what its table allows at its level, marked when over -->
       {#if counts?.cantripsMax !== undefined}
@@ -424,6 +433,9 @@
                   {#if spell.charges && spell.sourcePath}
                     {@const left = (spell.sourceCharges ?? 0) - (spell.sourceChargesUsed ?? 0)}
                     <small title={tf('Character.CastCost', { count: spell.charges })}>{tf('Character.ChargesShort', { left, count: spell.sourceCharges ?? 0 })}</small>
+                  {:else if spell.castWith === 'slots' && spell.level}
+                    <!-- always prepared, cast with a spell slot only -->
+                    <small>{t('Character.SpellSlotCost')}</small>
                   {:else if spell.limitedUse?.maxUses}
                     <Pips value={spell.limitedUse.numberUsed} boxes={spell.limitedUse.maxUses} label={t('Character.Uses')}
                       onchange={(count) => set(character, `${spell.path}.limitedUse.numberUsed`, count)} />
@@ -439,7 +451,7 @@
                   <CastButton name={spell.name ?? ''} options={grantedCastOptions(spell, slotData)}
                     oncast={(option: CastOption) => cast(character, option, grantedEffect(spell, option.level))} />
                 </td>
-                <!-- a species trait's or a feat's spell can go (Magic Initiate's picks); an item's is the item's -->
+                <!-- a species trait's, a feat's or a class feature's spell can go (Magic Initiate's and Mystic Arcanum's picks); an item's is the item's -->
                 <td class="narrow">
                   {#if !spell.sourcePath && spell.path}
                     <RemoveButton name={spell.name} onremove={() => character.remove(spell.path)} />

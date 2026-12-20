@@ -71,6 +71,19 @@
           "attribute": "damageType",
           "attributeType": "Damage"
         },
+        // a second damage part of another type
+        {
+          "title": "Spell.ExtraDamage",
+          "placeholder": "1d6",
+          "attribute": "extraDamage"
+        },
+        {
+          "title": "Spell.ExtraDamageType",
+          "type": "picker",
+          "attribute": "extraDamageType",
+          "attributeType": "Damage",
+          "visibleIf": "{{extraDamage}}"
+        },
         // the types the player picks the damage type from on the sheet (Breath Weapon's)
         {
           "title": "Action.DamageTypes",

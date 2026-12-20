@@ -2,13 +2,32 @@
   import type { Character, CharacterSnapshot } from '../lib/character'
   import { set } from '../lib/change'
   import { label, t, tf } from '../lib/labels'
-  import { d20, nextProficiency, signed, skills } from '../lib/rules'
+  import { d20, nextProficiency, signed, skills, testPenalty } from '../lib/rules'
   import RollLink from '../lib/RollLink.svelte'
 
   let { character, snapshot }: { character: Character, snapshot: CharacterSnapshot } = $props()
 
   const data = $derived(snapshot.model.data)
   const view = $derived(snapshot.view.data)
+  // what every D20 Test loses to Exhaustion (2024)
+  const penalty = $derived(testPenalty(snapshot))
+  // equipped armor that gives Disadvantage on Stealth checks: shown beside the skill, not applied
+  const stealthy = $derived(!(snapshot.view.activeArmor as any)?.stealth)
+
+  // the character's tools, carried anywhere, with the transform's bonus (toolChecks): the tool's
+  // ability, and the Proficiency Bonus when proficient (the copy's proficiency, else its name in
+  // the tool proficiencies)
+  const tools = $derived<any[]>((snapshot.view.toolChecks as any[]) ?? [])
+
+  /**
+   * A tool's mark: stores the opposite of what the tool proficiencies give it, and a second click
+   * takes that off again (the form sets either too).
+   */
+  function toggleTool(tool: any) {
+    const path = `data.items[${tool.id}].proficiency`
+    if (tool.proficiency) character.remove(path).catch(() => {})
+    else set(character, path, tool.proficient ? 'notProficient' : 'proficient')
+  }
 </script>
 
 <!-- the skills with their ability: the mark cycles the proficiency, the bonus rolls -->
@@ -26,9 +45,36 @@
           title={proficiency ? label('ProficiencyLevel', proficiency) : t('Common.None')}
           onclick={() => set(character, `data.skills.${key}.proficiency`, nextProficiency(proficiency))}></button>
         <span class="ability">{label('AbilityAbbr', skill.ability)}</span>
-        <span class="name">{name}</span>
-        <RollLink formula={d20(skill.bonus)} label={name} type="check">{signed(skill.bonus)}</RollLink>
+        <span class="name">{name}{#if key === 'stealth' && !stealthy}{' '}<small class="disadvantage" title={t('Character.StealthDisadvantage')}>{t('Character.DisadvantageShort')}</small>{/if}</span>
+        <RollLink formula={d20(skill.bonus, penalty)} label={name} type="check">{signed(skill.bonus)}</RollLink>
       </li>
     {/each}
   </ul>
 </section>
+
+<!-- tool checks: an ability check with the tool's ability, plus the Proficiency Bonus when
+     proficient; Advantage when the check's skill is proficient too, from the roll link's menu (the
+     GM names the skill). A tool without an ability (a group of tools) has no roll. -->
+{#if tools.length}
+  <section class="box skills tools">
+    <h3>{t('Character.Tools')}</h3>
+    <ul class="checks">
+      {#each tools as tool (tool.id ?? tool.name)}
+        {@const name = tool.name ?? ''}
+        {@const level = tool.proficient ? 'proficient' : undefined}
+        <li class={level}>
+          <button class="mark" aria-label={tf('Character.ProficiencyOf', { name, level: level ? label('ProficiencyLevel', level) : t('Common.None') })}
+            title={level ? label('ProficiencyLevel', level) : t('Common.None')}
+            onclick={() => toggleTool(tool)}></button>
+          <span class="ability">{tool.toolAbility ? label('AbilityAbbr', tool.toolAbility) : '—'}</span>
+          <span class="name">{name}</span>
+          {#if tool.toolAbility}
+            <RollLink formula={d20(tool.bonus, penalty)} label={name} type="check">{signed(tool.bonus)}</RollLink>
+          {:else}
+            <span class="value" title={t('Character.ToolNoAbility')}>—</span>
+          {/if}
+        </li>
+      {/each}
+    </ul>
+  </section>
+{/if}

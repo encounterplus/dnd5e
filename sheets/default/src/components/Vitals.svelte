@@ -2,7 +2,8 @@
   import { sheetList, type Character, type CharacterSnapshot } from '../lib/character'
   import { change, set } from '../lib/change'
   import { t, tf } from '../lib/labels'
-  import { d20, endConcentration, signed } from '../lib/rules'
+  import { rollDeathSave } from '../lib/rolls'
+  import { d20, endConcentration, exhaustionLevel, rules2014, signed, speedPenalty, testPenalty } from '../lib/rules'
   import Pips from '../lib/Pips.svelte'
   import RollLink from '../lib/RollLink.svelte'
 
@@ -18,6 +19,12 @@
 
   // more dice than this are a number field rather than pips, as an action's uses
   const manyDice = 10
+
+  // what every D20 Test loses to Exhaustion (2024) and the Speed it costs; under the 2014 rules
+  // the level's effects are listed, none applied (they're disadvantage and halved speed)
+  const penalty = $derived(testPenalty(snapshot))
+  const exhaustion = $derived(exhaustionLevel(snapshot))
+  const old = $derived(rules2014(snapshot))
 </script>
 
 <!-- the Hit Point Dice, the death saves, exhaustion and concentration; the hit points are with AC (Stats) -->
@@ -50,7 +57,8 @@
   </section>
 
   <section class="box death-saves" class:dying>
-    <h3><RollLink formula="1d20" label={t('Character.DeathSavingThrow')} type="save">{t('Character.DeathSaves')}</RollLink></h3>
+    <!-- the roll writes its result to the pips (lib/rules deathSave); they stay for corrections -->
+    <h3><RollLink formula={d20(0, penalty)} label={t('Character.DeathSavingThrow')} type="save" run={() => rollDeathSave(character, penalty)}>{t('Character.DeathSaves')}</RollLink></h3>
     <div class="track">
       <span class="label">{t('Character.Successes')}</span>
       <Pips value={data.deathSaves?.successes} boxes={3} label={t('Character.Successes')} onchange={(count) => set(character, 'data.deathSaves.successes', count || null)} />
@@ -64,8 +72,10 @@
   <section class="box exhaustion">
     <h3>{t('Character.Exhaustion')}</h3>
     <Pips value={data.exhaustion} boxes={6} shape="square" label={t('Character.Exhaustion')} onchange={(count) => set(character, 'data.exhaustion', count || null)} />
-    {#if data.exhaustion}
-      <small>{tf('Character.ExhaustionEffect', { penalty: data.exhaustion * 2, speed: data.exhaustion * 5 })}</small>
+    {#if exhaustion && old}
+      <small>{t(`Character.Exhaustion2014.${exhaustion}`)}</small>
+    {:else if exhaustion}
+      <small>{tf('Character.ExhaustionApplied', { penalty, speed: speedPenalty(snapshot) })}</small>
     {/if}
   </section>
 
@@ -81,7 +91,7 @@
       </div>
       <div class="track">
         <span class="label">{t('Character.ConcentrationSave')}</span>
-        <RollLink formula={d20(conSave)} label={t('Character.ConcentrationSave')} type="save">{signed(conSave)}</RollLink>
+        <RollLink formula={d20(conSave, penalty)} label={t('Character.ConcentrationSave')} type="save">{signed(conSave)}</RollLink>
       </div>
       <small>{t('Character.ConcentrationSaveHint')}</small>
     {:else}

@@ -16,7 +16,9 @@
     // Speed, a boon's +1)
     { "attribute": "data.species.traits.options", "filter": "chosen == true" },
     { "attribute": "data.feats.options", "filter": "chosen == true" },
-    { "attribute": "data.classes.features.options", "filter": "chosen == true" }
+    { "attribute": "data.classes.features.options", "filter": "chosen == true" },
+    // the character's own bonuses (a blessing, a curse), each turned on and off by its enabled
+    "data.bonuses"
   ],
   //computed attributes
   "attributes": [
@@ -72,7 +74,22 @@
       ]
     },
     {
-      "data.initiativeBonus": "#{% if data.initiativeBonus %}{{data.initiativeBonus}}{% else %}{{data.abilities.dex.value|modifier|default: 0}}{% endif %}"
+      // initiative proficiency from modifiers (Alert: proficient, Jack of All Trades: half; mode
+      // override, text: upgrade compares numbers only, so the later source wins, feats after
+      // class features)
+      "modifiers": [
+        "r/^data\\.initiativeProficiency$"
+      ]
+    },
+    {
+      // Dexterity modifier and the initiative proficiency, as a skill's (half rounded down)
+      "data.initiativeBonus": "#{% if data.initiativeBonus %}{{data.initiativeBonus}}{% else %}{{data.abilities.dex.value|modifier|default: 0}}{% if data.initiativeProficiency == 'proficient' %} + {{data.proficiencyBonus}}{% elif data.initiativeProficiency == 'half' %} + floor({{data.proficiencyBonus}} / 2){% elif data.initiativeProficiency == 'expertise' %} + ({{data.proficiencyBonus}} * 2){% endif %}{% endif %}"
+    },
+    {
+      // flat initiative bonuses, on top of the worked-out or the form's
+      "modifiers": [
+        "r/^data\\.initiativeBonus$"
+      ]
     },
     // SKILLS
     {
@@ -106,6 +123,22 @@
       "modifiers": [
         "data.skills."
       ],
+    },
+    // HIT POINTS: the average maximum (Hit Points by level: the first class's hit die at level 1,
+    // the die's average rounded up for every other level, Constitution modifier per level) and
+    // the bonuses from modifiers (Tough: hpBonusPerLevel 2; Boon of Fortitude: hpBonus 40). The
+    // stored maximum wins; the average fills in a missing one and the sheet shows it as a hint
+    {
+      "modifiers": [
+        "r/^data\\.hpBonusPerLevel$",
+        "r/^data\\.hpBonus$"
+      ]
+    },
+    {
+      "hpAverage": "#max(1, 0{% for class in data.classes %}{% if forloop.first %} + {{class.hd|default: 8}} + ({{class.level|default: 1}} - 1) * ({{class.hd|default: 8}} / 2 + 1){% else %} + {{class.level|default: 1}} * ({{class.hd|default: 8}} / 2 + 1){% endif %}{% endfor %} + {{data.level|default: 1}} * ({{data.abilities.con.modifier|default: 0}} + {{data.hpBonusPerLevel|default: 0}}) + {{data.hpBonus|default: 0}})"
+    },
+    {
+      "data.hp.maximum": "#{{data.hp.maximum|default: hpAverage}}"
     },
     // SENSES
     {
@@ -213,16 +246,30 @@
         },
         "filter": "parent.chosen == true and (minLevel == nil or minLevel <= $data.level)"
       },
-      // a class feature's chosen option: its spells are cast with the class's ability
+      // a class feature's (Favored Enemy's Hunter's Mark, a Mystic Arcanum picked) and its chosen
+      // option's, once the class has reached the feature: cast with the class's ability, its
+      // minLevel and its uses by level going by the class level (classLevel)
+      "classFeatureSpells": {
+        "attribute": "data.classes.features.spells",
+        "parents": true,
+        "map": {
+          "source": "{{self.parent.name}}",
+          "sourceKind": "class",
+          "classLevel": "#{{self.parent.parent.level|default: 1}}",
+          "ability": "{% if self.ability %}{{self.ability}}{% else %}{{self.parent.parent.spellcastingAbility}}{% endif %}"
+        },
+        "filter": "(parent.level == nil or parent.level <= parent.parent.level or (parent.parent.level == nil and parent.level <= 1)) and (minLevel == nil or minLevel <= parent.parent.level)"
+      },
       "classFeatureOptionSpells": {
         "attribute": "data.classes.features.options.spells",
         "parents": true,
         "map": {
           "source": "{{self.parent.parent.name}} ({{self.parent.name}})",
           "sourceKind": "class",
+          "classLevel": "#{{self.parent.parent.parent.level|default: 1}}",
           "ability": "{% if self.ability %}{{self.ability}}{% else %}{{self.parent.parent.parent.spellcastingAbility}}{% endif %}"
         },
-        "filter": "parent.chosen == true and (parent.parent.level == nil or parent.parent.level <= parent.parent.parent.level) and (minLevel == nil or minLevel <= $data.level)"
+        "filter": "parent.chosen == true and (parent.parent.level == nil or parent.parent.level <= parent.parent.parent.level) and (minLevel == nil or minLevel <= parent.parent.parent.level)"
       },
       "featOptionSpells": {
         "attribute": "data.feats.options.spells",
@@ -243,6 +290,7 @@
           "traitOptionSpells",
           "featSpells",
           "featOptionSpells",
+          "classFeatureSpells",
           "classFeatureOptionSpells",
         ]
       }
@@ -250,14 +298,14 @@
     {
       // a granted spell's DC and attack: the source's own, else from its ability, else the first
       // casting class's; its spellcasting modifier (@abilityModifier) the same way; uses from a
-      // formula as an action's
+      // formula or by level as an action's (a class feature's by the class level: classLevel)
       "grantedSpells": {
         "attribute": "grantedSpells",
         "map": {
           "saveDC": "#{% if self.saveDC %}{{self.saveDC}}{% elif self.ability %}8 + {{data.abilities[self.ability].modifier|default: 0}} + {{data.proficiencyBonus|default: 2}}{% elif spellCasters.first %}{{spellCasters.first.spellDC}}{% else %}8 + {{data.proficiencyBonus|default: 2}}{% endif %}",
           "attackBonus": "#{% if self.attackBonus %}{{self.attackBonus}}{% elif self.ability %}{{data.abilities[self.ability].modifier|default: 0}} + {{data.proficiencyBonus|default: 2}}{% elif spellCasters.first %}{{spellCasters.first.spellAttack}}{% else %}{{data.proficiencyBonus|default: 2}}{% endif %}",
           "abilityModifier": "#{% if self.ability %}{{data.abilities[self.ability].modifier|default: 0}}{% elif spellCasters.first %}{{spellCasters.first.abilityModifier|default: 0}}{% else %}0{% endif %}",
-          "limitedUse.maxUses": "{% if self.limitedUse.maxUsesFormula %}#{{self.limitedUse.maxUsesFormula|formula}}{% endif %}"
+          "limitedUse.maxUses": "{% if self.limitedUse.maxUsesFormula %}{% set uses %}{% for part in self.limitedUse.maxUsesFormula|split:'@classLevel' %}{{part}}{% if not forloop.last %}{% if self.classLevel %}{{self.classLevel}}{% else %}{{data.level|default: 1}}{% endif %}{% endif %}{% endfor %}{% endset %}#{{uses|formula}}{% elif self.limitedUse.maxUsesByLevel %}#max(0, 0{% for step in self.limitedUse.maxUsesByLevel %}{% if self.classLevel %}{% if step.level <= self.classLevel %}, {{step.uses|default: 0}}{% endif %}{% elif step.level <= data.level %}, {{step.uses|default: 0}}{% endif %}{% endfor %}){% endif %}"
         }
       }
     },
@@ -340,12 +388,28 @@
         "transform": "spellbook"
       },
     },
+    // WEAPON BONUSES: to every melee or ranged weapon attack's roll and damage (Archery: ranged
+    // attack +2), the Unarmed Strike's included, and the lowest natural roll that is a critical
+    // hit with them (Improved Critical: 19, mode downgrade); from modifiers only
+    {
+      "data.criticalRange": "#{{data.criticalRange|default: 20}}"
+    },
+    {
+      "modifiers": [
+        "r/^data\\.(melee|ranged)(Attack|Damage)Bonus$",
+        "r/^data\\.criticalRange$",
+        // the ability Unarmored Defense adds, and the Unarmed Strike's absence (override)
+        "r/^data\\.unarmoredDefense$",
+        "r/^data\\.hideUnarmedStrike$"
+      ]
+    },
     // ITEMS
     {
       // total gold
       "data.currency.total": "#({{data.currency.cp|default: 0}} / 100) + ({{data.currency.sp|default: 0}} / 10) + ({{data.currency.ep|default: 0}} / 2) + {{data.currency.gp|default: 0}} + ({{data.currency.pp|default: 0}} * 10)",
       // base armor modifier
-      "baseArmor": "#10 {{data.abilities.dex.value|modifier|signed}}",
+      // without armor: 10 + Dexterity, and the ability Unarmored Defense names (Barbarian: con)
+      "baseArmor": "#10 {{data.abilities.dex.value|modifier|signed}}{% if data.unarmoredDefense %} + {{data.abilities[data.unarmoredDefense].modifier|default: 0}}{% endif %}",
       // equipped armor; a container's contents (parentId) are never in use
       "activeArmor": {
         "attribute": "data.items",
@@ -369,6 +433,27 @@
       // the items as stored, with their description as HTML, for the sheet (sheet.items): here,
       // since the next group turns data.items into sections
       "sheet.items": { "attribute": "data.items", "map": { "descrHTML": "{{self.descr|md}}" } },
+      // TOOLS: the character's tools and musical instruments (tools by the SRD), carried anywhere
+      // (a container's too), for their checks.
+      // proficient: the copy's proficiency, else whether its name is in toolProficiencies (case
+      // ignored)
+      "toolChecks": {
+        "attribute": "data.items",
+        "filter": "type == 'tool' or type == 'instrument'",
+        "map": {
+          "proficient": "{% if self.proficiency == 'proficient' %}true{% elif self.proficiency == 'notProficient' %}{% else %}{% set mine %}{{self.name|lowercase}}{% endset %}{% for name in data.toolProficiencies %}{% set theirs %}{{name|lowercase}}{% endset %}{% if theirs == mine %}true{% endif %}{% endfor %}{% endif %}"
+        }
+      }
+    },
+    {
+      // a tool check's bonus: the tool's ability modifier, and the Proficiency Bonus when
+      // proficient (none without an ability: a group of tools whose copy names none)
+      "toolChecks": {
+        "attribute": "toolChecks",
+        "map": {
+          "bonus": "{% if self.toolAbility %}#{{data.abilities[self.toolAbility].modifier|default: 0}}{% if self.proficient %} + {{data.proficiencyBonus|default: 2}}{% endif %}{% endif %}"
+        }
+      }
     },
     {
       // items transform to sections
@@ -403,14 +488,24 @@
         "attribute": "activeWeapons",
         "map": {
           // the weapon's own magic bonus (a +1 weapon's), once attuned when it needs attunement
-          "weaponAttackBonus": "#{% if self.attuned or not self.attunement %}{{self.attackBonus|default: 0}}{% else %}0{% endif %}",
-          "weaponDamageBonus": "#{% if self.attuned or not self.attunement %}{{self.damageBonus|default: 0}}{% else %}0{% endif %}",
+          // with the global bonus of its kind (data.rangedAttackBonus, data.meleeDamageBonus…)
+          "weaponAttackBonus": "#{% if self.attuned or not self.attunement %}{{self.attackBonus|default: 0}}{% else %}0{% endif %} + {% if self.type == 'rangedWeapon' %}{{data.rangedAttackBonus|default: 0}}{% else %}{{data.meleeAttackBonus|default: 0}}{% endif %}",
+          "weaponDamageBonus": "#{% if self.attuned or not self.attunement %}{{self.damageBonus|default: 0}}{% else %}0{% endif %} + {% if self.type == 'rangedWeapon' %}{{data.rangedDamageBonus|default: 0}}{% else %}{{data.meleeDamageBonus|default: 0}}{% endif %}",
           "attackType": "{% if self.type == 'rangedWeapon' %}ranged{% else %}melee{% endif %}",
           "name": "{{self.name}}",
-          "ability": "{% if 'finesse' in self.properties %}{% if data.abilities.str.modifier > data.abilities.dex.modifier %}str{% else %}dex{% endif %}{% elif self.type == 'rangedWeapon' %}dex{% else %}str{% endif %}",
-          "attack": "@abilityModifier + @proficiency + @weaponAttackBonus",
+          // the copy's attackAbility (a Monk weapon's Dexterity, Shillelagh's spellcasting ability),
+          // else the better of Strength and Dexterity for a finesse weapon, Dexterity for a ranged one
+          "ability": "{% if self.attackAbility %}{{self.attackAbility}}{% elif 'finesse' in self.properties %}{% if data.abilities.str.modifier > data.abilities.dex.modifier %}str{% else %}dex{% endif %}{% elif self.type == 'rangedWeapon' %}dex{% else %}str{% endif %}",
+          // proficiency: the copy's when set (proficient, notProficient); else with no weapon
+          // training entered (as before it was), a weapon without a category (homebrew), or one of a
+          // category trained
+          "attack": "@abilityModifier{% if self.proficiency == 'proficient' %} + @proficiency{% elif self.proficiency == 'notProficient' %}{% elif not data.weaponProficiencies %} + @proficiency{% elif not self.weaponCategory %} + @proficiency{% elif self.weaponCategory in data.weaponProficiencies %} + @proficiency{% endif %} + @weaponAttackBonus",
           "damage": "{{self.dmg1}} + @abilityModifier + @weaponDamageBonus",
           "damageType": "{{self.dmgType}}",
+          // a versatile weapon's two-handed damage, and damage of another type each hit adds
+          "versatileDamage": "{% if self.dmg2 %}{{self.dmg2}} + @abilityModifier + @weaponDamageBonus{% endif %}",
+          "extraDamage": "{{self.extraDamage}}",
+          "extraDamageType": "{{self.extraDamageType}}",
           "activation.time": 1,
           "activation.unit": "action",
           "range": "{{self.range|default: '5'}}",
@@ -418,6 +513,32 @@
           "weapon": 1,
         }
       },
+    },
+    {
+      // the Unarmed Strike every character has (2024: damage 1 + Strength, or a Grapple or a
+      // Shove), unless hideUnarmedStrike (a Monk's Martial Arts has its own): one object here,
+      // turned into a list below so it can be merged
+      "unarmedStrike.strike.hidden": "{% if data.hideUnarmedStrike %}yes{% endif %}",
+      "unarmedStrike.strike.name": "{{'Character.UnarmedStrike'|l}}",
+      "unarmedStrike.strike.attackType": "melee",
+      "unarmedStrike.strike.ability": "str",
+      "unarmedStrike.strike.weaponAttackBonus": "#{{data.meleeAttackBonus|default: 0}}",
+      "unarmedStrike.strike.weaponDamageBonus": "#{{data.meleeDamageBonus|default: 0}}",
+      "unarmedStrike.strike.attack": "@abilityModifier + @proficiency + @weaponAttackBonus",
+      "unarmedStrike.strike.damage": "1 + @abilityModifier + @weaponDamageBonus",
+      "unarmedStrike.strike.damageType": "bludgeoning",
+      "unarmedStrike.strike.activation.time": "#1",
+      "unarmedStrike.strike.activation.unit": "action",
+      "unarmedStrike.strike.range": "5",
+      "unarmedStrike.strike.weapon": "#1",
+      "unarmedStrike.strike.descr": "{% set dc %}{% eval %}8 + {{data.abilities.str.modifier|default: 0}} + {{data.proficiencyBonus|default: 2}}{% endeval %}{% endset %}{% for part in 'Character.UnarmedStrikeText'|l|split:'@dc' %}{{part}}{% if not forloop.last %}{{dc}}{% endif %}{% endfor %}"
+    },
+    {
+      "unarmedActions": {
+        "attribute": "unarmedStrike",
+        "transform": "array",
+        "filter": "hidden == nil"
+      }
     },
     {
       // the actions the character's things grant, each with its source's name and its own path
@@ -480,6 +601,7 @@
       "data.actions": {
         "merge": [
           "weaponActions",
+          "unarmedActions",
           "itemActions",
           "classFeatureActions",
           "classFeatureOptionActions",
@@ -565,6 +687,8 @@
       // "activeArmor": {},
       // "activeShield": {},
       "weaponActions": {},
+      "unarmedStrike": {},
+      "unarmedActions": {},
       "itemActions": {},
       "classFeatureActions": {},
       "classFeatureOptionActions": {},
@@ -577,6 +701,7 @@
       "traitOptionSpells": {},
       "featSpells": {},
       "featOptionSpells": {},
+      "classFeatureSpells": {},
       "classFeatureOptionSpells": {},
       "slotCasters": {},
       "pactCasters": {},

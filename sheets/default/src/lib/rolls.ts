@@ -11,7 +11,7 @@ import { rollDice } from './dice'
 import { label, ordinal, t, tf } from './labels'
 import { during, report } from './notice.svelte'
 import { show, type OutcomeAction } from './outcome.svelte'
-import { criticalFormula, d20, heal, healingFormula, itemChargesLeft, itemQuantity, naturalD20, signed, usesLeft } from './rules'
+import { criticalFormula, d20, deathSave, heal, healingFormula, itemChargesLeft, itemQuantity, naturalD20, signed, usesLeft } from './rules'
 
 /** What an action or a spell does, its formulas filled in: the rolls a card offers. */
 export interface Effect {
@@ -23,11 +23,20 @@ export interface Effect {
   saveAbility?: string
   damage?: string | null
   damageType?: string
+  /** A versatile weapon's damage held in two hands. */
+  versatileDamage?: string | null
+  /** A second damage part of another type (Ice Storm's cold, a Flame Tongue's fire). */
+  extraDamage?: string | null
+  extraDamageType?: string
   healing?: string | null
   /** Dice that are neither damage nor healing (Bardic Inspiration's die). */
   roll?: string | null
   /** A spell whose duration is Concentration: casting it starts concentrating on it. */
   concentration?: boolean
+  /** What the attack roll loses (Exhaustion: `testPenalty`). */
+  penalty?: number
+  /** The lowest natural roll that is a critical hit (Improved Critical: 19); 20 without one. */
+  criticalRange?: number
 }
 
 /** Rolls through the app with the status line saying so; `null` when the roller was closed or it failed. */
@@ -57,15 +66,30 @@ export function rollOther(effect: Effect) {
   return effect.roll ? roll(effect.roll, effect.name, 'check') : null
 }
 
-/** The damage and healing buttons; after a critical hit, the critical damage first. */
+/**
+ * The damage parts an effect rolls, each a button of its own: the damage, a versatile weapon's
+ * two-handed damage (rolled instead of it), the extra part of another type (rolled besides it).
+ */
+function damageParts(effect: Effect) {
+  return [
+    { formula: effect.damage, type: effect.damageType, button: 'Character.DamageButton', critical: 'Character.CriticalButton' },
+    { formula: effect.versatileDamage, type: effect.damageType, button: 'Character.TwoHandedButton', critical: 'Character.CriticalTwoHandedButton' },
+    { formula: effect.extraDamage, type: effect.extraDamageType, button: 'Character.DamageButton', critical: 'Character.CriticalButton' }
+  ].filter((part): part is { formula: string, type: string | undefined, button: string, critical: string } => !!part.formula)
+}
+
+/** The damage and healing buttons; after a critical hit, the critical damage of each part first. */
 function effectRolls(effect: Effect, critical = false): OutcomeAction[] {
   const actions: OutcomeAction[] = []
-  if (effect.damage && critical) {
-    const formula = criticalFormula(effect.damage)
-    actions.push({ label: tf('Character.CriticalButton', { formula: withType(formula, effect.damageType) }), run: () => rollDamage(effect, formula) })
+  const parts = damageParts(effect)
+  if (critical) {
+    for (const part of parts) {
+      const formula = criticalFormula(part.formula)
+      actions.push({ label: tf(part.critical, { formula: withType(formula, part.type) }), run: () => rollDamage(effect, formula) })
+    }
   }
-  if (effect.damage) {
-    actions.push({ label: tf('Character.DamageButton', { formula: withType(effect.damage, effect.damageType) }), run: () => rollDamage(effect) })
+  for (const part of parts) {
+    actions.push({ label: tf(part.button, { formula: withType(part.formula, part.type) }), run: () => rollDamage(effect, part.formula) })
   }
   if (effect.healing) {
     actions.push({ label: tf('Character.HealingButton', { formula: effect.healing }), run: () => rollHealing(effect) })
@@ -78,18 +102,74 @@ function effectRolls(effect: Effect, critical = false): OutcomeAction[] {
 
 /**
  * Rolls an attack and shows its card. The sheet doesn't know the target's Armor Class, so only a
- * natural 20 (a critical hit) and a natural 1 (a miss) are read; the GM compares any other total.
+ * critical hit (a natural 20, or the critical range's lowest roll and up: Improved Critical's 19)
+ * and a natural 1 (a miss) are read; the GM compares any other total.
  */
 export async function rollAttack(effect: Effect) {
-  const rolled = await roll(d20(effect.attack ?? 0), effect.name, 'attack')
+  const rolled = await roll(d20(effect.attack ?? 0, effect.penalty), effect.name, 'attack')
   if (!rolled) return
   const natural = naturalD20(rolled)
-  const line = natural === 20 ? t('Character.NaturalTwenty') : natural === 1 ? t('Character.NaturalOne') : tf('Character.AttackTotal', { total: rolled.result ?? '' })
+  const critical = natural !== undefined && natural >= Math.min(20, Number(effect.criticalRange) || 20)
+  const line = critical
+    ? natural === 20 ? t('Character.NaturalTwenty') : tf('Character.CriticalRangeHit', { natural })
+    : natural === 1 ? t('Character.NaturalOne') : tf('Character.AttackTotal', { total: rolled.result ?? '' })
   show({
     title: effect.name,
-    tone: natural === 20 ? 'critical' : natural === 1 ? 'miss' : undefined,
+    tone: critical ? 'critical' : natural === 1 ? 'miss' : undefined,
     lines: [line],
-    actions: natural === 1 ? [] : effectRolls(effect, natural === 20)
+    actions: natural === 1 ? [] : effectRolls(effect, critical)
+  })
+}
+
+/**
+ * Rolls a Death Saving Throw (a d20 less the Exhaustion `penalty`; a roll link's menu can give it
+ * advantage), writes the result to the saves and shows the card: a natural 20 regains 1 Hit Point,
+ * three successes are Stable, three failures death. Three of either already: nothing is rolled.
+ */
+export async function rollDeathSave(character: Character, penalty = 0) {
+  const saves = character.model.data.deathSaves
+  if ((saves?.successes ?? 0) >= 3 || (saves?.failures ?? 0) >= 3) {
+    return report(t((saves?.failures ?? 0) >= 3 ? 'Character.DeathSavesDead' : 'Character.DeathSavesStable'))
+  }
+  const name = t('Character.DeathSavingThrow')
+  const rolled = await roll(d20(0, penalty), name, 'save')
+  if (!rolled) return
+  const natural = naturalD20(rolled)
+  const total = rolled.result ?? 0
+  let result: string | undefined
+  change(character, (draft) => {
+    result = deathSave(draft, natural, total)
+  })
+  const after = character.model.data.deathSaves
+  const lines = [tf(`Character.DeathSave.${result ?? 'failure'}`, { total })]
+  if (result !== 'regain' && (after?.successes ?? 0) >= 3) lines.push(t('Character.DeathSavesStable'))
+  if (result !== 'regain' && (after?.failures ?? 0) >= 3) lines.push(t('Character.DeathSavesDead'))
+  show({ title: name, tone: result === 'regain' ? 'heal' : result === 'success' ? undefined : 'miss', lines })
+}
+
+/** The dice in an item's recharge text (`1d6 + 4 daily at dawn` → `1d6 + 4`), or `null` without any. */
+export function rechargeDice(recharge: string | undefined) {
+  const match = String(recharge ?? '').match(/\d*d\d+(?:\s*[+-]\s*\d+(?!\d|\s*d\d))?/i)
+  return match ? match[0].replace(/\s+/g, ' ') : null
+}
+
+/**
+ * Recharges an item (`item` its stored copy with its charges, at `path`): rolls its recharge's
+ * dice and gives back that many spent charges, never more than were spent, then shows the card.
+ */
+export async function rechargeItem(character: Character, item: Record<string, any>, path: string) {
+  const formula = rechargeDice(item.recharge)
+  if (!formula) return
+  const name = item.name ?? ''
+  const rolled = await roll(formula, tf('Character.RechargeName', { name }), 'check')
+  if (!rolled) return
+  const used = Math.max(0, Number(item.chargesUsed) || 0)
+  const regained = Math.min(used, Math.max(0, rolled.result ?? 0))
+  await character.set(`${path}.chargesUsed`, used - regained).catch(() => {})
+  show({
+    title: tf('Character.RechargeName', { name }),
+    tone: 'heal',
+    lines: [tf('Character.ChargesRegained', { rolled: rolled.result ?? 0, count: regained }), tf('Character.PoolLeft', { name, left: (Number(item.charges) || 0) - (used - regained), count: item.charges ?? 0 })]
   })
 }
 
@@ -198,7 +278,7 @@ export async function useSelfHealing(character: Character, action: Record<string
   const amount = Math.max(rolled.result ?? 0, 0)
   const lines = leftLines(action, pool)
   if (!(await spend(character, action, pool))) return
-  change(character, (draft) => heal(draft, amount))
+  change(character, (draft) => heal(draft, amount, Number(action.data?.hp?.maximum) || undefined))
   show({ title: name, tone: 'heal', lines: [tf('Character.Regained', { amount }), ...lines] })
 }
 

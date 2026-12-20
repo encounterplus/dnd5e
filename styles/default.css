@@ -1752,6 +1752,27 @@ main:is(#class, #subclass) {
   }
 }
 
+/* what changes a stat, small under it: the Speed Exhaustion and too heavy armor take, the other
+   speeds, armor without training; the value marked when it's reduced or untrained */
+#character.sheet .sheet-stats {
+  .stat-note {
+    font-size: 0.6429rem;
+    line-height: 1.2;
+    color: var(--muted-color);
+  }
+
+  .reduced .value,
+  .untrained .value {
+    color: var(--primary-color);
+  }
+
+  /* the average maximum beside a stored one that differs */
+  .average {
+    font-size: inherit;
+    text-transform: none;
+  }
+}
+
 @media (max-width: 767.98px) {
   #character.sheet .sheet-stats {
     .abilities {
@@ -2081,6 +2102,18 @@ main:is(#class, #subclass) {
   font-size: 0.8571rem;
 }
 
+/* resistances, immunities and vulnerabilities, as the training lines */
+#character.sheet .defenses-box p {
+  margin: 0 0 0.25rem;
+  font-size: 0.8571rem;
+}
+
+/* Stealth's Disadvantage from the equipped armor, beside the skill */
+#character.sheet .checks .disadvantage {
+  font-size: 0.6429rem;
+  color: var(--primary-color);
+}
+
 /* ---- 11.7 Tables: Actions, Spells, Items ---- */
 
 #character.sheet .sheet-main table {
@@ -2283,6 +2316,32 @@ main:is(#class, #subclass) {
   margin: 0;
   padding-top: 0.15rem;
   padding-bottom: 0.15rem;
+}
+
+/* an opened item's charges with Recharge beside them, and a weapon's mastery switch */
+#character.sheet .charges-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.6rem;
+  margin-bottom: 0.3rem;
+
+  .uses {
+    margin-bottom: 0;
+  }
+}
+
+#character.sheet .mastered {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.3rem;
+  font-size: 0.8571rem;
+}
+
+/* a mastered weapon's property under its name */
+#character.sheet .actions .mastery {
+  display: block;
 }
 
 #character.sheet .remove {
@@ -2582,6 +2641,37 @@ main:is(#class, #subclass) {
     margin: 0;
     padding-top: 0.2rem;
     padding-bottom: 0.2rem;
+  }
+}
+
+/* the character's own bonuses: a switch and the name, what the modifier does after it */
+#character.sheet .bonus-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.2rem 0.6rem;
+    margin: 0 0 0.3rem;
+    font-size: 0.9286rem;
+  }
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+  }
+
+  small {
+    color: var(--muted-color);
+  }
+
+  small.over {
+    color: var(--primary-color);
   }
 }
 

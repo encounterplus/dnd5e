@@ -71,7 +71,7 @@
       if (!roll) return
       const regained = Math.max(roll.result ?? 0, 1)
       change(character, (draft) => {
-        heal(draft, regained)
+        heal(draft, regained, average)
         const stored = draft.classes?.[index]
         if (stored) stored.hitDiceSpent = (stored.hitDiceSpent ?? 0) + 1
       })
@@ -80,12 +80,15 @@
     }
   }
 
+  // the maximum hit points when none is stored: the average the transform works out from the classes
+  const average = $derived(Number((snapshot.view as any).hpAverage) || undefined)
+
   async function finish() {
     if (busy) return
     busy = true
     try {
       const lines = returns.length ? returns : [t('Character.NothingComesBack')]
-      change(character, long ? longRest : shortRest)
+      change(character, long ? (draft) => longRest(draft, average) : shortRest)
       show({ title: t(long ? 'Character.LongRest' : 'Character.ShortRest'), tone: 'heal', lines })
       await panel.close()
     } finally {
@@ -101,7 +104,7 @@
       <label><input type="radio" name="rest-length" checked={long} onchange={() => (long = true)}> <strong>{t('Character.LongRest')}</strong> <small>{t('Character.LongRestHint')}</small></label>
     </fieldset>
 
-    <p class="rest-hp"><span class="label">{t('Common.HP')}</span> <strong>{data.hp?.current ?? 0}</strong>{#if data.hp?.maximum} / {data.hp.maximum}{/if}</p>
+    <p class="rest-hp"><span class="label">{t('Common.HP')}</span> <strong>{data.hp?.current ?? 0}</strong>{#if view.hp?.maximum} / {view.hp.maximum}{/if}</p>
 
     {#if !long}
       <!-- the Hit Point Dice, spent one by one during a Short Rest -->

@@ -32,14 +32,15 @@ export async function addToContainer(character: Character, containerId: string) 
 }
 
 /**
- * Lets the user pick spells from the library and gives a species trait or a feat a copy of each,
- * as a spell it grants (Magic Initiate's picks), at `path` (`data.feats[0]`). A granted spell is a
+ * Lets the user pick spells from the library and gives a species trait, a feat or a class feature
+ * a copy of each, as a spell it grants (Magic Initiate's and Mystic Arcanum's picks), at `path`
+ * (`data.feats[0]`), with `extra`'s keys (a Mystic Arcanum's `castWith: 'uses'`). A granted spell is a
  * plain copy (schemas/partials/common.json GrantedSpell), not a reference `embed` could add, so
  * the copy is built here from the entry's data, with the keys the forms' spell `custom.map` copies.
  * A leveled spell can be cast once without a slot per Long Rest, as every SRD trait and feat that
  * grants one has it; the form changes that.
  */
-export async function addGrantedSpell(character: Character, path: string) {
+export async function addGrantedSpell(character: Character, path: string, extra?: Record<string, unknown>) {
   const picked = await EP.pick({ entity: 'Spell', multiple: true })
   if (!picked.length) return
   const keys = copyKeys.Spell.filter((key) => key !== 'descr')
@@ -54,6 +55,7 @@ export async function addGrantedSpell(character: Character, path: string) {
       if (data[key] !== undefined && data[key] !== null) copy[key] = data[key]
     }
     if (Number(copy.level ?? 0) > 0) copy.limitedUse = { maxUses: 1, resetOn: 'longRest' }
+    Object.assign(copy, extra)
     // one at a time: a refused copy reports through the store's error event, the others still go
     await character.insert(`${path}.spells`, copy).catch(() => {})
   }
@@ -71,14 +73,15 @@ export const copyKeys = {
     'type', 'typeDetail', 'rarity', 'attunement', 'attunementDetail', 'value', 'weight',
     'ac', 'acBonus', 'stealth', 'str',
     'properties', 'mastery', 'weaponCategory', 'dmg1', 'dmg2', 'dmgType', 'range',
-    'attackBonus', 'damageBonus', 'hideAttack', 'container', 'capacity', 'ignoreWeight', 'charges', 'recharge', 'actions', 'spells'
+    'attackBonus', 'damageBonus', 'hideAttack', 'extraDamage', 'extraDamageType', 'toolAbility', 'container', 'capacity', 'ignoreWeight', 'charges', 'recharge', 'actions', 'spells'
   ],
   Spell: [
     'descr',
     'level', 'school', 'activation', 'rangeType', 'range', 'rangeUnits', 'areaEffectShape',
     'areaEffectSize', 'components', 'componentsDetail', 'durationType', 'duration',
     'durationUnit', 'ritual', 'attackType', 'saveAbility', 'damage', 'damageType',
-    'healing', 'higherLevelDamage', 'higherLevelHealing'
+    'healing', 'higherLevelDamage', 'higherLevelHealing', 'extraDamage', 'extraDamageType',
+    'higherLevelExtraDamage'
   ],
   Feat: ['descr', 'modifiers', 'actions', 'spells', 'options', 'multipleChoice', 'spellcastingAbility']
 }

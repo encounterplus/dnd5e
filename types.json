@@ -178,6 +178,18 @@
     "wis": "Ability.WIS",
     "cha": "Ability.CHA"
   },
+  // whether a character is proficient with one weapon, whatever its training says (the item
+  // copy's proficiency; unset: from the training)
+  "WeaponProficiency": {
+    "proficient": "WeaponProficiency.Proficient",
+    "notProficient": "WeaponProficiency.NotProficient"
+  },
+  // how a granted spell may be cast (GrantedSpell.castWith): only with its own uses (Mystic
+  // Arcanum), only with spell slots (an always-prepared spell); unset, both
+  "GrantedSpellCast": {
+    "uses": "GrantedSpell.CastWithUses",
+    "slots": "GrantedSpell.CastWithSlots"
+  },
   "Language": {
     "common": "Language.Common",
     "dwarvish": "Language.Dwarvish",
@@ -194,7 +206,10 @@
     "infernal": "Language.Infernal",
     "primordial": "Language.Primordial",
     "sylvan": "Language.Sylvan",
-    "undercommon": "Language.Undercommon"
+    "undercommon": "Language.Undercommon",
+    "commonSignLanguage": "Language.CommonSignLanguage",
+    "druidic": "Language.Druidic",
+    "thievesCant": "Language.ThievesCant"
   },
   "Attack": {
     "melee": "Attack.Melee",

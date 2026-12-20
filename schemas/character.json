@@ -58,6 +58,17 @@
     // classes, feats, items, spells) holds its own values: nothing reads its library entry back
     "ac": "integer",
     "initiativeBonus": "integer",
+    // initiative proficiency (Alert: proficient, Jack of All Trades: half), added to the Dexterity
+    // modifier as a skill's; also set by a modifier (override)
+    "initiativeProficiency": "ProficiencyLevel",
+    // the ability Unarmored Defense adds to 10 + Dexterity without armor (Barbarian con, Monk
+    // wis); also set by a modifier (override)
+    "unarmoredDefense": "Ability",
+    // no Unarmed Strike among the actions (a Monk's Martial Arts has its own); also set by a
+    // modifier (override). The transform's other bonuses (meleeAttackBonus, rangedAttackBonus,
+    // meleeDamageBonus, rangedDamageBonus, criticalRange, hpBonusPerLevel, hpBonus) come from
+    // modifiers only and are never stored
+    "hideUnarmedStrike": "boolean",
     "proficiencyBonus": "integer",
     "passivePerception": "integer",
     "passiveInvestigation": "integer",
@@ -134,11 +145,33 @@
     "skills": { "map": "SkillScore", "keys": "Skill" },
     "senses": "Senses",
 
-    // PROFICIENCIES. Tools aren't a types.json set: free text
+    // PROFICIENCIES. Tools aren't a types.json set: free text; a tool item whose name is in it is
+    // proficient for its checks, unless its copy's proficiency says otherwise
     "armorProficiencies": ["Armor"],
     "weaponProficiencies": ["Weapon"],
     "toolProficiencies": ["string"],
     "languages": ["Language"],
+    // free text after the lists: dialects and homebrew languages, named weapons ("Longswords")
+    "languagesOther": "string",
+    "weaponProficienciesOther": "string",
+
+    // DEFENSES, entered by hand: modifiers can't add to a list. defensesOther is free text after
+    // them ("Bludgeoning, Piercing and Slashing while raging")
+    "damageResistances": ["Damage"],
+    "damageImmunities": ["Damage"],
+    "damageVulnerabilities": ["Damage"],
+    // condition names from the Rule picker ("Poisoned"), as a monster's
+    "conditionImmunities": ["string"],
+    "defensesOther": "string",
+
+    // BONUSES of the character's own (a blessing, a curse, a lasting spell's effect): global
+    // modifiers the transform gathers as an item's; the sheet turns each on and off (enabled),
+    // addressing it by its id (data.bonuses.modifiers[<id>].enabled), which needs ids declared
+    "bonuses": {
+      "properties": {
+        "modifiers": { "type": ["Modifier"], "ids": true }
+      }
+    },
 
     // ACTIONS: the form's; the transform adds the equipped weapons' attacks
     "actions": ["Action"],
@@ -201,7 +234,19 @@
           "attackBonus": "integer",
           "damageBonus": "integer",
           // no attack action while equipped (its modifiers still count); missing: listed
-          "hideAttack": "boolean"
+          "hideAttack": "boolean",
+          // damage of another type each hit adds (Flame Tongue: 2d6 fire)
+          "extraDamage": "string",
+          "extraDamageType": "Damage",
+          // a tool's ability, for its checks
+          "toolAbility": "Ability",
+          // the character's own, never copied: proficient with this weapon or tool or not (unset:
+          // a weapon from the weapon training, weaponProficiencies; a tool when its name is in
+          // toolProficiencies), the ability a weapon's attack uses (unset: Strength, Dexterity
+          // for a ranged or finesse weapon), its mastery property in use
+          "proficiency": "WeaponProficiency",
+          "attackAbility": "Ability",
+          "mastered": "boolean"
         }
       }],
       "tree": true
@@ -249,6 +294,9 @@
         "healing": "string",
         "higherLevelDamage": "string",
         "higherLevelHealing": "string",
+        "extraDamage": "string",
+        "extraDamageType": "Damage",
+        "higherLevelExtraDamage": "string",
         // uses to cast it without a slot (a Warlock's Mystic Arcanum: 1 per Long Rest), the
         // character's own: never copied from the entry
         "limitedUse": "LimitedUse"

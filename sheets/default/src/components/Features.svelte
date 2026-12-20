@@ -16,6 +16,17 @@
   const view = $derived(snapshot.view.data)
   const species = $derived(view.species?.name ? view.species : view.race)
 
+  // the character's own bonuses, as stored (data.bonuses.modifiers)
+  const bonuses = $derived<any[]>(((data as any).bonuses?.modifiers ?? []) as any[])
+
+  /** What a modifier does, as the form's editor puts it: `data.ac +1`, `data.criticalRange ≤ 19`. */
+  function modifierText(modifier: any) {
+    const sign: Record<string, string> = { add: '+', multiply: '×', upgrade: '≥', downgrade: '≤', override: '=' }
+    const value = String(modifier.value ?? '')
+    const operator = sign[modifier.mode ?? 'override'] ?? ''
+    return `${modifier.attribute ?? ''} ${operator === '+' && /^[-+]/.test(value) ? '' : operator}${operator === '+' ? '' : ' '}${value}`.trim()
+  }
+
   /**
    * Each class with the features it has reached, each with its stored index (where its choice is
    * written) and its options. The transform renders every class's features in one list, class by
@@ -95,8 +106,13 @@
      */
     casts: boolean
     spellcastingAbility?: string
-    /** Spells can be added from the sheet: every feat (Magic Initiate's picks), a trait once it grants spells. */
+    /**
+     * Spells can be added from the sheet: every feat (Magic Initiate's picks), a trait once it
+     * grants spells, a class feature with a spell to pick (Mystic Arcanum: spellLevel).
+     */
     addsSpells: boolean
+    /** The level of the spell a class feature has the player pick (Mystic Arcanum: 6). */
+    spellLevel?: number
     /** The names of the spells it grants now: its own (those added here among them) and the chosen option's. */
     spells: string[]
     /** Several options can be chosen (Metamagic): checkboxes rather than a menu. */
@@ -109,7 +125,8 @@
     return {
       name: owner?.name ?? '', options, path, owner: find, casts,
       spellcastingAbility: feature ? undefined : owner?.spellcastingAbility,
-      addsSpells: !feature && (kind === 'feat' || casts || !!owner?.spellcastingAbility),
+      addsSpells: feature ? owner?.spellChoice != null : (kind === 'feat' || casts || !!owner?.spellcastingAbility),
+      spellLevel: feature && owner?.spellChoice != null ? Number(owner.spellChoice) : undefined,
       multiple: !!owner?.multipleChoice,
       spells: [...(owner?.spells ?? []), ...options.filter((option) => option.chosen).flatMap((option) => option.spells ?? [])]
         .map((spell: any) => spell?.name)
@@ -157,7 +174,7 @@
 <!-- a feature: its name, opened for its text, and a choice's controls when it is one -->
 {#snippet feature(name: string | undefined, html: string | undefined, detail?: string, choice?: Choice)}
   <details class="feature">
-    <summary><strong>{name ?? ''}</strong>{#if detail}<small class:open-choice={choice && !choice.options.some((option) => option.chosen) && choice.options.length}>{detail}</small>{/if}</summary>
+    <summary><strong>{name ?? ''}</strong>{#if detail}<small class:open-choice={choice && ((choice.options.length && !choice.options.some((option) => option.chosen)) || (choice.spellLevel != null && !choice.spells.length))}>{detail}</small>{/if}</summary>
     <Markdown {html} />
     {#if choice}{@render controls(choice)}{/if}
   </details>
@@ -211,7 +228,9 @@
       </label>
     {/if}
     {#if choice.addsSpells}
-      <button class="outline small" title={tf('Character.AddSpellTo', { name: choice.name })} onclick={() => addGrantedSpell(character, choice.path)}>{t('Character.AddSpell')}</button>
+      <!-- a class feature's pick (Mystic Arcanum) is cast only with its own use -->
+      <button class="outline small" title={choice.spellLevel != null ? tf('Character.AddSpellOfLevel', { name: choice.name, level: choice.spellLevel }) : tf('Character.AddSpellTo', { name: choice.name })}
+        onclick={() => addGrantedSpell(character, choice.path, choice.spellLevel != null ? { castWith: 'uses' } : undefined)}>{t('Character.AddSpell')}</button>
     {/if}
   </div>
   {/if}
@@ -232,8 +251,9 @@
       <button class="outline small" title={tf('Character.FeaturesOf', { name: entry.name ?? '' })} onclick={() => { dialogs.classIndex = classIndex; dialogs.open = 'features' }}>{t('Character.Features')}</button>
     </div>
     {#each features as { feature: item, index, options }}
-      {@const choice = options.length ? choiceOf(item, options, `data.classes[${classIndex}].features[${index}]`, (draft) => draft.classes?.[classIndex]?.features?.[index] as any, 'feature') : undefined}
-      {@const picked = choiceDetail(options)}
+      {@const choice = options.length || item.spellChoice != null || item.spells?.length ? choiceOf(item, options, `data.classes[${classIndex}].features[${index}]`, (draft) => draft.classes?.[classIndex]?.features?.[index] as any, 'feature') : undefined}
+      <!-- a spell to pick (Mystic Arcanum) shows Not chosen until one is added -->
+      {@const picked = choiceDetail(options) ?? (item.spellChoice != null && !item.spells?.length ? t('Character.NotChosen') : undefined)}
       {@render feature(item.name, item.textHTML ?? item.text, [tf('Character.LevelN', { level: item.level ?? 1 }), picked].filter(Boolean).join(' · '), choice)}
     {:else}
       <p class="empty">{t('Character.NoFeatures')}</p>
@@ -285,3 +305,25 @@
     <p class="empty">{t('Character.NoFeats')}</p>
   {/each}
 </section>
+
+<!-- the character's own bonuses (a blessing, a curse, a lasting spell's effect): modifiers added in
+     the form's Bonuses, turned on and off here. Only a global one counts (the transform gathers
+     those), so another is marked -->
+{#if bonuses.length}
+  <section class="box bonuses">
+    <h3>{t('Character.Bonuses')}</h3>
+    <ul class="bonus-list">
+      {#each bonuses as bonus, index (bonus.id ?? index)}
+        <li>
+          <label>
+            <input type="checkbox" aria-label={bonus.name || bonus.attribute || t('Character.Bonuses')}
+              use:EP.field={{ store: character, path: bonus.id ? `data.bonuses.modifiers[${bonus.id}].enabled` : `data.bonuses.modifiers[${index}].enabled` }}>
+            <strong>{bonus.name || bonus.attribute || ''}</strong>
+          </label>
+          <small>{modifierText(bonus)}</small>
+          {#if bonus.scope !== 'global'}<small class="over">{t('Character.BonusNotGlobal')}</small>{/if}
+        </li>
+      {/each}
+    </ul>
+  </section>
+{/if}

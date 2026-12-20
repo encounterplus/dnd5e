@@ -1,4 +1,4 @@
-// a spell an item, species trait or feat grants, as schemas/partials/common.json declares
+// a spell an item, species trait, feat or class feature grants, as schemas/partials/common.json declares
 // GrantedSpell: the spell's values come from the library when it's picked; these say what casting
 // it takes
 {
@@ -21,6 +21,13 @@
           "type": "number",
           "placeholder": "1",
           "attribute": "minLevel"
+        },
+        // only with its own uses (Mystic Arcanum) or only with spell slots; unset, both
+        {
+          "title": "GrantedSpell.CastWith",
+          "type": "picker",
+          "attribute": "castWith",
+          "attributeType": "GrantedSpellCast"
         }
       ]
     },
@@ -68,9 +75,40 @@
           "type": "picker",
           "attribute": "limitedUse.resetOn",
           "attributeType": "limitedUseResetType",
-          "visibleIf": "{% if limitedUse.maxUses or limitedUse.maxUsesFormula %}true{% endif %}"
+          "visibleIf": "{% if limitedUse.maxUses or limitedUse.maxUsesFormula or limitedUse.maxUsesByLevel %}true{% endif %}"
         }
       ]
+    },
+    // uses that step up with the level: the class level for a class feature's spell (Favored
+    // Enemy: 2, 3 at 5…), else the character level; the transform takes the last step reached
+    {
+      "title": "Action.MaxUsesByLevel",
+      "type": "list",
+      "attribute": "limitedUse.maxUsesByLevel",
+      "custom": {
+        "itemTitle": "{{'Common.Level'|l}} {{level}}",
+        "itemDetail": "{{uses}}"
+      },
+      "form": {
+        "title": "Action.UsesStep",
+        "sections": [
+          {
+            "type": "group",
+            "fields": [
+              {
+                "title": "Common.Level",
+                "type": "number",
+                "attribute": "level"
+              },
+              {
+                "title": "Action.MaxUses",
+                "type": "number",
+                "attribute": "uses"
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "type": "group",
@@ -143,6 +181,25 @@
           "placeholder": "2d8",
           "attribute": "higherLevelHealing",
           "visibleIf": "{{healing}}"
+        },
+        // a second damage part of another type (Ice Storm's cold), and what each slot level above adds to it
+        {
+          "title": "Spell.ExtraDamage",
+          "placeholder": "4d6",
+          "attribute": "extraDamage"
+        },
+        {
+          "title": "Spell.ExtraDamageType",
+          "type": "picker",
+          "attribute": "extraDamageType",
+          "attributeType": "Damage",
+          "visibleIf": "{{extraDamage}}"
+        },
+        {
+          "title": "Spell.HigherLevelExtraDamage",
+          "placeholder": "1d6",
+          "attribute": "higherLevelExtraDamage",
+          "visibleIf": "{{extraDamage}}"
         }
       ]
     },

@@ -234,6 +234,25 @@
           "placeholder": "2d8",
           "attribute": "data.higherLevelHealing",
           "visibleIf": "{{data.healing}}"
+        },
+        // a second damage part of another type (Ice Storm's cold), and what each slot level above adds to it
+        {
+          "title": "Spell.ExtraDamage",
+          "placeholder": "4d6",
+          "attribute": "data.extraDamage"
+        },
+        {
+          "title": "Spell.ExtraDamageType",
+          "type": "picker",
+          "attribute": "data.extraDamageType",
+          "attributeType": "Damage",
+          "visibleIf": "{{data.extraDamage}}"
+        },
+        {
+          "title": "Spell.HigherLevelExtraDamage",
+          "placeholder": "1d6",
+          "attribute": "data.higherLevelExtraDamage",
+          "visibleIf": "{{data.extraDamage}}"
         }
       ]
     },

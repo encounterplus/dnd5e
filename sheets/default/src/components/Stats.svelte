@@ -1,14 +1,35 @@
 <script lang="ts">
   import type { Character, CharacterSnapshot } from '../lib/character'
-  import { label, t } from '../lib/labels'
-  import { abilities, d20, signed } from '../lib/rules'
+  import { label, t, tf } from '../lib/labels'
+  import { abilities, d20, signed, speedPenalty, testPenalty } from '../lib/rules'
   import RollLink from '../lib/RollLink.svelte'
 
   let { character, snapshot }: { character: Character, snapshot: CharacterSnapshot } = $props()
 
   const view = $derived(snapshot.view.data)
   const species = $derived(view.species?.name ? view.species : view.race)
-  const speed = $derived(species?.speed?.walk ?? 30)
+  // what every D20 Test loses to Exhaustion (2024), and the Speed it costs
+  const penalty = $derived(testPenalty(snapshot))
+  const exhausted = $derived(speedPenalty(snapshot))
+  // the equipped armor and shield (the transform's), for the hints below: display only
+  const armor = $derived(snapshot.view.activeArmor as any)
+  const shield = $derived(snapshot.view.activeShield as any)
+  const trained = $derived<string[]>(view.armorProficiencies ?? [])
+  // heavy armor whose Strength requirement is above the score: Speed −10 ft.
+  const tooHeavy = $derived(!!armor && armor.type === 'heavyArmor' && Number(armor.str) > Number(view.abilities?.str?.value ?? 10))
+  // armor or a shield the character has no training with
+  const untrained = $derived(!!trained.length && ((!!armor && !!armorKind(armor.type) && !trained.includes(armorKind(armor.type)!)) || (!!shield && !trained.includes('shield'))))
+  const speed = $derived(Math.max(0, (species?.speed?.walk ?? 30) - exhausted - (tooHeavy ? 10 : 0)))
+  // the other speeds, small under the walking one
+  const otherSpeeds = $derived((['fly', 'swim', 'climb', 'burrow'] as const).filter((key) => species?.speed?.[key]).map((key) => `${label('Movement', key)} ${species.speed[key]} ft.`))
+  // the stored maximum hit points, and the average the transform works out from the classes
+  const storedMaximum = $derived(snapshot.model.data.hp?.maximum)
+  const average = $derived(Number((snapshot.view as any).hpAverage) || undefined)
+
+  /** The training an armor type needs (types.json Armor): light, medium or heavy; none known for plain `armor`. */
+  function armorKind(type: string) {
+    return type === 'lightArmor' ? 'light' : type === 'mediumArmor' ? 'medium' : type === 'heavyArmor' ? 'heavy' : undefined
+  }
 </script>
 
 <!-- the six abilities, then the numbers rolled or asked for most: proficiency, initiative, speed,
@@ -19,7 +40,7 @@
       {@const ability = view.abilities?.[key] ?? {}}
       <div class="ability box">
         <span class="label" title={label('Ability', key)}>{label('AbilityAbbr', key)}</span>
-        <span class="modifier"><RollLink formula={d20(ability.modifier)} label={label('Ability', key)} type="check">{signed(ability.modifier)}</RollLink></span>
+        <span class="modifier"><RollLink formula={d20(ability.modifier, penalty)} label={label('Ability', key)} type="check">{signed(ability.modifier)}</RollLink></span>
         <span class="score">{ability.value ?? 8}</span>
       </div>
     {/each}
@@ -32,15 +53,24 @@
     </div>
     <div class="stat box">
       <span class="label">{t('Common.Initiative')}</span>
-      <span class="value"><RollLink formula={d20(view.initiativeBonus)} label={t('Common.Initiative')} type="check">{signed(view.initiativeBonus)}</RollLink></span>
+      <span class="value"><RollLink formula={d20(view.initiativeBonus, penalty)} label={t('Common.Initiative')} type="check">{signed(view.initiativeBonus)}</RollLink></span>
     </div>
-    <div class="stat box">
+    <!-- the walking speed, less Exhaustion's and too heavy armor's; the other speeds under it -->
+    <div class="stat box speed" class:reduced={exhausted || tooHeavy}>
       <span class="label">{t('Common.Speed')}</span>
       <span class="value">{speed} <small>ft.</small></span>
+      {#if exhausted || tooHeavy}
+        <small class="stat-note">{[exhausted ? tf('Character.ExhaustionSpeed', { speed: exhausted }) : '', tooHeavy ? t('Character.HeavyArmorSpeed') : ''].filter(Boolean).join(' · ')}</small>
+      {/if}
+      {#if otherSpeeds.length || species?.speed?.hover || species?.speed?.other}
+        <small class="stat-note">{[...otherSpeeds, species?.speed?.hover ? label('Movement', 'hover') : '', species?.speed?.other].filter(Boolean).join(', ')}</small>
+      {/if}
     </div>
-    <div class="stat box armor-class">
+    <!-- marked when the equipped armor or shield isn't one the character is trained with -->
+    <div class="stat box armor-class" class:untrained title={untrained ? t('Character.ArmorUntrained') : undefined}>
       <span class="label">{t('Common.ArmorClass')}</span>
       <span class="value">{view.ac ?? 10}</span>
+      {#if untrained}<small class="stat-note">{t('Character.ArmorUntrainedShort')}</small>{/if}
     </div>
     <!-- current / maximum, then temporary; plain numbers written where they stand -->
     <div class="stat box hit-points">
@@ -52,8 +82,10 @@
         </label>
         <span class="slash" aria-hidden="true">/</span>
         <label>
-          <input type="number" min="0" aria-label={t('Character.Maximum')} use:EP.field={{ store: character, path: 'data.hp.maximum' }}>
-          <span class="label">{t('Character.Maximum')}</span>
+          <!-- the stored maximum; the average from the classes as its placeholder, and as a hint
+               when the stored one differs (Constitution changed) -->
+          <input type="number" min="0" placeholder={average ? String(average) : undefined} aria-label={t('Character.Maximum')} use:EP.field={{ store: character, path: 'data.hp.maximum' }}>
+          <span class="label" title={average && storedMaximum !== undefined && storedMaximum !== average ? tf('Character.AverageHint', { average }) : undefined}>{t('Character.Maximum')}{#if average && storedMaximum !== undefined && storedMaximum !== null && storedMaximum !== average}{' '}<small class="average">({average})</small>{/if}</span>
         </label>
         <label class="temporary">
           <input type="number" min="0" placeholder="—" aria-label={t('Character.TemporaryHP')} use:EP.field={{ store: character, path: 'data.hp.temporary' }}>

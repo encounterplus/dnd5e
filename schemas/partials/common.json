@@ -45,11 +45,13 @@
     "modifiers": ["Modifier"]
   },
 
-  // a spell an item, a species trait or a feat lets the character cast, as
+  // a spell an item, a species trait, a feat or a class feature lets the character cast, as
   // forms/partials/granted-spell.json writes it: a copy of the spell's values, as a character's
   // spells keep them, and what casting it takes. charges: the item's charges it spends (Wand of
-  // Fireballs: 1); limitedUse: uses of its own (1/Long Rest); minLevel: the character level it
-  // needs (a Tiefling's Darkness: 5). saveDC and attackBonus when the source fixes them (an
+  // Fireballs: 1); limitedUse: uses of its own (1/Long Rest; by class level for a class
+  // feature's: Favored Enemy); minLevel: the level it needs, the character's (a Tiefling's
+  // Darkness: 5), the class's for a class feature's spell. castWith: only its own uses (Mystic
+  // Arcanum) or only spell slots; unset, both for a leveled spell that isn't an item's. saveDC and attackBonus when the source fixes them (an
   // item's "save DC 15"), else ability when it names one, else the character's spellcasting.
   // upcastCharges: the item's charges each level above the spell's costs (Wand of Fireballs: 1),
   // up to maxLevel (Staff of Healing: 4). consumes: casting it uses up one of the item (a Spell
@@ -64,6 +66,7 @@
     "consumes": "boolean",
     "limitedUse": "LimitedUse",
     "minLevel": { "type": "integer", "min": 1, "max": 20 },
+    "castWith": "GrantedSpellCast",
     "upcastCharges": { "type": "integer", "min": 0 },
     "maxLevel": { "type": "integer", "min": 1, "max": 9 },
     "saveDC": { "type": "integer", "min": 0 },
@@ -88,7 +91,10 @@
     "damageType": "Damage",
     "healing": "string",
     "higherLevelDamage": "string",
-    "higherLevelHealing": "string"
+    "higherLevelHealing": "string",
+    "extraDamage": "string",
+    "extraDamageType": "Damage",
+    "higherLevelExtraDamage": "string"
   },
 
   // a use limit: how many, how many spent, and what brings them back. maxUsesFormula, when set,
@@ -132,6 +138,7 @@
   // usesFrom: the name of the action whose uses it spends, usesCost of them (Divine Spark spends
   // one of Channel Divinity's), looked for in the same class first. scaleByLevel: the value of
   // @scale in its formulas, the last step reached (the class level for a class feature's action).
+  // extraDamage: a second part of another type, extraDamageType.
   // roll: dice it rolls that are neither damage nor healing (Bardic Inspiration's 1d@{scale}).
   // restAction: the rest it's used in (Arcane Recovery: shortRest), listed in the sheet's Rest panel.
   // An item's action: charges, the item's charges each use spends (Wand of Paralysis: 1);
@@ -149,6 +156,9 @@
     "damage": "string",
     "damageType": "Damage",
     "damageTypes": ["Damage"],
+    // a second damage part of another type (a Flame Tongue's fire)
+    "extraDamage": "string",
+    "extraDamageType": "Damage",
     "healing": "string",
     "selfHealing": "boolean",
     "roll": "string",
@@ -198,6 +208,11 @@
     "text": "text",
     // the actions it grants (a Fighter's Second Wind)
     "actions": ["Action"],
+    // the spells it grants (Favored Enemy's Hunter's Mark), cast with the class's ability
+    "spells": ["GrantedSpell"],
+    // the level of the spell the player picks for it (Mystic Arcanum: 6): the sheet's Add Spell
+    // adds it to spells, castable only with its own use
+    "spellChoice": "SpellLevel",
     // a choice (Divine Order: Protector or Thaumaturge): only the chosen option counts
     "options": ["TraitOption"],
     "multipleChoice": "boolean"

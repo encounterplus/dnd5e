@@ -76,14 +76,19 @@ export function ownCastOptions(spell: Record<string, any>, data: CharacterData, 
 /**
  * How the character can cast a granted spell: with its item's charges (each level above the
  * spell's costs `upcastCharges` more, up to `maxLevel`), with its free use, or at will; a species
- * trait's or a feat's leveled spell also with spell slots, as the SRD has it for every one of them.
+ * trait's, a feat's or a class feature's leveled spell also with spell slots, as the SRD has it for
+ * every one of them. `castWith` narrows that: `uses`, only its own uses, never a slot (Mystic
+ * Arcanum); `slots`, only spell slots (an always-prepared spell with no free casts).
  * A spell that `consumes` its item (a Spell Scroll) uses one of it up whichever way it's cast, and
  * can't be cast once none is left.
  */
 export function grantedCastOptions(spell: Record<string, any>, data: CharacterData): CastOption[] {
   const level = Number(spell.level ?? 0) || 0
   const options: CastOption[] = []
-  if (spell.charges && spell.sourcePath) {
+  const slotsOnly = spell.castWith === 'slots' && level > 0 && !spell.sourcePath
+  if (slotsOnly) {
+    // no free cast of its own: the slots below
+  } else if (spell.charges && spell.sourcePath) {
     const left = itemChargesLeft(spell)
     const top = spell.upcastCharges ? Math.max(level, Math.min(9, spell.maxLevel ?? 9)) : level
     for (let at = level; at <= top; at++) {
@@ -104,7 +109,7 @@ export function grantedCastOptions(spell: Record<string, any>, data: CharacterDa
   } else {
     options.push({ id: 'atWill', level, label: t('Character.AtWill') })
   }
-  if (!spell.sourcePath && level > 0) options.push(...slotOptions(level, data))
+  if (!spell.sourcePath && level > 0 && spell.castWith !== 'uses') options.push(...slotOptions(level, data))
   if (!consumesItem(spell)) return options
   const quantity = itemQuantity(spell)
   return options.map((option) => option.id === 'atWill'
@@ -113,11 +118,12 @@ export function grantedCastOptions(spell: Record<string, any>, data: CharacterDa
 }
 
 /**
- * What a spell does when cast at `castLevel`: its damage and healing with their variables filled
- * in (@{cantripDice}, @abilityModifier: the spellcasting ability's) and the dice of each level above
- * the spell's added; the attack bonus for a spell attack, the DC for a save.
+ * What a spell does when cast at `castLevel`: its damage (and its extra part of another type) and
+ * healing with their variables filled in (@{cantripDice}, @abilityModifier: the spellcasting
+ * ability's) and the dice of each level above the spell's added; the attack bonus for a spell
+ * attack, the DC for a save; what the attack roll loses (`penalty`, Exhaustion's).
  */
-export function spellEffect(spell: Record<string, any>, castLevel: number, values: { attack?: number, dc?: number | string, abilityModifier?: number, cantripDice?: number }): Effect {
+export function spellEffect(spell: Record<string, any>, castLevel: number, values: { attack?: number, dc?: number | string, abilityModifier?: number, cantripDice?: number, penalty?: number }): Effect {
   const steps = Math.max(0, castLevel - (Number(spell.level ?? 0) || 0))
   const variables = { cantripDice: values.cantripDice ?? 1, abilityModifier: values.abilityModifier ?? 0 }
   return {
@@ -127,8 +133,11 @@ export function spellEffect(spell: Record<string, any>, castLevel: number, value
     saveAbility: spell.saveAbility,
     damage: atLevel(rollFormula(spell.damage, variables), spell.higherLevelDamage, steps),
     damageType: spell.damageType,
+    extraDamage: atLevel(rollFormula(spell.extraDamage, variables), spell.higherLevelExtraDamage, steps),
+    extraDamageType: spell.extraDamageType,
     healing: atLevel(rollFormula(spell.healing, variables), spell.higherLevelHealing, steps),
-    concentration: spell.durationType === 'concentration'
+    concentration: spell.durationType === 'concentration',
+    penalty: values.penalty
   }
 }
 

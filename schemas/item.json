@@ -34,6 +34,13 @@
     // no attack among the character's actions while it's equipped (its attack is one of its own
     // actions, or it's carried ready but never attacked with); missing means the attack is listed
     "hideAttack": "boolean",
+    // damage of another type each hit adds (Flame Tongue: 2d6 fire, while it's alight)
+    "extraDamage": "string",
+    "extraDamageType": "Damage",
+    // a tool's or musical instrument's ability (Thieves' Tools: Dexterity): its checks are
+    // ability checks with it; a group (Artisan's Tools) has none until the character's copy names
+    // its tool's
+    "toolAbility": "Ability",
     // the most charges the item holds, and how it regains them ("1d6 + 4 daily at dawn"); an item
     // whose charges are rolled when it's found (Luck Blade: 1d3) has none until they're entered
     "charges": { "type": "integer", "min": 0 },

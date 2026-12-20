@@ -150,6 +150,44 @@
             },
           ]
         },
+        // what the transform works out with: initiative proficiency (Alert), the ability
+        // Unarmored Defense adds, the Unarmed Strike's absence (Martial Arts). Modifiers set them too
+        {
+          "type": "group",
+          "fields": [
+            {
+              "title": "Character.InitiativeProficiency",
+              "type": "picker",
+              "attribute": "data.initiativeProficiency",
+              "attributeType": "ProficiencyLevel"
+            },
+            {
+              "title": "Character.UnarmoredDefense",
+              "type": "picker",
+              "attribute": "data.unarmoredDefense",
+              "attributeType": "Ability"
+            },
+            {
+              "title": "Character.HideUnarmedStrike",
+              "type": "toggle",
+              "attribute": "data.hideUnarmedStrike"
+            }
+          ]
+        },
+        // the character's own bonuses (a blessing, a curse, a lasting spell's effect): modifiers
+        // the transform gathers when their scope is global; the sheet's Features tab turns them on and off
+        {
+          "title": "Character.Bonuses",
+          "type": "group",
+          "fields": [
+            {
+              "title": "Common.Modifiers",
+              "detail": "Character.BonusesDetail",
+              "type": "modifiers",
+              "attribute": "data.bonuses.modifiers"
+            }
+          ]
+        },
         {
           "title": "Actions",
           "type": "list",
@@ -285,6 +323,12 @@
               "attribute": "data.weaponProficiencies",
               "attributeType": "Weapon"
             },
+            // named weapons ("Longswords"); a single weapon is the item's Proficient
+            {
+              "title": "Character.WeaponsOther",
+              "type": "text",
+              "attribute": "data.weaponProficienciesOther"
+            },
             {
               "title": "Tools",
               "type": "multiPicker",
@@ -297,6 +341,49 @@
               "attribute": "data.languages",
               "attributeType": "Language"
             },
+            {
+              "title": "Character.LanguagesOther",
+              "type": "text",
+              "attribute": "data.languagesOther"
+            },
+          ]
+        },
+        // resistances, immunities and vulnerabilities, entered by hand (a modifier can't add to a
+        // list): a species trait's or an item's, Rage's while raging in Other
+        {
+          "type": "group",
+          "title": "Character.Defenses",
+          "fields": [
+            {
+              "title": "Monster.DamageResistances",
+              "type": "multiPicker",
+              "attribute": "data.damageResistances",
+              "attributeType": "Damage"
+            },
+            {
+              "title": "Monster.DamageImmunities",
+              "type": "multiPicker",
+              "attribute": "data.damageImmunities",
+              "attributeType": "Damage"
+            },
+            {
+              "title": "Monster.DamageVulnerabilities",
+              "type": "multiPicker",
+              "attribute": "data.damageVulnerabilities",
+              "attributeType": "Damage"
+            },
+            {
+              "title": "Monster.ConditionImmunities",
+              "type": "multiPicker",
+              "attribute": "data.conditionImmunities",
+              "attributeType": "Rule",
+              "filter": "type == 'condition'"
+            },
+            {
+              "title": "Character.DefensesOther",
+              "type": "text",
+              "attribute": "data.defensesOther"
+            }
           ]
         },
       ]

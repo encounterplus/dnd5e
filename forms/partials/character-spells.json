@@ -120,7 +120,10 @@
           "damageType": "data.damageType",
           "healing": "data.healing",
           "higherLevelDamage": "data.higherLevelDamage",
-          "higherLevelHealing": "data.higherLevelHealing"
+          "higherLevelHealing": "data.higherLevelHealing",
+          "extraDamage": "data.extraDamage",
+          "extraDamageType": "data.extraDamageType",
+          "higherLevelExtraDamage": "data.higherLevelExtraDamage"
         },
         // as config.json's Spell collection detail
         "itemDetail": "{% if level > 0 %}{{'Common.Level'|l}} {{level}} {{school|map: 'SpellSchool'}}{% else %}{{school|map: 'SpellSchool'}} {{'SpellLevel.Cantrip'|l}}{% endif %}"

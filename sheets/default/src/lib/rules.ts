@@ -4,6 +4,7 @@
 // passives, uses) it reads from the view.
 
 import type { Ability, CharacterData, ProficiencyLevel, Skill } from '../../../../cache/schemas/character'
+import type { CharacterSnapshot } from './character'
 
 export const abilities: Ability[] = ['str', 'dex', 'con', 'int', 'wis', 'cha']
 
@@ -26,10 +27,41 @@ export function signed(value: number | undefined) {
   return number < 0 ? `−${-number}` : `+${number}`
 }
 
-/** A d20 roll with a bonus, `1d20+3`. */
-export function d20(bonus: number | undefined) {
-  const number = Number(bonus ?? 0) || 0
+/**
+ * A d20 roll with a bonus, `1d20+3`, less a `penalty` to every D20 Test (Exhaustion's,
+ * `testPenalty`): the bonus shown stays as it is, the roll takes the penalty.
+ */
+export function d20(bonus: number | undefined, penalty = 0) {
+  const number = (Number(bonus ?? 0) || 0) - (Number(penalty) || 0)
   return number ? `1d20${number < 0 ? '-' : '+'}${Math.abs(number)}` : '1d20'
+}
+
+// EXHAUSTION
+
+/**
+ * Whether the character plays by the 2014 rules: its ruleset is `5e` (the view's, which falls
+ * back to the system's setting). Anything else, none included, is the 2024 rules (SRD 5.2.1).
+ */
+export function rules2014(snapshot: CharacterSnapshot) {
+  return (snapshot.view.attributes as Record<string, unknown> | undefined)?.ruleset === '5e'
+}
+
+/** The Exhaustion level, 0–6. */
+export function exhaustionLevel(snapshot: CharacterSnapshot) {
+  return Math.max(0, Math.min(6, Number(snapshot.model.data.exhaustion) || 0))
+}
+
+/**
+ * What every D20 Test the sheet rolls loses (SRD 5.2.1 Exhaustion: 2 × the level): checks, saves,
+ * attacks, initiative and death saves. None under the 2014 rules, whose levels give disadvantage.
+ */
+export function testPenalty(snapshot: CharacterSnapshot) {
+  return rules2014(snapshot) ? 0 : exhaustionLevel(snapshot) * 2
+}
+
+/** The Speed lost to Exhaustion (2024: 5 ft. × the level); none under the 2014 rules. */
+export function speedPenalty(snapshot: CharacterSnapshot) {
+  return rules2014(snapshot) ? 0 : exhaustionLevel(snapshot) * 5
 }
 
 /** The next proficiency a mark's click gives: none, proficient, expertise, half, none. */
@@ -235,13 +267,13 @@ export function naturalD20(roll: EPRoll | null | undefined) {
 type Draft = CharacterData
 
 /**
- * Healing up to the maximum (none stored: no limit, rather than none at all); any healing at 0
- * hit points clears the death saves.
+ * Healing up to the maximum: the stored one, else `average` (the transform's, worked out from the
+ * classes), else no limit rather than none at all; any healing at 0 hit points clears the death saves.
  */
-export function heal(data: Draft, amount: number) {
+export function heal(data: Draft, amount: number, average?: number) {
   data.hp ??= {}
   const current = (data.hp.current ?? 0) + amount
-  const maximum = data.hp.maximum ?? 0
+  const maximum = data.hp.maximum ?? average ?? 0
   data.hp.current = maximum > 0 ? Math.min(current, maximum) : current
   delete data.deathSaves
 }
@@ -300,12 +332,13 @@ export function shortRest(data: Draft) {
 }
 
 /**
- * A Long Rest: all hit points and Hit Point Dice, every spell slot and use, one level of
- * Exhaustion less, temporary hit points and death saves gone.
+ * A Long Rest: all hit points (the stored maximum, else `average`, the transform's) and Hit Point
+ * Dice, every spell slot and use, one level of Exhaustion less, temporary hit points and death
+ * saves gone.
  */
-export function longRest(data: Draft) {
+export function longRest(data: Draft, average?: number) {
   data.hp ??= {}
-  data.hp.current = data.hp.maximum ?? data.hp.current ?? 0
+  data.hp.current = data.hp.maximum ?? average ?? data.hp.current ?? 0
   delete data.hp.temporary
   delete data.deathSaves
   for (const slots of Object.values(data.spellSlots ?? {})) {
@@ -317,6 +350,45 @@ export function longRest(data: Draft) {
   }
   if (data.exhaustion) data.exhaustion -= 1
   resetUses(data, 'long')
+}
+
+// DEATH SAVES
+
+export type DeathSave = 'success' | 'failure' | 'twoFailures' | 'regain'
+
+/**
+ * A Death Saving Throw's result on the saves (SRD 5.2.1): a natural 20 regains 1 Hit Point (which
+ * clears them), a natural 1 is two failures, 10 or more a success, less a failure; at most 3 of each.
+ */
+export function deathSave(data: Draft, natural: number | undefined, total: number): DeathSave {
+  if (natural === 20) {
+    data.hp ??= {}
+    data.hp.current = Math.max(data.hp.current ?? 0, 0)
+    heal(data, 1)
+    return 'regain'
+  }
+  data.deathSaves ??= {}
+  const saves = data.deathSaves
+  if (natural === 1) {
+    saves.failures = Math.min(3, (saves.failures ?? 0) + 2)
+    return 'twoFailures'
+  }
+  if (total >= 10) {
+    saves.successes = Math.min(3, (saves.successes ?? 0) + 1)
+    return 'success'
+  }
+  saves.failures = Math.min(3, (saves.failures ?? 0) + 1)
+  return 'failure'
+}
+
+// CARRYING
+
+/** Carrying Capacity's factor by size (SRD 5.2.1 Rules Glossary): Strength × 15 lb. for Small and Medium. */
+const carryFactor: Record<string, number> = { T: 7.5, S: 15, M: 15, L: 30, H: 60, G: 120, C: 120 }
+
+/** The weight in pounds the character can carry, by its Strength score and size (Medium when it has none). */
+export function carryingCapacity(strength: number, size?: string) {
+  return strength * (carryFactor[size ?? 'M'] ?? 15)
 }
 
 // CONCENTRATION
