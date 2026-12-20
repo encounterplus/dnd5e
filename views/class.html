@@ -49,6 +49,9 @@
 
   {% if data.spellcasting.levels %}
   <h2>{{'Class.SpellcastingRules'|l}}</h2>
+  {% if data.spellcasting.ability or data.spellcasting.multiclass %}
+  <p>{% if data.spellcasting.ability %}<strong>{{'Trait.SpellcastingAbility'|l}}.</strong> {{data.spellcasting.ability|map: 'Ability'}}{% endif %}{% if data.spellcasting.ability and data.spellcasting.multiclass %}<br>{% endif %}{% if data.spellcasting.multiclass %}<strong>{{'Class.SpellcastingMulticlass'|l}}.</strong> {{data.spellcasting.multiclass|map: 'SpellcastingMulticlass'}}{% endif %}</p>
+  {% endif %}
   <div class="table-responsive">
   <table class="spell-slots">
     <thead>

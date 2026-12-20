@@ -1,0 +1,95 @@
+// one class level's row of a spellcasting table (schemas/partials/common.json SpellcastingLevel):
+// the class form's Spellcasting levels and a character's class copy (character-class.json)
+{
+  "sections": [
+    {
+      "type": "group",
+      "fields": [
+        {
+          "title": "Class.CantripsKnown",
+          "type": "number",
+          "attribute": "cantrips",
+        },
+        {
+          "title": "Class.SpellsKnown",
+          "type": "number",
+          "attribute": "spells",
+        },
+      ]
+    },
+    {
+      "type": "group",
+      "title": "Class.SpellSlots",
+      "fields": [
+        {
+          "type": "hStack",
+          "fields": [
+            {
+              "title": "1st",
+              "placeholder": "—",
+              "alignment": "top",
+              "type": "number",
+              "attribute": "spellSlots.1"
+            },
+            {
+              "title": "2nd",
+              "placeholder": "—",
+              "alignment": "top",
+              "type": "number",
+              "attribute": "spellSlots.2"
+            },
+            {
+              "title": "3rd",
+              "placeholder": "—",
+              "alignment": "top",
+              "type": "number",
+              "attribute": "spellSlots.3"
+            },
+            {
+              "title": "4th",
+              "placeholder": "—",
+              "alignment": "top",
+              "type": "number",
+              "attribute": "spellSlots.4"
+            },
+            {
+              "title": "5th",
+              "placeholder": "—",
+              "alignment": "top",
+              "type": "number",
+              "attribute": "spellSlots.5"
+            },
+            {
+              "title": "6th",
+              "placeholder": "—",
+              "alignment": "top",
+              "type": "number",
+              "attribute": "spellSlots.6"
+            },
+            {
+              "title": "7th",
+              "placeholder": "—",
+              "alignment": "top",
+              "type": "number",
+              "attribute": "spellSlots.7"
+            },
+            {
+              "title": "8th",
+              "placeholder": "—",
+              "alignment": "top",
+              "type": "number",
+              "attribute": "spellSlots.8"
+            },
+            {
+              "title": "9th",
+              "placeholder": "—",
+              "alignment": "top",
+              "type": "number",
+              "attribute": "spellSlots.9"
+            }
+          ]
+        },
+      ]
+    },
+  ]
+}

@@ -92,9 +92,10 @@
         "entries": ["Feature"]
       }
     },
-    // hd and spellcastingAbility: copied from the class (data.hd, data.spellcasting.ability),
-    // filled in by migrations/0.9.18.js on older copies; hitDiceSpent: the sheet's, spent on
-    // short rests and regained on a long one
+    // hd, spellcastingAbility, prepareSpells and the spellcasting keys: copied from the class
+    // (data.hd, data.spellcasting.*), filled in by migrations/0.9.18.js on older copies;
+    // castSpells: the form's, which turns casting off (or on, without an ability); hitDiceSpent:
+    // the sheet's, spent on short rests and regained on a long one
     "classes": [{
       "ref": "Class",
       "properties": {
@@ -106,7 +107,11 @@
         "features": ["ClassFeature"],
         "castSpells": "boolean",
         "prepareSpells": "boolean",
-        "spellcastingAbility": "Ability"
+        "spellcastingAbility": "Ability",
+        // the class's spellcasting.multiclass and spellcasting.levels: the transform works out
+        // the spell slots from them (SPELL SLOTS)
+        "spellcastingMulticlass": "SpellcastingMulticlass",
+        "spellcastingLevels": ["SpellcastingLevel"]
       }
     }],
     "feats": [{
@@ -198,7 +203,9 @@
       "tree": true
     },
 
-    // SPELLS: slots by level, keys "1"–"9" as forms/partials/character-spells.json writes them
+    // SPELLS: slots by level, keys "1"–"9" as forms/partials/character-spells.json writes them.
+    // available and pactMagic's available and level are overrides: the transform works them out
+    // from the classes (SPELL SLOTS), and a stored number replaces that, level by level
     "spellSlots": { "map": "Slots" },
     "pactMagic": {
       "properties": {

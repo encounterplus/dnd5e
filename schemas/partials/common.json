@@ -1,6 +1,15 @@
 // Definitions shared by every dnd5e schema. Written with the character schema in mind too:
 // Speed, Senses, Activation, Feature and Modifier are what its sheet will reuse.
 {
+  // one class level's row of a class's spellcasting table: cantrips known, spells prepared, and
+  // the spell slots by slot level, keys "1"–"9" as forms/partials/spellcasting-level.json writes
+  // them. A Pact Magic class's row has one key: its slot level, with its number of slots
+  "SpellcastingLevel": {
+    "cantrips": { "type": "integer", "min": 0 },
+    "spells": { "type": "integer", "min": 0 },
+    "spellSlots": { "map": { "type": "integer", "min": 0 } }
+  },
+
   // a named block of text: background entries, vehicle traits and actions
   "Feature": {
     "name": "string",

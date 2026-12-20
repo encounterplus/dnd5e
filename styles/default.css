@@ -2176,6 +2176,19 @@ main:is(#class, #subclass) {
     transform: none;
   }
 
+  /* the class a spell is cast with, under its name, when there is more than one casting class:
+     as small as the damage type menu */
+  &.spells .spell-class {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    margin: 0.2rem 0 0;
+    padding: 0.1rem 1.8rem 0.1rem 0.4rem;
+    background-position: center right 0.4rem;
+    font-size: 0.7857rem;
+  }
+
   /* an item's Move menu and remove button, on one line */
   &.items .row-actions {
     display: flex;

@@ -75,7 +75,31 @@
   const castable = (spell: any) => !Number(spell.level ?? 0) || spell.prepared || spell.alwaysPrepared || !casterOf(spell)?.prepareSpells
 
   const levels = [1, 2, 3, 4, 5, 6, 7, 8, 9]
-  const slotLevels = $derived(levels.filter((level) => (data.spellSlots?.[level]?.available ?? 0) > 0))
+
+  // the slots: how many from the view (the transform works them out from the classes, a number
+  // the form stores replaces one), how many are spent from the model, which the pips write
+  const worked = $derived<Record<string, number>>((snapshot.view.spellSlotTable as any) ?? {})
+  const slotData = $derived.by(() => {
+    const view = snapshot.view.data as any
+    const spellSlots: Record<string, { available: number, used: number }> = {}
+    for (const level of levels) {
+      spellSlots[level] = { available: Number(view.spellSlots?.[level]?.available ?? 0) || 0, used: data.spellSlots?.[level]?.used ?? 0 }
+    }
+    const pactMagic = {
+      available: Number(view.pactMagic?.available ?? 0) || 0,
+      level: Number(view.pactMagic?.level ?? 0) || undefined,
+      used: data.pactMagic?.used ?? 0
+    }
+    return { ...data, spellSlots, pactMagic }
+  })
+  const slotLevels = $derived(levels.filter((level) => slotData.spellSlots[level].available > 0))
+
+  /** Sets the class a spell is cast with (its source, as the form's), or none: the first class. */
+  function setClass(path: string, event: Event) {
+    const value = (event.currentTarget as HTMLSelectElement).value
+    if (value) character.set(`${path}.source`, value).catch(() => {})
+    else character.remove(`${path}.source`).catch(() => {})
+  }
 
   /** The spells by level, cantrips first; each with the index it is stored at. */
   const groups = $derived.by(() => {
@@ -155,37 +179,38 @@
   {/each}
 
   {#if editing}
-    <!-- what the classes give; the form's Spell Slots -->
+    <!-- the form's Spell Slots: a number replaces what the classes give, shown when left empty -->
     <div class="slot-editor">
       {#each levels as level}
         <label>
           <span class="label">{ordinal(level)}</span>
-          <input type="number" min="0" placeholder="—" use:EP.field={{ store: character, path: `data.spellSlots.${level}.available` }}>
+          <input type="number" min="0" placeholder={String(worked[level] || '—')} use:EP.field={{ store: character, path: `data.spellSlots.${level}.available` }}>
         </label>
       {/each}
       <label>
         <span class="label">{t('Character.PactMagic')}</span>
-        <input type="number" min="0" placeholder="—" use:EP.field={{ store: character, path: 'data.pactMagic.available' }}>
+        <input type="number" min="0" placeholder={String(worked.pact || '—')} use:EP.field={{ store: character, path: 'data.pactMagic.available' }}>
       </label>
       <label>
         <span class="label">{t('Character.PactLevel')}</span>
-        <input type="number" min="1" max="9" placeholder="—" use:EP.field={{ store: character, path: 'data.pactMagic.level' }}>
+        <input type="number" min="1" max="9" placeholder={String(worked.pactLevel || '—')} use:EP.field={{ store: character, path: 'data.pactMagic.level' }}>
       </label>
     </div>
-  {:else if slotLevels.length || data.pactMagic?.available}
+  {:else if slotLevels.length || slotData.pactMagic.available}
     <div class="slots">
       {#each slotLevels as level}
-        {@const slots = data.spellSlots?.[level] ?? {}}
+        {@const slots = slotData.spellSlots[level]}
         <div class="slot-level">
           <span class="label">{ordinal(level)}</span>
-          <Pips value={slots.used} boxes={slots.available ?? 0} shape="square" label={levelTitle(level)}
+          <Pips value={slots.used} boxes={slots.available} shape="square" label={levelTitle(level)}
             onchange={(count) => set(character, `data.spellSlots.${level}.used`, count)} />
         </div>
       {/each}
-      {#if data.pactMagic?.available}
+      {#if slotData.pactMagic.available}
+        {@const pact = slotData.pactMagic}
         <div class="slot-level">
-          <span class="label">{t('Character.PactMagic')}{data.pactMagic.level ? ` (${ordinal(data.pactMagic.level)})` : ''}</span>
-          <Pips value={data.pactMagic.used} boxes={data.pactMagic.available} shape="square" label={t('Character.PactMagic')}
+          <span class="label">{t('Character.PactMagic')}{pact.level ? ` (${ordinal(pact.level)})` : ''}</span>
+          <Pips value={pact.used} boxes={pact.available} shape="square" label={t('Character.PactMagic')}
             onchange={(count) => set(character, 'data.pactMagic.used', count)} />
         </div>
       {/if}
@@ -240,7 +265,20 @@
                   <div class="name-line">
                     <div>
                       <strong><Reference entry={spell} /></strong>
-                      <small>{properties(spell.school ? label('SpellSchool', spell.school) : '', spell.durationType === 'concentration' ? t('SpellDuration.Concentration') : '', spell.ritual ? t('Spell.Ritual') : '', spell.source)}</small>
+                      <small>{properties(spell.school ? label('SpellSchool', spell.school) : '', spell.durationType === 'concentration' ? t('SpellDuration.Concentration') : '', spell.ritual ? t('Spell.Ritual') : '', casters.length > 1 ? '' : spell.source)}</small>
+                      <!-- with more than one casting class, the class it's cast with: its ability, attack,
+                           DC and whether it's prepared; none set is the first class, as it reads -->
+                      {#if casters.length > 1}
+                        {@const spellClass = spell.source || casters[0].name}
+                        <select class="spell-class" aria-label={tf('Character.SpellClassOf', { name: spell.name ?? '' })} value={spellClass} onchange={(event) => setClass(path, event)}>
+                          {#each casters as caster, at (at)}
+                            <option value={caster.name}>{caster.name}</option>
+                          {/each}
+                          {#if !casters.some((caster) => caster.name === spellClass)}
+                            <option value={spellClass}>{spellClass}</option>
+                          {/if}
+                        </select>
+                      {/if}
                     </div>
                     {#if expandable}
                       <ExpandToggle {open} name={spell.name} ontoggle={() => opened.toggle(path)} />
@@ -253,7 +291,7 @@
                 <td>{@render effectCell(base)}</td>
                 <td class="narrow">
                   {#if castable(spell)}
-                    <CastButton name={spell.name ?? ''} options={ownCastOptions(spell, data)}
+                    <CastButton name={spell.name ?? ''} options={ownCastOptions(spell, slotData)}
                       oncast={(option: CastOption) => cast(character, option, ownEffect(spell, option.level))} />
                   {/if}
                 </td>
@@ -325,7 +363,7 @@
                   {/if}
                 </td>
                 <td class="narrow">
-                  <CastButton name={spell.name ?? ''} options={grantedCastOptions(spell, data)}
+                  <CastButton name={spell.name ?? ''} options={grantedCastOptions(spell, slotData)}
                     oncast={(option: CastOption) => cast(character, option, grantedEffect(spell, option.level))} />
                 </td>
                 <!-- a species trait's or a feat's spell can go (Magic Initiate's picks); an item's is the item's -->

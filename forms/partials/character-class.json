@@ -74,7 +74,26 @@
           "attribute": "spellcastingAbility",
           "attributeType": "Ability"
         },
+        // copied from the class: the transform works out the spell slots from them
+        {
+          "title": "Class.SpellcastingMulticlass",
+          "type": "picker",
+          "attribute": "spellcastingMulticlass",
+          "attributeType": "SpellcastingMulticlass"
+        },
       ]
+    },
+    {
+      "type": "list",
+      "title": "Class.SpellcastingLevels",
+      "attribute": "spellcastingLevels",
+      "custom": {
+        "itemTitle": "{{array.counter|ordinal}} level",
+      },
+      "form": {
+        "title": "Spellcasting {{array.counter|ordinal}} level",
+        "partial": "spellcasting-level"
+      }
     },
     {
       "type": "group",

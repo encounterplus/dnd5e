@@ -131,10 +131,11 @@
       ],
     },
     {
-      // compute class spell attack and DC
+      // compute class spell attack and DC: a class casts once it has a spellcasting ability (the
+      // library's classes have one), unless the form turns Cast Spells off; or when it's on
       "spellCasters": {
         "attribute": "data.classes",
-        "filter": "castSpells == true",
+        "filter": "castSpells == true or (castSpells == nil and spellcastingAbility != nil)",
         "map": {
           "spellAttack": "#{{data.abilities[self.spellcastingAbility].modifier|default: 0}} + {{data.proficiencyBonus|default: 0}} + {{data.spellAttackBonus|default: 0}}",
           "spellDC": "#8 + {{data.abilities[self.spellcastingAbility].modifier|default: 0}} + {{data.proficiencyBonus|default: 0}} + {{data.spellDCBonus|default: 0}}",
@@ -240,6 +241,77 @@
           "limitedUse.maxUses": "{% if self.limitedUse.maxUsesFormula %}#{{self.limitedUse.maxUsesFormula|formula}}{% endif %}"
         }
       }
+    },
+    // SPELL SLOTS, from the casting classes' copies: each class's own table (spellcastingLevels,
+    // one row per class level, spellSlots by slot level) and how it counts toward the Multiclass
+    // Spellcaster table (spellcastingMulticlass: full, half rounded down, halfUp, third, pact).
+    // With one class that has slots at its level, its own row; with more, the multiclass table
+    // (types.json MulticlassSpellSlots1–9) at the sum of their counted levels. A class without a
+    // table counts by its multiclass key alone. Pact Magic is apart: a pact class's row holds one
+    // slot level and its count. What the form stores replaces the worked-out values, level by level
+    {
+      "slotCasters": {
+        "attribute": "data.classes",
+        "filter": "(castSpells == true or (castSpells == nil and spellcastingAbility != nil)) and spellcastingMulticlass != 'pact'",
+        "map": {
+          "hasTable": "{% if self.spellcastingLevels %}yes{% endif %}",
+          "rowTotal": "#0{% for row in self.spellcastingLevels %}{% if forloop.counter == self.level %}{% for key, value in row.spellSlots %} + {{value|default: 0}}{% endfor %}{% endif %}{% endfor %}",
+          "row1": "#0{% for row in self.spellcastingLevels %}{% if forloop.counter == self.level %} + {{row.spellSlots.1|default: 0}}{% endif %}{% endfor %}",
+          "row2": "#0{% for row in self.spellcastingLevels %}{% if forloop.counter == self.level %} + {{row.spellSlots.2|default: 0}}{% endif %}{% endfor %}",
+          "row3": "#0{% for row in self.spellcastingLevels %}{% if forloop.counter == self.level %} + {{row.spellSlots.3|default: 0}}{% endif %}{% endfor %}",
+          "row4": "#0{% for row in self.spellcastingLevels %}{% if forloop.counter == self.level %} + {{row.spellSlots.4|default: 0}}{% endif %}{% endfor %}",
+          "row5": "#0{% for row in self.spellcastingLevels %}{% if forloop.counter == self.level %} + {{row.spellSlots.5|default: 0}}{% endif %}{% endfor %}",
+          "row6": "#0{% for row in self.spellcastingLevels %}{% if forloop.counter == self.level %} + {{row.spellSlots.6|default: 0}}{% endif %}{% endfor %}",
+          "row7": "#0{% for row in self.spellcastingLevels %}{% if forloop.counter == self.level %} + {{row.spellSlots.7|default: 0}}{% endif %}{% endfor %}",
+          "row8": "#0{% for row in self.spellcastingLevels %}{% if forloop.counter == self.level %} + {{row.spellSlots.8|default: 0}}{% endif %}{% endfor %}",
+          "row9": "#0{% for row in self.spellcastingLevels %}{% if forloop.counter == self.level %} + {{row.spellSlots.9|default: 0}}{% endif %}{% endfor %}",
+          "multiclassLevel": "#{% if self.spellcastingMulticlass == 'full' %}{{self.level|default: 1}}{% elif self.spellcastingMulticlass == 'half' %}floor({{self.level|default: 1}} / 2){% elif self.spellcastingMulticlass == 'halfUp' %}floor(({{self.level|default: 1}} + 1) / 2){% elif self.spellcastingMulticlass == 'third' %}floor({{self.level|default: 1}} / 3){% else %}0{% endif %}"
+        }
+      },
+      "pactCasters": {
+        "attribute": "data.classes",
+        "filter": "(castSpells == true or (castSpells == nil and spellcastingAbility != nil)) and spellcastingMulticlass == 'pact'",
+        "map": {
+          "slots": "#0{% for row in self.spellcastingLevels %}{% if forloop.counter == self.level %}{% for key, value in row.spellSlots %} + {{value|default: 0}}{% endfor %}{% endif %}{% endfor %}",
+          "slotLevel": "#max(0, 0{% for row in self.spellcastingLevels %}{% if forloop.counter == self.level %}{% for key, value in row.spellSlots %}{% if value %}, {{key}}{% endif %}{% endfor %}{% endif %}{% endfor %})"
+        }
+      }
+    },
+    {
+      // the classes that have slots at their level (a 2014 Paladin has none at level 1), those of
+      // them with a table of their own, and the level the multiclass table is read at
+      "spellSlotTable.casters": "#0{% for caster in slotCasters %} + {% if caster.hasTable %}min(1, {{caster.rowTotal}}){% else %}min(1, {{caster.multiclassLevel}}){% endif %}{% endfor %}",
+      "spellSlotTable.tableCasters": "#0{% for caster in slotCasters %}{% if caster.hasTable %} + min(1, {{caster.rowTotal}}){% endif %}{% endfor %}",
+      "spellSlotTable.level": "#min(20, 0{% for caster in slotCasters %} + {{caster.multiclassLevel}}{% endfor %})",
+      "spellSlotTable.pact": "#0{% for caster in pactCasters %} + {{caster.slots}}{% endfor %}",
+      "spellSlotTable.pactLevel": "#max(0, 0{% for caster in pactCasters %}, {{caster.slotLevel}}{% endfor %})"
+    },
+    {
+      // one caster with a table of its own: its row (the others' rows are empty); else the table,
+      // whose keys are all numbers, so valueMap looks them up by the level as a number (never text)
+      "spellSlotTable.1": "#{% if spellSlotTable.casters == 1 and spellSlotTable.tableCasters == 1 %}0{% for caster in slotCasters %} + {{caster.row1}}{% endfor %}{% elif spellSlotTable.casters > 0 %}{{spellSlotTable.level|valueMap: 'MulticlassSpellSlots1'|default: 0}}{% else %}0{% endif %}",
+      "spellSlotTable.2": "#{% if spellSlotTable.casters == 1 and spellSlotTable.tableCasters == 1 %}0{% for caster in slotCasters %} + {{caster.row2}}{% endfor %}{% elif spellSlotTable.casters > 0 %}{{spellSlotTable.level|valueMap: 'MulticlassSpellSlots2'|default: 0}}{% else %}0{% endif %}",
+      "spellSlotTable.3": "#{% if spellSlotTable.casters == 1 and spellSlotTable.tableCasters == 1 %}0{% for caster in slotCasters %} + {{caster.row3}}{% endfor %}{% elif spellSlotTable.casters > 0 %}{{spellSlotTable.level|valueMap: 'MulticlassSpellSlots3'|default: 0}}{% else %}0{% endif %}",
+      "spellSlotTable.4": "#{% if spellSlotTable.casters == 1 and spellSlotTable.tableCasters == 1 %}0{% for caster in slotCasters %} + {{caster.row4}}{% endfor %}{% elif spellSlotTable.casters > 0 %}{{spellSlotTable.level|valueMap: 'MulticlassSpellSlots4'|default: 0}}{% else %}0{% endif %}",
+      "spellSlotTable.5": "#{% if spellSlotTable.casters == 1 and spellSlotTable.tableCasters == 1 %}0{% for caster in slotCasters %} + {{caster.row5}}{% endfor %}{% elif spellSlotTable.casters > 0 %}{{spellSlotTable.level|valueMap: 'MulticlassSpellSlots5'|default: 0}}{% else %}0{% endif %}",
+      "spellSlotTable.6": "#{% if spellSlotTable.casters == 1 and spellSlotTable.tableCasters == 1 %}0{% for caster in slotCasters %} + {{caster.row6}}{% endfor %}{% elif spellSlotTable.casters > 0 %}{{spellSlotTable.level|valueMap: 'MulticlassSpellSlots6'|default: 0}}{% else %}0{% endif %}",
+      "spellSlotTable.7": "#{% if spellSlotTable.casters == 1 and spellSlotTable.tableCasters == 1 %}0{% for caster in slotCasters %} + {{caster.row7}}{% endfor %}{% elif spellSlotTable.casters > 0 %}{{spellSlotTable.level|valueMap: 'MulticlassSpellSlots7'|default: 0}}{% else %}0{% endif %}",
+      "spellSlotTable.8": "#{% if spellSlotTable.casters == 1 and spellSlotTable.tableCasters == 1 %}0{% for caster in slotCasters %} + {{caster.row8}}{% endfor %}{% elif spellSlotTable.casters > 0 %}{{spellSlotTable.level|valueMap: 'MulticlassSpellSlots8'|default: 0}}{% else %}0{% endif %}",
+      "spellSlotTable.9": "#{% if spellSlotTable.casters == 1 and spellSlotTable.tableCasters == 1 %}0{% for caster in slotCasters %} + {{caster.row9}}{% endfor %}{% elif spellSlotTable.casters > 0 %}{{spellSlotTable.level|valueMap: 'MulticlassSpellSlots9'|default: 0}}{% else %}0{% endif %}"
+    },
+    {
+      // the slots the sheet and the card read: the form's number where it has one
+      "data.spellSlots.1.available": "#{% if data.spellSlots.1.available %}{{data.spellSlots.1.available}}{% else %}{{spellSlotTable.1}}{% endif %}",
+      "data.spellSlots.2.available": "#{% if data.spellSlots.2.available %}{{data.spellSlots.2.available}}{% else %}{{spellSlotTable.2}}{% endif %}",
+      "data.spellSlots.3.available": "#{% if data.spellSlots.3.available %}{{data.spellSlots.3.available}}{% else %}{{spellSlotTable.3}}{% endif %}",
+      "data.spellSlots.4.available": "#{% if data.spellSlots.4.available %}{{data.spellSlots.4.available}}{% else %}{{spellSlotTable.4}}{% endif %}",
+      "data.spellSlots.5.available": "#{% if data.spellSlots.5.available %}{{data.spellSlots.5.available}}{% else %}{{spellSlotTable.5}}{% endif %}",
+      "data.spellSlots.6.available": "#{% if data.spellSlots.6.available %}{{data.spellSlots.6.available}}{% else %}{{spellSlotTable.6}}{% endif %}",
+      "data.spellSlots.7.available": "#{% if data.spellSlots.7.available %}{{data.spellSlots.7.available}}{% else %}{{spellSlotTable.7}}{% endif %}",
+      "data.spellSlots.8.available": "#{% if data.spellSlots.8.available %}{{data.spellSlots.8.available}}{% else %}{{spellSlotTable.8}}{% endif %}",
+      "data.spellSlots.9.available": "#{% if data.spellSlots.9.available %}{{data.spellSlots.9.available}}{% else %}{{spellSlotTable.9}}{% endif %}",
+      "data.pactMagic.available": "#{% if data.pactMagic.available %}{{data.pactMagic.available}}{% else %}{{spellSlotTable.pact}}{% endif %}",
+      "data.pactMagic.level": "#{% if data.pactMagic.level %}{{data.pactMagic.level}}{% else %}{{spellSlotTable.pactLevel}}{% endif %}"
     },
     {
       // custom spellbook organization
@@ -484,6 +556,8 @@
       "featSpells": {},
       "featOptionSpells": {},
       "classFeatureOptionSpells": {},
+      "slotCasters": {},
+      "pactCasters": {},
       "data.spells": {},
       // "data.items": {},
       // "data.actions": {},

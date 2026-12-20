@@ -109,7 +109,12 @@ function fillClass(cls) {
   var changed = false
 
   if (fillKey(cls, "hd", source.hd)) changed = true
-  if (fillKey(cls, "spellcastingAbility", source.spellcasting && source.spellcasting.ability)) changed = true
+  var spellcasting = source.spellcasting || {}
+  if (fillKey(cls, "spellcastingAbility", spellcasting.ability)) changed = true
+  // what the transform works out the spell slots from, and whether the class prepares its spells
+  if (fillKey(cls, "prepareSpells", spellcasting.prepareSpells)) changed = true
+  if (fillKey(cls, "spellcastingMulticlass", spellcasting.multiclass)) changed = true
+  if (spellcasting.levels && spellcasting.levels.length && fillKey(cls, "spellcastingLevels", spellcasting.levels)) changed = true
   if (fillGranted(cls.features, source.features, "actions")) changed = true
   if (fillGranted(cls.features, source.features, "options")) changed = true
   return changed

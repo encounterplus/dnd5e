@@ -59,10 +59,13 @@
           "attributeType": "Class",
           "custom": {
             "itemDetail": "{{level|ordinal|default: '1st'}} level",
-            // the copy keeps the class's hit die and spellcasting ability (schemas/character.json)
+            // the copy keeps the class's hit die and spellcasting (schemas/character.json)
             "map": {
               "hd": "data.hd",
-              "spellcastingAbility": "data.spellcasting.ability"
+              "spellcastingAbility": "data.spellcasting.ability",
+              "prepareSpells": "data.spellcasting.prepareSpells",
+              "spellcastingMulticlass": "data.spellcasting.multiclass",
+              "spellcastingLevels": "data.spellcasting.levels"
             },
           },
           "form": {

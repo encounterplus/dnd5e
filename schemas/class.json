@@ -18,15 +18,12 @@
       "properties": {
         "ability": "Ability",
         "ritualCaster": "boolean",
+        // the class's spells must be prepared to be cast (the sheet's Prepared column)
+        "prepareSpells": "boolean",
+        // how its levels count toward the Multiclass Spellcaster table (pact: Pact Magic, apart)
+        "multiclass": "SpellcastingMulticlass",
         // one entry per class level, the first is level 1
-        "levels": [{
-          "properties": {
-            "cantrips": { "type": "integer", "min": 0 },
-            "spells": { "type": "integer", "min": 0 },
-            // keys "1"–"9", as the form writes them (not the SpellSlotLevel keys)
-            "spellSlots": { "map": { "type": "integer", "min": 0 } }
-          }
-        }]
+        "levels": ["SpellcastingLevel"]
       }
     },
     "features": ["ClassFeature"]
