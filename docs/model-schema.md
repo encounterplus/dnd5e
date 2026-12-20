@@ -1,0 +1,246 @@
+# D&D 5E model schema
+
+A high-level overview of how the `dnd5e` system models its entities: what each type stores, how the types fit together, and where derived values come from. The schema files are the full reference. This page explains the ideas behind them.
+
+| File | What it holds |
+| --- | --- |
+| `entities.json` | The entity types, their labels and collections |
+| `schemas/<label>.json` | The data each type stores. The app checks every save against it |
+| `schemas/partials/common.json` | Shared types: `Action`, `GrantedSpell`, `Trait`, `ClassFeature`, `Modifier` and others |
+| `types.json` | Enumerations and their labels (`Ability`, `Skill`, `Damage`, `ItemType`…) and lookup tables (`ProficiencyBonus`, `MulticlassSpellSlots1`–`9`) |
+| `collections.json` | Lists that are not `types.json` sets, such as challenge ratings |
+| `views/transforms/*.json` | Values derived for display (`character.json`, `monster.json`) |
+| `migrations/` | Scripts that reshape stored data between versions |
+
+## The entity envelope
+
+Every entity has the same outer shape. The system's schema only describes what goes in `data`.
+
+```jsonc
+{
+  "id": "0e0525f4-…",
+  "name": "Cloak of Invisibility",
+  "descr": "Markdown description…",
+  "sources": [{ "name": "SRD-521" }],
+  "attributes": { "ruleset": "5.5e" },   // "5e" (2014) or "5.5e" (2024)
+  "modifiers": [ /* Modifier */ ],        // optional: bonuses the entity gives
+  "data": { /* the type's schema */ }
+}
+```
+
+`attributes.ruleset` records which rules an entry was written for. Monsters use it to choose their stat block. On characters, the sheet uses it for rules that changed between editions, such as Exhaustion. If an entry has no ruleset, the system's default setting applies.
+
+## Entity types
+
+| Type | Label | Schema | Notes |
+| --- | --- | --- | --- |
+| Character | `character` | `character.json` | The player character. Has the largest schema and a transform, see below |
+| Monster | `monster` | `monster.json` | Stat block data: AC and HP as text, abilities, defenses, features by kind (`traits`, `actions`, `bonusActions`, `reactions`, `legendaryActions`, `mythicActions`) |
+| NPC | `npc` | extends Monster | Same data as a monster, neutral role in the tracker |
+| Spell | `spell` | `spell.json` | Level 0–9, school, casting time, range, area, components, duration, and its effect: attack or save, damage, healing, higher-level dice |
+| Item | `item` | `item.json` | One schema for every item type. Weapons, armor, tools, containers and magic items fill in different keys |
+| Feat | `feat` | `feat.json` | Category, prerequisite, and the actions, spells and choices it grants |
+| Background | `background` | `background.json` | Ability scores, feat, skills, tools, languages, equipment |
+| Species | `species` | `species.json` | Creature type, size, speed, traits |
+| Race | `race` | extends Species | The 2014 name. Kept for old data |
+| Class | `class` | `class.json` | Hit die, proficiencies, spellcasting table, features by level |
+| Subclass | `subclass` | `subclass.json` | Parent class name and features |
+| Vehicle | `vehicle` | `vehicle.json` | Ships and other vehicles: stations (hull, controls, movement, weapons) |
+| Rule | `rule` | none | Text only: conditions, actions, glossary entries |
+| Table | `table` | none | Random tables |
+
+## Library entries and character copies
+
+This is the most important idea in the model. **A character holds copies, not references.**
+
+When a species, background, class, feat, item or spell is added to a character, its values are copied into the character's data. After that, the copy belongs to the character. It can be edited freely, and nothing reads the library entry again: no view, the sheet and the transform all read the copy.
+
+```
+Library                       Character
+───────                       ─────────
+Item "Longsword"   ──copy──▶  data.items[]    { name, ref, dmg1, dmgType, properties, … ,
+                                                quantity, equipped, attuned, proficiency }
+Spell "Fireball"   ──copy──▶  data.spells[]   { name, ref, level, damage, … , prepared, source }
+Class "Wizard"     ──copy──▶  data.classes[]  { name, ref, level, hd, features, spellcastingLevels, … }
+```
+
+This has several consequences:
+
+- **Homebrew works the same way as the SRD.** A copy only needs the right keys. No code tests content names.
+- **Changes to the library don't reach existing characters.** That is deliberate: a character sheet should not change because a module was updated.
+- **Three places must agree on the copied keys:** the copy's `properties` in `schemas/character.json`, the form's `custom.map` (`forms/character.json` and its item and spell partials), and the sheet's `copyKeys` (`sheets/default/src/lib/library.ts`). A key added later needs a migration that fills it in on existing copies.
+- **Each copy also has keys of its own** that the library entry never has, such as an item's `quantity`, `equipped`, `attuned`, `proficiency` and `mastered`, a spell's `prepared` and `source`, or a class's `level`, `subclass` and `hitDiceSpent`.
+
+## Shared building blocks
+
+Most game mechanics are expressed through a few shared types from `schemas/partials/common.json`. The same types are used on library entries and on the character's copies.
+
+### Action
+
+`Action` is anything a character can do that has a cost, a roll or limited uses. Examples are a weapon attack, Second Wind, a Dragonborn's Breath Weapon, Channel Divinity, or a potion's effect.
+
+| Group | Keys |
+| --- | --- |
+| Identity | `name`, `descr`, `reference`, `activation` (time, unit, reaction trigger), `range` |
+| Attack | `attackType` (melee or ranged), `attack` (a formula), `ability`, `proficiency` |
+| Save | `savingThrow` (DC as a number or formula), `saveAbility` |
+| Effect | `damage`, `damageType`, `damageTypes` (a player choice), `extraDamage`, `extraDamageType`, `healing`, `selfHealing`, `roll` (other dice) |
+| Uses | `limitedUse`, `usesFrom` and `usesCost` (spends another action's pool), `scaleByLevel` (`@scale`), `minLevel` |
+| Item cost | `charges` (item charges per use), `consumes` (uses up one of the item) |
+| Rests | `restAction` (used from the Rest panel: Arcane Recovery) |
+
+Formulas use variables that the transform and the sheet fill in: `@abilityModifier`, `@proficiency`, `@classLevel`, `@scale`, `@{cantripDice}`, and paths into the character's data such as `@data.abilities.wis.modifier`.
+
+```jsonc
+// Fighter's Second Wind, as the SRD module stores it on the class feature
+{
+  "name": "Second Wind",
+  "healing": "1d10 + @classLevel",
+  "selfHealing": true,
+  "activation": { "time": 1, "unit": "bonusAction" },
+  "limitedUse": {
+    "maxUses": 2,
+    "maxUsesByLevel": [{ "level": 1, "uses": 2 }, { "level": 4, "uses": 3 }, { "level": 10, "uses": 4 }],
+    "resetOn": "longRest",
+    "shortRestRegain": 1
+  }
+}
+```
+
+### LimitedUse
+
+`LimitedUse` describes a pool of uses and how rests restore it.
+
+- `maxUses` is a fixed number. It can be replaced by `maxUsesFormula` (`@data.proficiencyBonus`) or `maxUsesByLevel` (steps by class or character level).
+- `numberUsed` is how many uses are spent.
+- `resetOn` is `longRest`, `shortRest`, `dawn` or `other`.
+- `shortRestRegain` is how many uses of a Long Rest pool a Short Rest restores (Channel Divinity: 1).
+- `shortRestFromLevel` is the level from which a Short Rest restores all uses (Bardic Inspiration: 5).
+
+### GrantedSpell
+
+`GrantedSpell` is a spell that an item, species trait, feat or class feature lets the character cast. It is a copy of the spell's values plus what casting it costs:
+
+- `charges`, `upcastCharges` and `maxLevel` are the item's charges (Wand of Fireballs).
+- `limitedUse` gives the spell uses of its own (1 per Long Rest).
+- `castWith` restricts casting to `uses` only (Mystic Arcanum) or `slots` only (always-prepared spells).
+- `consumes` means casting uses up the item (Spell Scroll).
+- `minLevel` is the level the spell needs.
+- `saveDC`, `attackBonus` or `ability` are used when the source fixes them. Otherwise the character's spellcasting applies.
+
+### Trait, TraitOption and ClassFeature
+
+- **`Trait`** is a species trait. It has text, and can grant `actions`, `spells` and `options`.
+- **`ClassFeature`** is a class or subclass feature. It has a `level`, `modifiers`, `actions`, `spells`, `options`, and optionally a `spellChoice`, which is the level of a spell the player picks (Mystic Arcanum).
+- **`TraitOption`** is one option of a choice. Examples are an Elf's lineage, a Cleric's Divine Order, or Metamagic. Only options marked `chosen` count: their actions, spells and modifiers join the parent's. With `multipleChoice` on the parent, several options can be chosen.
+
+Feats have the same `actions`, `spells`, `options` and `multipleChoice` keys as traits.
+
+### Modifier
+
+`Modifier` is a rule that changes another value on the character. Examples are a Ring of Protection's +1 AC, a Belt of Giant Strength setting Strength to 21, or the Archery fighting style's +2 to ranged attacks.
+
+```jsonc
+{ "name": "Ring of Protection", "mode": "add", "attribute": "data.ac", "value": "1", "scope": "global" }
+```
+
+| Key | Meaning |
+| --- | --- |
+| `mode` | `add`, `multiply`, `override` (text and booleans), `upgrade` (at least), `downgrade` (at most), `custom` |
+| `attribute` | The path it changes. Prefix with `r/` for a pattern, and anchor short paths: `r/^data\\.ac$` |
+| `value` | A number, text, or a formula of the character's data: `max(1, @data.abilities.cha.modifier)` |
+| `scope` | Only `global` modifiers apply to the character |
+| `enabled` | Whether the modifier is on |
+
+Modifiers can't add entries to a list, so defenses (resistances, immunities) are entered by hand.
+
+## The character
+
+`schemas/character.json` declares only what a player or GM writes. Everything the rules can work out is derived by the transform (next section). The data is grouped like this:
+
+| Group | Keys |
+| --- | --- |
+| Progress | `xp.current`. The level is the sum of class levels |
+| Hit points | `hp.current`, `hp.maximum`, `hp.temporary` |
+| Overrides | `ac`, `initiativeBonus`, `proficiencyBonus`, `passivePerception`, `passiveInvestigation`, `passiveInsight`, plus `initiativeProficiency`, `unarmoredDefense`, `hideUnarmedStrike` |
+| Origin (copies) | `species` (or the older `race`), `background`, `classes[]`, `feats[]` |
+| Abilities and skills | `abilities.<str…cha>`: `base`, `otherBonus`, `value` (override), `savingThrow`. `skills.<skill>`: `proficiency`, `bonus`, `otherBonus`, `ability`. `senses` |
+| Proficiencies | `armorProficiencies`, `weaponProficiencies`, `toolProficiencies` (free text), `languages`, plus free-text `languagesOther` and `weaponProficienciesOther` |
+| Defenses | `damageResistances`, `damageImmunities`, `damageVulnerabilities`, `conditionImmunities`, `defensesOther` |
+| Own bonuses | `bonuses.modifiers`: blessings, curses, lasting spell effects |
+| Actions | `actions[]`: the character's own actions. The transform adds granted ones |
+| Inventory | `currency` (cp, sp, ep, gp, pp) and `items[]`: a flat list. Container contents point at their container through `parentId` |
+| Spells | `spellSlots.<1–9>` (`available`, `used`), `pactMagic` (`available`, `used`, `level`), `spells[]` (copies with `prepared`, `alwaysPrepared`, `source`, `castOnlyAsRitual`, `limitedUse`) |
+| Play state | `inspiration`, `exhaustion` (0–6), `deathSaves` (successes, failures), `concentrating`, `concentration` |
+| Story | `player`, `alignment`, `appearance`, `personality` (traits, ideals, bonds, flaws), `backstory`, `allies` |
+
+### Proficiency levels
+
+- Skills, saving throws and initiative use `ProficiencyLevel`: `half`, `proficient` or `expertise`. No value means not proficient.
+- Weapons and tools use `WeaponProficiency` on the item copy: `proficient` or `notProficient`. No value means the character's proficiency lists decide.
+
+### Items: own bonuses and character bonuses
+
+An item can carry two kinds of bonus:
+
+- **A bonus to the item itself is data on the item.** A +1 weapon has `attackBonus: 1` and `damageBonus: 1`. A +1 armor has `acBonus: 1`, while `ac` stays the armor table's value.
+- **A bonus to the character is a modifier on the item.** A Ring of Protection has modifiers to `data.ac` and to each saving throw.
+
+Both count only while the item is in use: not inside a container, equipped (no `equipped` value counts as equipped), and attuned if it needs attunement. The exception is an item's actions and spells that consume it, such as a potion. Those count wherever the item is carried.
+
+### Classes and spellcasting
+
+A class entry's `spellcasting` holds:
+
+- `ability`
+- `prepareSpells`
+- `ritualCaster`
+- `multiclass`: how its levels count toward the multiclass spell slot table (`full`, `half`, `halfUp`, `third`, `pact`)
+- `levels`: one row per class level with cantrips, prepared spells and slots by level
+
+The copy on the character keeps these as `spellcastingAbility`, `prepareSpells`, `ritualCaster`, `spellcastingMulticlass` and `spellcastingLevels`. The transform works out the spell slots from them:
+
+- With one casting class, its own table applies.
+- With several, the Multiclass Spellcaster table applies.
+- Pact Magic is tracked separately.
+
+A number stored in `spellSlots.N.available` replaces the worked-out value. Clearing it brings the worked-out value back.
+
+## Derived values: the character transform
+
+`views/transforms/character.json` runs every time a character is shown. It builds a **view** of the character with the rules applied. The stored **model** is not changed. The view is what the GM card, the combat tracker and the sheet display.
+
+The transform:
+
+1. **Gathers modifiers** from class features, species, items in use, feats, chosen options and the character's own bonuses.
+2. **Works out the numbers:**
+   - level and proficiency bonus
+   - ability scores and modifiers
+   - saving throw and skill bonuses, and passive scores
+   - average hit points (`hpAverage`)
+   - senses and Armor Class (armor, shield, Unarmored Defense)
+   - initiative and carrying weight
+3. **Works out spellcasting:** the attack and save DC of each class, spell slots, the spells granted by items, traits, feats and features, and `cantripDice`.
+4. **Builds the action list:** attacks for equipped weapons (proficiency, finesse and range rules, magic bonuses, mastery), the Unarmed Strike, and the actions granted by items, traits, feats and class features once their level is reached. Formulas like `@{scale}d8` and uses like `maxUsesByLevel` are resolved here.
+5. **Adds a `sheet` block** with what the character sheet can't render itself: Markdown as HTML, the spell and item lists before the card's sections replace them, and class hit dice.
+
+A stored override always wins over a derived value. Examples are `ac`, `proficiencyBonus`, `hp.maximum`, an ability's `value`, and slot counts.
+
+## Monsters
+
+Monsters keep much of their data as text, because they mirror the printed stat block:
+
+- `ac` and `hp` are strings with the number first (`"17 (natural armor)"`). The transform reads the number into `data.armor` for the combat tracker.
+- Features are `MonsterFeature` entries (`name`, `usage` such as `"Recharge 5–6"`, `text`), grouped by kind.
+- `passivePerception` is stored only when it differs from 10 + the Wisdom modifier.
+
+`views/transforms/monster.json` fills in defaults, and `views/monster.html` picks the 2014 or 2024 stat block from `attributes.ruleset`.
+
+## Changing the schema
+
+dnd5e has shipped, so stored data must keep loading.
+
+- **Adding an optional key** needs no migration.
+- **Renaming or reshaping an existing key** needs a migration in `migrations/<version>.js`. For example, `0.9.13.js` moved `race` to `species`.
+- **Adding a key that copies should hold** needs a migration that fills it in on existing copies, like `0.9.18.js`. It also needs an update to the schema, the form's `custom.map` and the sheet's `copyKeys`.
+- The sheet's types come from the schema (`cache/schemas/character.d.ts`), so run `npm run check` in `sheets/default` after a change.

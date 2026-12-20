@@ -39,6 +39,8 @@ Alternatively, download `dnd5e.system` from the [latest release](https://github.
 | `migrations/` | Data migrations between versions |
 | `scripts/` | Build, release and localization scripts |
 
+For an overview of the data model and the character sheet, see [docs/model-schema.md](docs/model-schema.md) and [docs/character-sheet.md](docs/character-sheet.md).
+
 `rules/` (the SRD converted to Markdown, used as a reference while editing) and `cache/` (written by the app) are local only and not committed.
 
 ## Localization
