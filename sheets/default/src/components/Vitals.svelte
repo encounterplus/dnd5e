@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Character, CharacterSnapshot } from '../lib/character'
+  import { sheetList, type Character, type CharacterSnapshot } from '../lib/character'
   import { set } from '../lib/change'
   import { t, tf } from '../lib/labels'
   import Pips from '../lib/Pips.svelte'
@@ -9,11 +9,43 @@
 
   const data = $derived(snapshot.model.data)
   const dying = $derived((data.hp?.maximum ?? 0) > 0 && (data.hp?.current ?? 0) <= 0)
+
+  // each class's hit die (the transform's sheet.classes)
+  const classes = $derived(sheetList(snapshot, 'classes'))
+
+  // more dice than this are a number field rather than pips, as an action's uses
+  const manyDice = 10
 </script>
 
-<!-- the death saves and exhaustion; the hit points are with AC (Stats), the Hit Point Dice in the
-     Rest panel (components/Rest), where a Short Rest spends them -->
+<!-- the Hit Point Dice, the death saves and exhaustion; the hit points are with AC (Stats) -->
 <div class="sheet-vitals">
+  <!-- each class's Hit Point Dice, left of the most (3/5) and the spent ones ticked: a Short Rest spends them in the Rest panel
+       (components/Rest), and they're set here by hand for what else spends or changes them
+       (Lifedrinker) -->
+  <section class="box hit-dice">
+    <h3>{t('Class.HitDice')}</h3>
+    {#each data.classes ?? [] as entry, index}
+      {@const level = entry.level ?? 1}
+      {@const die = `d${classes[index]?.hitDie ?? 8}`}
+      {@const name = (data.classes?.length ?? 0) > 1 ? `${die} ${entry.name ?? ''}` : die}
+      <div class="track">
+        <span><span class="label">{die}</span> <span class="label uses-left">{level - Math.min(entry.hitDiceSpent ?? 0, level)}/{level}</span>{#if (data.classes?.length ?? 0) > 1} <small>{entry.name ?? ''}</small>{/if}</span>
+        {#if level > manyDice}
+          <span class="hit-dice-count">
+            <input type="number" class="uses-count" min="0" max={level} placeholder="0" aria-label={tf('Character.HitDiceSpentOf', { name })}
+              use:EP.field={{ store: character, path: `data.classes[${index}].hitDiceSpent` }}>
+            <small>{tf('Character.UsesOf', { count: level })}</small>
+          </span>
+        {:else}
+          <Pips value={entry.hitDiceSpent} boxes={level} label={tf('Character.HitDiceSpentOf', { name })}
+            onchange={(count) => set(character, `data.classes[${index}].hitDiceSpent`, count || null)} />
+        {/if}
+      </div>
+    {:else}
+      <p class="empty">{t('Character.NoClass')}</p>
+    {/each}
+  </section>
+
   <section class="box death-saves" class:dying>
     <h3><RollLink formula="1d20" label={t('Character.DeathSavingThrow')} type="save">{t('Character.DeathSaves')}</RollLink></h3>
     <div class="track">

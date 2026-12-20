@@ -778,6 +778,7 @@
   "Character.SharedWith": "shared with {name}",
   "Character.SharedWithCost": "shared with {name}, {count} per use",
   "Character.PerUse": "{count} per use",
+  "Character.HitDiceSpentOf": "{name} Hit Dice spent",
   "Character.PoolLeft": "{name}: {left} of {count} left",
   "Character.RollFailed": "Not rolled: {reason}",
   "Character.CastName": "Cast {name}",
