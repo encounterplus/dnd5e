@@ -1,13 +1,13 @@
 // Casting a spell from the Spells tab: what a cast can spend (a slot of the spell's level or
-// higher, Pact Magic, a granted spell's free use or its item's charges, nothing for a cantrip or a
-// ritual), spending it, and the card that follows with the rolls at the level it was cast at.
+// higher, Pact Magic, a granted spell's free use, its item's charges or the item itself (a Spell
+// Scroll), nothing for a cantrip or a ritual), spending it, and the card that follows with the rolls at the level it was cast at.
 
 import type { CharacterData } from '../../../../cache/schemas/character'
 import type { Character } from './character'
 import { ordinal, t, tf } from './labels'
-import { atLevel, rollFormula, startConcentration } from './rules'
+import { atLevel, itemChargesLeft, itemQuantity, rollFormula, startConcentration } from './rules'
 import { change } from './change'
-import { showCast, type Effect } from './rolls'
+import { consumesItem, showCast, useUpItem, type Effect } from './rolls'
 
 export interface CastOption {
   id: string
@@ -77,12 +77,14 @@ export function ownCastOptions(spell: Record<string, any>, data: CharacterData, 
  * How the character can cast a granted spell: with its item's charges (each level above the
  * spell's costs `upcastCharges` more, up to `maxLevel`), with its free use, or at will; a species
  * trait's or a feat's leveled spell also with spell slots, as the SRD has it for every one of them.
+ * A spell that `consumes` its item (a Spell Scroll) uses one of it up whichever way it's cast, and
+ * can't be cast once none is left.
  */
 export function grantedCastOptions(spell: Record<string, any>, data: CharacterData): CastOption[] {
   const level = Number(spell.level ?? 0) || 0
   const options: CastOption[] = []
   if (spell.charges && spell.sourcePath) {
-    const left = (spell.sourceCharges ?? 0) - (spell.sourceChargesUsed ?? 0)
+    const left = itemChargesLeft(spell)
     const top = spell.upcastCharges ? Math.max(level, Math.min(9, spell.maxLevel ?? 9)) : level
     for (let at = level; at <= top; at++) {
       const cost = spell.charges + (spell.upcastCharges ?? 0) * (at - level)
@@ -103,7 +105,11 @@ export function grantedCastOptions(spell: Record<string, any>, data: CharacterDa
     options.push({ id: 'atWill', level, label: t('Character.AtWill') })
   }
   if (!spell.sourcePath && level > 0) options.push(...slotOptions(level, data))
-  return options
+  if (!consumesItem(spell)) return options
+  const quantity = itemQuantity(spell)
+  return options.map((option) => option.id === 'atWill'
+    ? { ...option, id: 'consume', label: tf('Character.CastConsume', { left: quantity }), disabled: quantity < 1, spend: (character: Character) => useUpItem(character, spell) }
+    : { ...option, disabled: option.disabled || quantity < 1, spend: async (character: Character) => { await option.spend?.(character); await useUpItem(character, spell) } })
 }
 
 /**

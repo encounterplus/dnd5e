@@ -146,7 +146,9 @@
     },
     {
       // the spells the character's things grant (parents, as their actions below): items in use,
-      // with the item's path and charges, which casting spends; species traits and feats, and the
+      // with the item's path, charges and quantity, which casting spends (a spell that consumes
+      // its item counts wherever the item is carried, until none is left); species traits and
+      // feats, and the
       // chosen option of their choice, once the character's level reaches the spell's minLevel.
       // A trait's or feat's spell without an ability of its own takes the trait's or feat's
       // spellcastingAbility (an Elf's lineage: Intelligence, Wisdom or Charisma). source names
@@ -160,9 +162,26 @@
           "sourceKind": "item",
           "sourcePath": "{{self.parent.path}}",
           "sourceCharges": "#{{self.parent.charges|default: 0}}",
-          "sourceChargesUsed": "#{{self.parent.chargesUsed|default: 0}}"
+          "sourceChargesUsed": "#{{self.parent.chargesUsed|default: 0}}",
+          "sourceQuantity": "#{{self.parent.quantity|default: 1}}"
         },
-        "filter": "parent.parentId == nil and parent.equipped != false and (parent.attunement != true or parent.attuned == true)"
+        "filter": "(parent.attunement != true or parent.attuned == true) and (consumes != true or parent.quantity == nil or parent.quantity > 0) and ((parent.parentId == nil and parent.equipped != false) or consumes == true)"
+      },
+      // the actions items grant, gathered here since the ITEMS group below turns data.items into
+      // sections (merged into data.actions under ACTIONS): items in use, as the modifiers' filter
+      // above (an action that consumes its item counts wherever the item is carried, until none
+      // is left), with the item's path, charges and quantity, which Use spends
+      "itemActions": {
+        "attribute": "data.items.actions",
+        "parents": true,
+        "map": {
+          "source": "{{self.parent.name}}",
+          "sourcePath": "{{self.parent.path}}",
+          "sourceCharges": "#{{self.parent.charges|default: 0}}",
+          "sourceChargesUsed": "#{{self.parent.chargesUsed|default: 0}}",
+          "sourceQuantity": "#{{self.parent.quantity|default: 1}}"
+        },
+        "filter": "(parent.attunement != true or parent.attuned == true) and (consumes != true or parent.quantity == nil or parent.quantity > 0) and ((parent.parentId == nil and parent.equipped != false) or consumes == true)"
       },
       "traitSpells": {
         "attribute": "data.species.traits.spells",
@@ -402,15 +421,10 @@
     {
       // the actions the character's things grant, each with its source's name and its own path
       // (parents: the app gives each its real path and, for the map and filter, its parent):
-      // items in use (as the modifiers' filter above), class features the class has reached,
+      // items' (itemActions, gathered under the spells above, since data.items is sections by
+      // now), class features the class has reached,
       // species traits, feats. A class feature's actions also get the class level (@classLevel)
       // and the class's name (className: an action's usesFrom is looked for in its class first)
-      "itemActions": {
-        "attribute": "data.items.actions",
-        "parents": true,
-        "map": { "source": "{{self.parent.name}}" },
-        "filter": "parent.parentId == nil and parent.equipped != false and (parent.attunement != true or parent.attuned == true)"
-      },
       "classFeatureActions": {
         "attribute": "data.classes.features.actions",
         "parents": true,

@@ -772,6 +772,9 @@
   "Action.ScaleByLevel": "Scale by Level (@scale)",
   "Action.ScaleStep": "Scale from Level",
   "Action.ScaleValue": "Value",
+  "Action.ItemCost": "Item Cost",
+  "Action.Charges": "Item Charges per Use",
+  "Action.Consumes": "Uses Up the Item",
   "Common.NameHealing": "{name} Healing",
   "Common.Close": "Close",
   "Character.Choose": "Choose…",
@@ -818,5 +821,11 @@
   "Character.AttackTotal": "{total} to hit: the GM compares it with the target's Armor Class.",
   "Character.NaturalTwenty": "Natural 20: a critical hit.",
   "Character.NaturalOne": "Natural 1: a miss.",
-  "Character.CastCharge": "{level} level · 1 charge"
+  "Character.CastCharge": "{level} level · 1 charge",
+  "Character.CastConsume": "Uses it up · {left} left",
+  "Character.QuantityLeft": "{count} left",
+  "Character.ItemLeft": "{name}: {count} left",
+  "Character.NoChargesLeft": "Not enough charges left in {name}.",
+  "Character.NoneLeft": "No {name} left.",
+  "Character.Consumable": "Casting it uses up the item"
 }

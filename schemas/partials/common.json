@@ -52,13 +52,16 @@
   // needs (a Tiefling's Darkness: 5). saveDC and attackBonus when the source fixes them (an
   // item's "save DC 15"), else ability when it names one, else the character's spellcasting.
   // upcastCharges: the item's charges each level above the spell's costs (Wand of Fireballs: 1),
-  // up to maxLevel (Staff of Healing: 4). healing and the higher-level dice as a spell's
+  // up to maxLevel (Staff of Healing: 4). consumes: casting it uses up one of the item (a Spell
+  // Scroll), which is then listed wherever it's carried. healing and the higher-level dice as a
+  // spell's
   "GrantedSpell": {
     "name": "string",
     "reference": "url",
     "descr": "text",
     "level": "SpellLevel",
     "charges": { "type": "integer", "min": 0 },
+    "consumes": "boolean",
     "limitedUse": "LimitedUse",
     "minLevel": { "type": "integer", "min": 1, "max": 20 },
     "upcastCharges": { "type": "integer", "min": 0 },
@@ -130,7 +133,10 @@
   // one of Channel Divinity's), looked for in the same class first. scaleByLevel: the value of
   // @scale in its formulas, the last step reached (the class level for a class feature's action).
   // roll: dice it rolls that are neither damage nor healing (Bardic Inspiration's 1d@{scale}).
-  // restAction: the rest it's used in (Arcane Recovery: shortRest), listed in the sheet's Rest panel
+  // restAction: the rest it's used in (Arcane Recovery: shortRest), listed in the sheet's Rest panel.
+  // An item's action: charges, the item's charges each use spends (Wand of Paralysis: 1);
+  // consumes, a use uses up one of the item (a Potion of Healing, Alchemist's Fire), which is then
+  // listed wherever it's carried, in a container too
   "Action": {
     "name": "string",
     "descr": "text",
@@ -153,7 +159,9 @@
     "restAction": "limitedUseResetType",
     "usesFrom": "string",
     "usesCost": { "type": "integer", "min": 1 },
-    "scaleByLevel": ["ScaleStep"]
+    "scaleByLevel": ["ScaleStep"],
+    "charges": { "type": "integer", "min": 0 },
+    "consumes": "boolean"
   },
 
   // a monster trait or action, as forms/partials/monster-feature.json writes it.

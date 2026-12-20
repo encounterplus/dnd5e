@@ -6,7 +6,7 @@
   import { openedRows } from '../lib/opened.svelte'
   import { cast, grantedCastOptions, ownCastOptions, spellEffect, type CastOption } from '../lib/casting'
   import { rollAttack, type Effect } from '../lib/rolls'
-  import { d20, signed } from '../lib/rules'
+  import { d20, itemQuantity, signed } from '../lib/rules'
   import CastButton from '../lib/CastButton.svelte'
   import ExpandToggle from '../lib/ExpandToggle.svelte'
   import Markdown from '../lib/Markdown.svelte'
@@ -428,6 +428,9 @@
                     <Pips value={spell.limitedUse.numberUsed} boxes={spell.limitedUse.maxUses} label={t('Character.Uses')}
                       onchange={(count) => set(character, `${spell.path}.limitedUse.numberUsed`, count)} />
                     {#if spell.limitedUse.resetOn}<small>{label('limitedUseResetType', spell.limitedUse.resetOn)}</small>{/if}
+                  {:else if spell.consumes && spell.sourcePath}
+                    <!-- casting uses the item up (a Spell Scroll): how many are left -->
+                    <small title={t('Character.Consumable')}>{tf('Character.QuantityLeft', { count: itemQuantity(spell) })}</small>
                   {:else}
                     {t('Character.AtWill')}
                   {/if}

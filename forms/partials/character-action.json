@@ -194,6 +194,24 @@
         },
       ]
     },
+    // an item's action only: the item's charges each use spends (Wand of Paralysis: 1), and
+    // whether a use uses up one of the item (a potion); the sheet's Use spends them
+    {
+      "type": "group",
+      "title": "Action.ItemCost",
+      "fields": [
+        {
+          "title": "Action.Charges",
+          "type": "number",
+          "attribute": "charges",
+        },
+        {
+          "title": "Action.Consumes",
+          "type": "toggle",
+          "attribute": "consumes",
+        },
+      ]
+    },
     // uses that step up with the level: the class level for a class feature's action, else the
     // character level; the transform takes the last step reached (it replaces Uses)
     {

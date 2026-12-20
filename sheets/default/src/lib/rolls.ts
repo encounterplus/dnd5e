@@ -2,7 +2,8 @@
 // Outcome): an attack's total with its natural 20 or 1, then the damage as a roll of its own (the
 // 2024 rules roll damage on a hit, and a critical hit rolls its dice twice); a cast's save and
 // rolls at the level it was cast at; a self-healing action's hit points, added to the character's;
-// an action that spends another's uses (Divine Spark, Channel Divinity's), its save and rolls.
+// an action that spends something (another's uses: Divine Spark, Channel Divinity's; its item's
+// charges: Wand of Paralysis; its item: a potion), its save and rolls.
 
 import type { Character } from './character'
 import { change } from './change'
@@ -10,7 +11,7 @@ import { rollDice } from './dice'
 import { label, ordinal, t, tf } from './labels'
 import { during, report } from './notice.svelte'
 import { show, type OutcomeAction } from './outcome.svelte'
-import { criticalFormula, d20, heal, healingFormula, naturalD20, signed, usesLeft } from './rules'
+import { criticalFormula, d20, heal, healingFormula, itemChargesLeft, itemQuantity, naturalD20, signed, usesLeft } from './rules'
 
 /** What an action or a spell does, its formulas filled in: the rolls a card offers. */
 export interface Effect {
@@ -113,27 +114,71 @@ export function showCast(effect: Effect, level: number, ended?: string, ritual =
   show({ title: level ? tf('Character.CastAt', { name: effect.name, level: ordinal(level) }) : effect.name, lines, actions })
 }
 
+/** The item charges an action's use spends: its `charges`, when it comes from an item. */
+export function chargeCost(action: Record<string, any>) {
+  return action.sourcePath ? Math.max(0, Number(action.charges) || 0) : 0
+}
+
+/** Whether an action's or a granted spell's use uses up one of its item (a potion, a Spell Scroll). */
+export function consumesItem(entry: Record<string, any>) {
+  return !!(entry.consumes && entry.sourcePath)
+}
+
+/** Uses up one of the item an action or a granted spell comes from: its quantity, one when it has none, less one. */
+export async function useUpItem(character: Character, entry: Record<string, any>) {
+  await character.set(`${entry.sourcePath}.quantity`, Math.max(0, itemQuantity(entry) - 1)).catch(() => {})
+}
+
 /**
- * Spends an action's uses: `cost` of its pool's (usesFrom) when it has one, else one of its own
- * when it has uses. `false`, with a notice, when too few are left.
+ * Spends what an action's use costs: `cost` of its pool's uses (usesFrom) when it has one, else
+ * one of its own when it has uses; its item's charges (`charges`); one of its item (`consumes`).
+ * Nothing is spent, and `false` comes back with a notice, when any of them falls short.
  */
 async function spend(character: Character, action: Record<string, any>, pool?: Record<string, any>) {
   const name = action.name ?? ''
   const source = pool ?? (action.limitedUse?.maxUses ? action : undefined)
-  if (!source?.path) return true
   const cost = pool ? Math.max(1, Number(action.usesCost) || 1) : 1
-  if (usesLeft(source) < cost) {
+  const charges = chargeCost(action)
+  const consumes = consumesItem(action)
+  if (source?.path && usesLeft(source) < cost) {
     report(tf('Character.NoUsesLeft', { name: pool ? pool.name ?? name : name }))
     return false
   }
-  await character.increment(`${source.path}.limitedUse.numberUsed`, cost).catch(() => {})
+  if (charges && itemChargesLeft(action) < charges) {
+    report(tf('Character.NoChargesLeft', { name: action.source ?? name }))
+    return false
+  }
+  if (consumes && itemQuantity(action) < 1) {
+    report(tf('Character.NoneLeft', { name: action.source ?? name }))
+    return false
+  }
+  if (source?.path) await character.increment(`${source.path}.limitedUse.numberUsed`, cost).catch(() => {})
+  if (charges) await character.increment(`${action.sourcePath}.chargesUsed`, charges).catch(() => {})
+  if (consumes) await useUpItem(character, action)
   return true
 }
 
+/** What is left after a use: the pool's uses, the item's charges, how many of the item. */
+function leftLines(action: Record<string, any>, pool?: Record<string, any>) {
+  const lines: string[] = []
+  if (pool) {
+    const cost = Math.max(1, Number(action.usesCost) || 1)
+    lines.push(tf('Character.PoolLeft', { name: pool.name ?? '', left: Math.max(0, usesLeft(pool) - cost), count: pool.limitedUse?.maxUses ?? 0 }))
+  }
+  const charges = chargeCost(action)
+  if (charges) {
+    lines.push(tf('Character.PoolLeft', { name: action.source ?? '', left: Math.max(0, itemChargesLeft(action) - charges), count: action.sourceCharges ?? 0 }))
+  }
+  if (consumesItem(action)) {
+    lines.push(tf('Character.ItemLeft', { name: action.source ?? '', count: Math.max(0, itemQuantity(action) - 1) }))
+  }
+  return lines
+}
+
 /**
- * Uses a self-healing action (Second Wind): spends a use (of its pool, when it spends another
- * action's), rolls its healing and adds it to the character's hit points, and says how many came
- * back.
+ * Uses a self-healing action (Second Wind, a Potion of Healing): spends a use (of its pool, when
+ * it spends another action's), its item's charges or one of its item, rolls its healing and adds
+ * it to the character's hit points, and says how many came back.
  */
 export async function useSelfHealing(character: Character, action: Record<string, any>, pool?: Record<string, any>) {
   const name = action.name ?? ''
@@ -144,26 +189,32 @@ export async function useSelfHealing(character: Character, action: Record<string
   if (source.limitedUse?.maxUses && usesLeft(source) < cost) {
     return report(tf('Character.NoUsesLeft', { name: source.name ?? name }))
   }
+  const charges = chargeCost(action)
+  if (charges && itemChargesLeft(action) < charges) return report(tf('Character.NoChargesLeft', { name: action.source ?? name }))
+  if (consumesItem(action) && itemQuantity(action) < 1) return report(tf('Character.NoneLeft', { name: action.source ?? name }))
   const rolled = await roll(formula, tf('Common.NameHealing', { name }), 'heal')
   if (!rolled) return
   const amount = Math.max(rolled.result ?? 0, 0)
-  await spend(character, action, pool)
+  const lines = leftLines(action, pool)
+  if (!(await spend(character, action, pool))) return
   change(character, (draft) => heal(draft, amount))
-  show({ title: name, tone: 'heal', lines: [tf('Character.Regained', { amount })] })
+  show({ title: name, tone: 'heal', lines: [tf('Character.Regained', { amount }), ...lines] })
 }
 
 /**
- * Uses an action that spends another's uses (Divine Spark, Turn Undead: Channel Divinity's):
- * spends them, then shows its card with the save to make, the uses left, and its rolls.
+ * Uses an action that spends something: another's uses (Divine Spark, Turn Undead: Channel
+ * Divinity's), its item's charges (Wand of Paralysis) or one of its item (Alchemist's Fire), and
+ * its own uses with them. Spends them, then shows its card with the save to make, what is left,
+ * and its rolls.
  */
-export async function useAction(character: Character, action: Record<string, any>, effect: Effect, pool: Record<string, any>) {
+export async function useAction(character: Character, action: Record<string, any>, effect: Effect, pool?: Record<string, any>) {
+  const left = leftLines(action, pool)
   if (!(await spend(character, action, pool))) return
   const lines: string[] = []
   if (effect.saveAbility && effect.dc !== undefined && effect.dc !== null && effect.dc !== '') {
     lines.push(tf('Character.SaveLine', { dc: effect.dc, ability: label('Ability', effect.saveAbility) }))
   }
-  const cost = Math.max(1, Number(action.usesCost) || 1)
-  lines.push(tf('Character.PoolLeft', { name: pool.name ?? '', left: Math.max(0, usesLeft(pool) - cost), count: pool.limitedUse?.maxUses ?? 0 }))
+  lines.push(...left)
   const actions: OutcomeAction[] = []
   if (effect.attack !== undefined && effect.attack !== null) {
     actions.push({ label: tf('Character.AttackButton', { bonus: signed(effect.attack) }), run: () => rollAttack(effect) })

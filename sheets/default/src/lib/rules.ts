@@ -160,6 +160,17 @@ export function usesLeft(pool: Record<string, any>) {
   return Math.max(0, (Number(pool.limitedUse?.maxUses) || 0) - (Number(pool.limitedUse?.numberUsed) || 0))
 }
 
+/** The charges left in the item an action or a granted spell comes from (the transform's sourceCharges). */
+export function itemChargesLeft(entry: Record<string, any>) {
+  return Math.max(0, (Number(entry.sourceCharges) || 0) - (Number(entry.sourceChargesUsed) || 0))
+}
+
+/** How many of the item an action or a granted spell comes from are left: a copy without a quantity is one. */
+export function itemQuantity(entry: Record<string, any>) {
+  const quantity = entry.sourceQuantity
+  return quantity === undefined || quantity === null || quantity === '' ? 1 : Math.max(0, Number(quantity) || 0)
+}
+
 // DICE TERMS
 
 interface Term { sign: 1 | -1, count?: number, faces?: number, value?: number, text: string }

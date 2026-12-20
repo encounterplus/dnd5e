@@ -47,6 +47,12 @@
           "attribute": "maxLevel",
           "visibleIf": "{{upcastCharges}}"
         },
+        // casting it uses up one of the item (a Spell Scroll)
+        {
+          "title": "Action.Consumes",
+          "type": "toggle",
+          "attribute": "consumes"
+        },
         {
           "title": "Action.MaxUses",
           "type": "number",

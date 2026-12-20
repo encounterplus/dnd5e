@@ -2,8 +2,8 @@
   import type { Character, CharacterSnapshot } from '../lib/character'
   import { set } from '../lib/change'
   import { label, properties, t, tf } from '../lib/labels'
-  import { rollAttack, useAction, useSelfHealing, type Effect } from '../lib/rolls'
-  import { attackBonus, d20, damageFormula, healingFormula, otherRoll, poolOf, saveDC, signed, usesLeft } from '../lib/rules'
+  import { chargeCost, consumesItem, rollAttack, useAction, useSelfHealing, type Effect } from '../lib/rolls'
+  import { attackBonus, d20, damageFormula, healingFormula, itemChargesLeft, itemQuantity, otherRoll, poolOf, saveDC, signed, usesLeft } from '../lib/rules'
   import Markdown from '../lib/Markdown.svelte'
   import Pips from '../lib/Pips.svelte'
   import Reference from '../lib/Reference.svelte'
@@ -13,8 +13,9 @@
 
   // the transform's actions: the equipped weapons' attacks, the actions the character's items,
   // class features, species traits and feats grant (each with its source), then the character's
-  // own (data.actions). Each carries the path it's stored at, where its uses are written, and
-  // the character's data, which formulas can read (`@data.abilities.wis.modifier`)
+  // own (data.actions). Each carries the path it's stored at, where its uses are written (an
+  // item's action also its item's path, charges and quantity, which its Use spends), and the
+  // character's data, which formulas can read (`@data.abilities.wis.modifier`)
   const actions = $derived<any[]>((snapshot.view.data.actions ?? []).map((action: any) => ({ ...action, data: snapshot.view.data })))
 
   const groups = $derived([
@@ -25,7 +26,7 @@
   ].map((group) => ({
     ...group,
     entries: actions
-      .map((action) => ({ action, usable: !!(action.limitedUse?.maxUses && action.path && !action.weapon), pool: poolOf(action, actions) }))
+      .map((action) => ({ action, usable: !!(action.limitedUse?.maxUses && action.path && !action.weapon), pool: poolOf(action, actions), charges: chargeCost(action), consumes: consumesItem(action) }))
       .filter(({ action }) => {
         const unit = action.activation?.unit
         return group.units ? group.units.includes(unit) : !['action', 'bonusAction', 'reaction'].includes(unit)
@@ -34,6 +35,15 @@
 
   // more uses than this are a number field rather than pips
   const manyUses = 10
+
+  /** What an item's action shows of its item beside the source: the charges left and a use's cost, how many are left. */
+  function itemCost(action: any, charges: number, consumes: boolean) {
+    return properties(
+      charges ? tf('Character.ChargesShort', { left: itemChargesLeft(action), count: action.sourceCharges ?? 0 }) : '',
+      charges > 1 ? tf('Character.PerUse', { count: charges }) : '',
+      consumes ? tf('Character.QuantityLeft', { count: itemQuantity(action) }) : ''
+    )
+  }
 
   /** Whether an action's name or source already names the pool it spends (Channel Divinity: Divine Spark). */
   function names(action: any, pool: any): boolean {
@@ -116,18 +126,20 @@
           </tr>
         </thead>
         <!-- an action per tbody: its row and its description row, striped together -->
-        {#each group.entries as { action, usable, pool }}
+        {#each group.entries as { action, usable, pool, charges, consumes }}
           {@const effect = effectOf(action)}
           {@const bonus = effect.attack}
           {@const damage = effect.damage}
           {@const healing = effect.healing}
           {@const other = effect.roll}
           {@const choosing = !!action.damageTypes?.length && !!action.path}
+          <!-- Use spends what the action costs besides its own pips: another's uses, its item's charges, its item -->
+          {@const spends = !!pool || charges > 0 || consumes}
           <tbody>
             <tr>
               <td>
                 <strong><Reference entry={action} /></strong>
-                <small>{properties(action.attackType ? label('Attack', action.attackType) : '', action.weapon ? t('Character.Weapon') : action.source)}</small>
+                <small>{properties(action.attackType ? label('Attack', action.attackType) : '', action.weapon ? t('Character.Weapon') : action.source, itemCost(action, charges, consumes))}</small>
               </td>
               <td>{action.range ? `${action.range} ft.` : '—'}</td>
               <td>
@@ -166,12 +178,13 @@
                     <small>{t('Action.Roll')}</small>
                   </span>
                 {/if}
-                {#if !damage && !healing && !other && !pool}—{/if}
-                <!-- Use: an action that heals the character (Second Wind) rolls and adds the hit points;
-                     one that spends another's uses (Divine Spark) spends them and shows its card -->
+                {#if !damage && !healing && !other && !spends}—{/if}
+                <!-- Use: an action that heals the character (Second Wind, a potion) rolls and adds the hit
+                     points; one that spends something (Divine Spark another's uses, a wand its charges,
+                     Alchemist's Fire the flask) spends it and shows its card -->
                 {#if action.path && healing && action.selfHealing}
                   <button class="outline small" title={tf('Character.UseName', { name: action.name ?? '' })} onclick={() => useSelfHealing(character, action, pool)}>{t('Character.Use')}</button>
-                {:else if pool}
+                {:else if spends}
                   <button class="outline small" title={tf('Character.UseName', { name: action.name ?? '' })} onclick={() => useAction(character, action, effect, pool)}>{t('Character.Use')}</button>
                 {/if}
               </td>
