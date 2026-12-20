@@ -31,6 +31,9 @@
     // An item's own bonuses (these and acBonus) count once it's attuned, if it needs attunement
     "attackBonus": "integer",
     "damageBonus": "integer",
+    // no attack among the character's actions while it's equipped (its attack is one of its own
+    // actions, or it's carried ready but never attacked with); missing means the attack is listed
+    "hideAttack": "boolean",
     // the most charges the item holds, and how it regains them ("1d6 + 4 daily at dawn"); an item
     // whose charges are rolled when it's found (Luck Blade: 1d3) has none until they're entered
     "charges": { "type": "integer", "min": 0 },

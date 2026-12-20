@@ -286,6 +286,7 @@
   "Item.DamageBonus": "Bonus aux dégâts",
   "Item.DamageType": "Type de dégâts",
   "Item.DamageVersatile": "Dégâts polyvalents",
+  "Item.HideAttack": "Masquer l'attaque dans les actions",
   "Item.IgnoreWeight": "Contenu sans poids",
   "Item.Mastery": "Botte d'arme",
   "Item.OtherProperties": "Autres propriétés",

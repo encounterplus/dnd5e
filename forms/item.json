@@ -142,6 +142,13 @@
           "type": "number",
           "attribute": "data.damageBonus"
         },
+        // no attack among a character's actions (the weapon's attack is one of its own actions)
+        {
+          "title": "Item.HideAttack",
+          "type": "toggle",
+          "attribute": "data.hideAttack",
+          "visibleIf": "data.type != 'ammunition'"
+        },
       ]
     },
     {

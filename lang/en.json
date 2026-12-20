@@ -407,6 +407,7 @@
   "Item.DamageBonus": "Damage Bonus",
   "Item.DamageType": "Damage Type",
   "Item.DamageVersatile": "Damage Versatile",
+  "Item.HideAttack": "Hide Attack in Actions",
   "Item.IgnoreWeight": "Contents Don't Count Toward Weight",
   "Item.Mastery": "Mastery",
   "Item.OtherProperties": "Other Properties",

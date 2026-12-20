@@ -358,10 +358,11 @@
         "filter": "parentId == nil and equipped == true and type == 'shield'",
         "transform": "first"
       },
-      // equipped weapons
+      // equipped weapons whose attack is listed (hideAttack: the weapon's attack is one of its own
+      // actions, or it's never attacked with; its modifiers still count while it's equipped)
       "activeWeapons": {
         "attribute": "data.items",
-        "filter": "parentId == nil and equipped == true and (type == 'weapon' or type == 'meleeWeapon' or type == 'rangedWeapon')",
+        "filter": "parentId == nil and equipped == true and (hideAttack == nil or hideAttack == false) and (type == 'weapon' or type == 'meleeWeapon' or type == 'rangedWeapon')",
       },
     },
     {

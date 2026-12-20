@@ -199,7 +199,9 @@
           // a magic weapon's own bonus, added to its attack and damage rolls (acBonus is a magic
           // armor's); counted once attuned when the item needs attunement
           "attackBonus": "integer",
-          "damageBonus": "integer"
+          "damageBonus": "integer",
+          // no attack action while equipped (its modifiers still count); missing: listed
+          "hideAttack": "boolean"
         }
       }],
       "tree": true
