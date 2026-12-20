@@ -307,3 +307,22 @@ export function longRest(data: Draft) {
   if (data.exhaustion) data.exhaustion -= 1
   resetUses(data, 'long')
 }
+
+// CONCENTRATION
+
+/**
+ * Starts concentrating on `name` (a spell whose duration is Concentration, as Cast does): what the
+ * character was concentrating on before ends, as the rules have it. The flag is what the
+ * combatant's Concentration status effect mirrors (config.json).
+ */
+export function startConcentration(data: Draft, name: string) {
+  data.concentrating = true
+  data.concentration = name
+}
+
+/** Ends concentration: the flag off (the status effect comes off with it) and the name gone. */
+export function endConcentration(data: Draft) {
+  data.concentrating = false
+  delete data.concentration
+}
+

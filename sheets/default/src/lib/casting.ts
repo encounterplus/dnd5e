@@ -5,7 +5,8 @@
 import type { CharacterData } from '../../../../cache/schemas/character'
 import type { Character } from './character'
 import { ordinal, t, tf } from './labels'
-import { atLevel, rollFormula } from './rules'
+import { atLevel, rollFormula, startConcentration } from './rules'
+import { change } from './change'
 import { showCast, type Effect } from './rolls'
 
 export interface CastOption {
@@ -119,11 +120,16 @@ export function spellEffect(spell: Record<string, any>, castLevel: number, value
     saveAbility: spell.saveAbility,
     damage: atLevel(rollFormula(spell.damage, variables), spell.higherLevelDamage, steps),
     damageType: spell.damageType,
-    healing: atLevel(rollFormula(spell.healing, variables), spell.higherLevelHealing, steps)
+    healing: atLevel(rollFormula(spell.healing, variables), spell.higherLevelHealing, steps),
+    concentration: spell.durationType === 'concentration'
   }
 }
 
-/** Casts with an option: spends it (a refusal reaches the status line and stops the cast), then shows the card. */
+/**
+ * Casts with an option: spends it (a refusal reaches the status line and stops the cast), starts
+ * concentrating on a Concentration spell (ending what the character concentrated on before, which
+ * the card names), then shows the card.
+ */
 export async function cast(character: Character, option: CastOption, effect: Effect) {
   if (option.disabled) return
   try {
@@ -131,5 +137,11 @@ export async function cast(character: Character, option: CastOption, effect: Eff
   } catch {
     return
   }
-  showCast(effect, option.level)
+  let ended: string | undefined
+  if (effect.concentration) {
+    const data = character.model.data
+    if (data.concentrating) ended = data.concentration || t('Character.Concentrating')
+    change(character, (draft) => startConcentration(draft, effect.name))
+  }
+  showCast(effect, option.level, ended)
 }

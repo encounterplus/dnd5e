@@ -1771,7 +1771,7 @@ main:is(#class, #subclass) {
 /* death saves and exhaustion (the Hit Point Dice are in the Rest panel, 11.10) */
 #character.sheet .sheet-vitals {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
   gap: var(--sheet-gap);
 
   .box + .box {
@@ -1815,13 +1815,32 @@ main:is(#class, #subclass) {
     font-size: 0.7857rem;
     color: var(--primary-color);
   }
+
+  /* while concentrating the box stands out, as the death saves at 0 hit points; the save's DC
+     rule under it, small */
+  .concentration.active {
+    border-color: var(--primary-color);
+  }
+
+  .concentration .track + .track {
+    margin-top: 0.2rem;
+  }
+
+  .concentration small {
+    display: block;
+    margin-top: 0.3rem;
+    font-size: 0.7857rem;
+    color: var(--muted-color);
+  }
 }
 
-/* on a phone the Hit Point Dice take the row above the death saves and exhaustion */
+/* on a phone the Hit Point Dice and concentration each take a row, the death saves and
+   exhaustion share one */
 #character.sheet.narrow .sheet-vitals {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 
-  .hit-dice {
+  .hit-dice,
+  .concentration {
     grid-column: 1 / -1;
   }
 }

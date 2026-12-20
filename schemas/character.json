@@ -260,6 +260,10 @@
         "failures": { "type": "integer", "min": 0, "max": 3 }
       }
     },
+    // CONCENTRATION: whether the character is concentrating (the flag the combatant's
+    // Concentration status effect mirrors, config.json), and on what: the spell Cast set it for
+    "concentrating": "boolean",
+    "concentration": "string",
 
     // STORY: new with the sheet, the printed sheets' details, personality and backstory
     "player": "string",

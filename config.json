@@ -32,6 +32,12 @@
         "renderer": "html",
         "sheet": "default"
       },
+      // concentrating (data.concentrating, which the sheet's Cast sets) shows as a status effect
+      // on the character's combatant, and taking that effect off ends it. The rule is in the SRD
+      // module (a Rule of type other); without it the link still works, from name and icon here
+      "statusEffects": [
+        { "attribute": "data.concentrating", "reference": "/other/concentration", "name": "ActiveEffect.Concentration", "icon": "gi-meditation" }
+      ],
       "collection": {
         "detail": "{% if data.species.name %}{{data.species.name}} {% elif data.race.name %}{{data.race.name}} {% endif %}{% for class in data.classes %}{{class.name}} {{class.level}}{% if forloop.last == false  %} | {% endif %}{% endfor %}",
       },

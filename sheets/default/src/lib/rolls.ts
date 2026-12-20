@@ -25,6 +25,8 @@ export interface Effect {
   healing?: string | null
   /** Dice that are neither damage nor healing (Bardic Inspiration's die). */
   roll?: string | null
+  /** A spell whose duration is Concentration: casting it starts concentrating on it. */
+  concentration?: boolean
 }
 
 /** Rolls through the app with the status line saying so; `null` when the roller was closed or it failed. */
@@ -91,8 +93,13 @@ export async function rollAttack(effect: Effect) {
 }
 
 /** The card after a cast: its level, the save to make, and the attack, damage and healing rolls. */
-export function showCast(effect: Effect, level: number) {
+export function showCast(effect: Effect, level: number, ended?: string) {
   const lines: string[] = []
+  // what casting a Concentration spell did: it's concentrated on now, and the previous one ended
+  if (effect.concentration) {
+    if (ended) lines.push(tf('Character.ConcentrationEnds', { name: ended }))
+    lines.push(tf('Character.ConcentratingOn', { name: effect.name }))
+  }
   if (effect.saveAbility && effect.dc !== undefined && effect.dc !== null && effect.dc !== '') {
     lines.push(tf('Character.SaveLine', { dc: effect.dc, ability: label('Ability', effect.saveAbility) }))
   }

@@ -1,13 +1,16 @@
 <script lang="ts">
   import { sheetList, type Character, type CharacterSnapshot } from '../lib/character'
-  import { set } from '../lib/change'
+  import { change, set } from '../lib/change'
   import { t, tf } from '../lib/labels'
+  import { d20, endConcentration, signed } from '../lib/rules'
   import Pips from '../lib/Pips.svelte'
   import RollLink from '../lib/RollLink.svelte'
 
   let { character, snapshot }: { character: Character, snapshot: CharacterSnapshot } = $props()
 
   const data = $derived(snapshot.model.data)
+  // the Constitution saving throw, which keeps concentration after damage
+  const conSave = $derived(snapshot.view.data.abilities?.con?.savingThrow?.bonus as number | undefined)
   const dying = $derived((data.hp?.maximum ?? 0) > 0 && (data.hp?.current ?? 0) <= 0)
 
   // each class's hit die (the transform's sheet.classes)
@@ -17,7 +20,7 @@
   const manyDice = 10
 </script>
 
-<!-- the Hit Point Dice, the death saves and exhaustion; the hit points are with AC (Stats) -->
+<!-- the Hit Point Dice, the death saves, exhaustion and concentration; the hit points are with AC (Stats) -->
 <div class="sheet-vitals">
   <!-- each class's Hit Point Dice, left of the most (3/5) and the spent ones ticked: a Short Rest spends them in the Rest panel
        (components/Rest), and they're set here by hand for what else spends or changes them
@@ -29,7 +32,7 @@
       {@const die = `d${classes[index]?.hitDie ?? 8}`}
       {@const name = (data.classes?.length ?? 0) > 1 ? `${die} ${entry.name ?? ''}` : die}
       <div class="track">
-        <span><span class="label">{die}</span> <span class="label uses-left">{level - Math.min(entry.hitDiceSpent ?? 0, level)}/{level}</span>{#if (data.classes?.length ?? 0) > 1} <small>{entry.name ?? ''}</small>{/if}</span>
+        <span><span class="label">{die}</span> <span class="label uses-left">{level - Math.min(entry.hitDiceSpent ?? 0, level)}/{level}</span>{#if (data.classes?.length ?? 0) > 1}{' '}<small>{entry.name ?? ''}</small>{/if}</span>
         {#if level > manyDice}
           <span class="hit-dice-count">
             <input type="number" class="uses-count" min="0" max={level} placeholder="0" aria-label={tf('Character.HitDiceSpentOf', { name })}
@@ -63,6 +66,26 @@
     <Pips value={data.exhaustion} boxes={6} shape="square" label={t('Character.Exhaustion')} onchange={(count) => set(character, 'data.exhaustion', count || null)} />
     {#if data.exhaustion}
       <small>{tf('Character.ExhaustionEffect', { penalty: data.exhaustion * 2, speed: data.exhaustion * 5 })}</small>
+    {/if}
+  </section>
+
+  <!-- what the character concentrates on: Cast sets it for a Concentration spell, End or taking
+       the combatant's Concentration status effect off ends it; the Constitution save after damage
+       is rolled here, the DC left to the player -->
+  <section class="box concentration" class:active={data.concentrating}>
+    <h3>{t('ActiveEffect.Concentration')}</h3>
+    {#if data.concentrating}
+      <div class="track">
+        <strong>{data.concentration || t('Character.Concentrating')}</strong>
+        <button class="outline small" onclick={() => change(character, endConcentration)}>{t('Character.EndConcentration')}</button>
+      </div>
+      <div class="track">
+        <span class="label">{t('Character.ConcentrationSave')}</span>
+        <RollLink formula={d20(conSave)} label={t('Character.ConcentrationSave')} type="save">{signed(conSave)}</RollLink>
+      </div>
+      <small>{t('Character.ConcentrationSaveHint')}</small>
+    {:else}
+      <p class="empty">{t('Character.NotConcentrating')}</p>
     {/if}
   </section>
 </div>
