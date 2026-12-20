@@ -136,7 +136,9 @@
   // restAction: the rest it's used in (Arcane Recovery: shortRest), listed in the sheet's Rest panel.
   // An item's action: charges, the item's charges each use spends (Wand of Paralysis: 1);
   // consumes, a use uses up one of the item (a Potion of Healing, Alchemist's Fire), which is then
-  // listed wherever it's carried, in a container too
+  // listed wherever it's carried, in a container too. minLevel: the character level a species
+  // trait's or a feat's action needs (Draconic Flight: 5), as a granted spell's; a class feature's
+  // waits for the feature's level
   "Action": {
     "name": "string",
     "descr": "text",
@@ -161,7 +163,8 @@
     "usesCost": { "type": "integer", "min": 1 },
     "scaleByLevel": ["ScaleStep"],
     "charges": { "type": "integer", "min": 0 },
-    "consumes": "boolean"
+    "consumes": "boolean",
+    "minLevel": { "type": "integer", "min": 1, "max": 20 }
   },
 
   // a monster trait or action, as forms/partials/monster-feature.json writes it.

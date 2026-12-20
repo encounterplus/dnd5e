@@ -123,7 +123,8 @@
     {% for spell in group.spells %}<span>{% include "reference-link.html" spell %}{% if spell.prepared or spell.alwaysPrepared %}<sup title="{{'Character.Prepared'|l}}">P</sup>{% endif %}{% if spell.limitedUse.maxUses %} ({{spell.limitedUse.maxUses}}/{{spell.limitedUse.resetOn|map: 'limitedUseResetType'}}){% endif %}</span>{% endfor %}</p>
   {% endfor %}
   {% for spell in grantedSpells %}
-  <p class="list"><strong>{{spell.source}}</strong> <span>{% include "reference-link.html" spell %} ({{'Character.SaveDC'|l}} {{spell.saveDC}}{% if spell.charges %}, {{spell.charges}} {% if spell.charges == 1 %}{{'Character.Charge'|l}}{% else %}{{'Character.ChargesLower'|l}}{% endif %}{% elif spell.limitedUse.maxUses %}, {{spell.limitedUse.maxUses}}/{{spell.limitedUse.resetOn|map: 'limitedUseResetType'}}{% endif %})</span></p>
+  {# as an action's line: the DC only for a save, the attack only for a spell attack, then what casting costs #}
+  <p class="list"><strong>{{spell.source}}</strong> <span>{% include "reference-link.html" spell %}{% if spell.saveAbility or spell.attackType or spell.charges or spell.limitedUse.maxUses %} ({% if spell.saveAbility %}{{'Character.SaveDC'|l}} {{spell.saveDC}}{% endif %}{% if spell.attackType %}{% if spell.saveAbility %}, {% endif %}{{'Character.SpellAttack'|l}} {{spell.attackBonus|signed}}{% endif %}{% if spell.charges or spell.limitedUse.maxUses %}{% if spell.saveAbility or spell.attackType %}, {% endif %}{% if spell.charges %}{{spell.charges}} {% if spell.charges == 1 %}{{'Character.Charge'|l}}{% else %}{{'Character.ChargesLower'|l}}{% endif %}{% else %}{{spell.limitedUse.maxUses}}/{{spell.limitedUse.resetOn|map: 'limitedUseResetType'}}{% endif %}{% endif %}){% endif %}</span></p>
   {% endfor %}
   {% endif %}
 

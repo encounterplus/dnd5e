@@ -6,6 +6,14 @@
         {
           "placeholder": "Name",
           "attribute": "name"
+        },
+        // the character level a species trait's or a feat's action needs (Draconic Flight: 5); a
+        // class feature's waits for the feature's level
+        {
+          "title": "GrantedSpell.MinLevel",
+          "type": "number",
+          "placeholder": "1",
+          "attribute": "minLevel"
         }
       ]
     },

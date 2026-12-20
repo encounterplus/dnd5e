@@ -158,12 +158,13 @@ async function spend(character: Character, action: Record<string, any>, pool?: R
   return true
 }
 
-/** What is left after a use: the pool's uses, the item's charges, how many of the item. */
+/** What is left after a use: the pool's uses (or the action's own), the item's charges, how many of the item. */
 function leftLines(action: Record<string, any>, pool?: Record<string, any>) {
   const lines: string[] = []
-  if (pool) {
-    const cost = Math.max(1, Number(action.usesCost) || 1)
-    lines.push(tf('Character.PoolLeft', { name: pool.name ?? '', left: Math.max(0, usesLeft(pool) - cost), count: pool.limitedUse?.maxUses ?? 0 }))
+  const uses = pool ?? (action.limitedUse?.maxUses && action.path ? action : undefined)
+  if (uses) {
+    const cost = pool ? Math.max(1, Number(action.usesCost) || 1) : 1
+    lines.push(tf('Character.PoolLeft', { name: uses.name ?? '', left: Math.max(0, usesLeft(uses) - cost), count: uses.limitedUse?.maxUses ?? 0 }))
   }
   const charges = chargeCost(action)
   if (charges) {
@@ -203,8 +204,8 @@ export async function useSelfHealing(character: Character, action: Record<string
 
 /**
  * Uses an action that spends something: another's uses (Divine Spark, Turn Undead: Channel
- * Divinity's), its item's charges (Wand of Paralysis) or one of its item (Alchemist's Fire), and
- * its own uses with them. Spends them, then shows its card with the save to make, what is left,
+ * Divinity's), its item's charges (Wand of Paralysis), one of its item (Alchemist's Fire) or one
+ * of its own uses (Breath Weapon, Javelin of Lightning). Spends them, then shows its card with the save to make, what is left,
  * and its rolls.
  */
 export async function useAction(character: Character, action: Record<string, any>, effect: Effect, pool?: Record<string, any>) {

@@ -446,28 +446,32 @@
         },
         "filter": "parent.chosen == true and (parent.parent.level == nil or parent.parent.level <= parent.parent.parent.level or (parent.parent.parent.level == nil and parent.parent.level <= 1))"
       },
+      // a species trait's and a feat's once the character's level reaches the action's minLevel,
+      // as their spells (Draconic Flight: 5)
       "traitActions": {
         "attribute": "data.species.traits.actions",
         "parents": true,
-        "map": { "source": "{{self.parent.name}}" }
+        "map": { "source": "{{self.parent.name}}" },
+        "filter": "minLevel == nil or minLevel <= $data.level"
       },
       "featActions": {
         "attribute": "data.feats.actions",
         "parents": true,
-        "map": { "source": "{{self.parent.name}}" }
+        "map": { "source": "{{self.parent.name}}" },
+        "filter": "minLevel == nil or minLevel <= $data.level"
       },
       // the chosen option's actions (a Goliath's Fire's Burn), named after the trait and the option
       "traitOptionActions": {
         "attribute": "data.species.traits.options.actions",
         "parents": true,
         "map": { "source": "{{self.parent.parent.name}} ({{self.parent.name}})" },
-        "filter": "parent.chosen == true"
+        "filter": "parent.chosen == true and (minLevel == nil or minLevel <= $data.level)"
       },
       "featOptionActions": {
         "attribute": "data.feats.options.actions",
         "parents": true,
         "map": { "source": "{{self.parent.parent.name}} ({{self.parent.name}})" },
-        "filter": "parent.chosen == true"
+        "filter": "parent.chosen == true and (minLevel == nil or minLevel <= $data.level)"
       },
     },
     {

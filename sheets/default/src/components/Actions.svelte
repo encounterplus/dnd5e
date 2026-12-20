@@ -18,6 +18,19 @@
   // character's data, which formulas can read (`@data.abilities.wis.modifier`)
   const actions = $derived<any[]>((snapshot.view.data.actions ?? []).map((action: any) => ({ ...action, data: snapshot.view.data })))
 
+  // the pools other actions spend (Channel Divinity, Focus Points, Sorcery Points): Use is on the
+  // actions that spend them
+  const pools = $derived(new Set(actions.map((action) => poolOf(action, actions)).filter(Boolean)))
+
+  /**
+   * Whether Use spends one of an action's own uses: an action with uses (Breath Weapon, Action
+   * Surge, Fire's Burn), but not a pool with no activation of its own, which the actions that
+   * spend it use, nor a rest's action (Arcane Recovery), which the Rest panel lists.
+   */
+  function ownUse(action: any, usable: boolean) {
+    return usable && !action.restAction && !(pools.has(action) && !action.activation?.unit)
+  }
+
   const groups = $derived([
     { title: t('Monster.Actions'), units: ['action'] },
     { title: t('Monster.BonusActions'), units: ['bonusAction'] },
@@ -133,8 +146,9 @@
           {@const healing = effect.healing}
           {@const other = effect.roll}
           {@const choosing = !!action.damageTypes?.length && !!action.path}
-          <!-- Use spends what the action costs besides its own pips: another's uses, its item's charges, its item -->
-          {@const spends = !!pool || charges > 0 || consumes}
+          <!-- Use spends what the action costs: another's uses, its item's charges, its item, or one of its
+               own uses (ownUse: not a pool others spend, such as Channel Divinity, which keeps only its pips) -->
+          {@const spends = !!pool || charges > 0 || consumes || ownUse(action, usable)}
           <tbody>
             <tr>
               <td>
@@ -181,7 +195,7 @@
                 {#if !damage && !healing && !other && !spends}—{/if}
                 <!-- Use: an action that heals the character (Second Wind, a potion) rolls and adds the hit
                      points; one that spends something (Divine Spark another's uses, a wand its charges,
-                     Alchemist's Fire the flask) spends it and shows its card -->
+                     Alchemist's Fire the flask, Breath Weapon a use of its own) spends it and shows its card -->
                 {#if action.path && healing && action.selfHealing}
                   <button class="outline small" title={tf('Character.UseName', { name: action.name ?? '' })} onclick={() => useSelfHealing(character, action, pool)}>{t('Character.Use')}</button>
                 {:else if spends}
