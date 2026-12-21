@@ -50,8 +50,10 @@ fi
 [ "$fail" -eq 0 ] || exit 1
 
 # Always-excluded clutter, then everything .gitattributes marks export-ignore
-# so the two exclusion lists cannot drift apart.
-EXCLUDES=( '.git/*' '*/.DS_Store' '.DS_Store' '*/._*' '._*' )
+# so the two exclusion lists cannot drift apart. zip runs with -ws, so `*`
+# stops at a slash as in .gitattributes (`sheets/*/index.html` must not match
+# `sheets/default/dist/index.html`) and `**` crosses folders.
+EXCLUDES=( '.git/**' '**/.DS_Store' '.DS_Store' '**/._*' '._*' )
 
 while read -r pattern attrs; do
   case "$attrs" in
@@ -59,7 +61,7 @@ while read -r pattern attrs; do
     *) continue ;;
   esac
   case "$pattern" in
-    */) EXCLUDES+=( "${pattern}*" ) ;;   # directory: exclude its contents
+    */) EXCLUDES+=( "${pattern}**" ) ;;  # directory: exclude everything under it
      *) EXCLUDES+=( "$pattern" ) ;;
   esac
 done < <(grep -v '^\s*#' .gitattributes | grep -v '^\s*$')
@@ -67,7 +69,7 @@ done < <(grep -v '^\s*#' .gitattributes | grep -v '^\s*$')
 mkdir -p "$(dirname "$OUTPUT")"
 rm -f "$OUTPUT"
 
-zip -qr -X "$OUTPUT" . -x "${EXCLUDES[@]}"
+zip -qr -X -ws "$OUTPUT" . -x "${EXCLUDES[@]}"
 
 echo "${SYSTEM_ID} ${VERSION}"
 echo "  excluded: ${EXCLUDES[*]}"
