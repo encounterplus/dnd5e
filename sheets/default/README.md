@@ -41,7 +41,10 @@ first tab, Abilities.
 - `src/components/` — the header, stats and vitals, the side columns, the tabs, the roll card
   (`Outcome.svelte`), the entries' forms (`ItemForm.svelte`, `ActionForm.svelte`, `SpellForm.svelte`,
   `FeatureForm.svelte`), and the panels from the right: the rest (`Rest.svelte`) and a class's
-  features picker (`ClassFeatures.svelte`), both in `lib/Panel.svelte`.
+  features picker (`ClassFeatures.svelte`), the form the header's pencil opens (`StatsForm.svelte`:
+  ability scores, the AC, initiative and proficiency bonus overrides, initiative proficiency, Unarmored Defense), and the forms the side boxes' pencils open
+  (`lib/BoxHeader.svelte`): saving throws and skills (`ChecksForm.svelte`), senses
+  (`SensesForm.svelte`), proficiencies (`ProficienciesForm.svelte`), all in `lib/Panel.svelte`.
 
 ## Data
 
@@ -55,9 +58,9 @@ dnd5e has shipped, so the schema describes the shape characters already had. The
 optional keys (`inspiration`, `exhaustion`, `deathSaves`, `classes[].hitDiceSpent`, the story
 fields); changing an existing key needs a migration in `migrations/`.
 
-Scores, overrides (AC, initiative, passives), proficiencies, defenses, the character's own bonuses
-(`data.bonuses.modifiers`) are edited in the character's form, as before; items, actions, spells,
-features and feats in either. The sheet
+Defenses and the character's own bonuses (`data.bonuses.modifiers`) are edited in the character's
+form, as before; scores, the AC, initiative and proficiency bonus overrides, saving throws, skills,
+senses, proficiencies, items, actions, spells, features and feats in either. The sheet
 applies some rules itself (`lib/rules.ts`): the 2024 Exhaustion penalty on every d20 it rolls,
 death saves written from their roll, the critical range on weapon attacks, the carrying capacity
 and the armor hints, an item's Recharge, how a granted spell may be cast (`castWith`, in

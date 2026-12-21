@@ -146,11 +146,28 @@ Feats have the same `actions`, `spells`, `options` and `multipleChoice` keys as 
 
 | Key | Meaning |
 | --- | --- |
-| `mode` | `add`, `multiply`, `override` (text and booleans), `upgrade` (at least), `downgrade` (at most), `custom` |
+| `mode` | `add` (a bonus), `multiply` (rounded down), `downgrade` (at most), `upgrade` (at least), `override` (exactly; also text and booleans). `upgrade` and `downgrade` compare proficiency levels too |
 | `attribute` | The path it changes. Prefix with `r/` for a pattern, and anchor short paths: `r/^data\\.ac$` |
-| `value` | A number, text, or a formula of the character's data: `max(1, @data.abilities.cha.modifier)` |
+| `value` | A number, text, or a formula of the character's data: `max(1, @data.abilities.cha.modifier)`. On a class feature or its option, `@classLevel` is the class's level |
 | `scope` | Only `global` modifiers apply to the character |
 | `enabled` | Whether the modifier is on |
+
+Whatever they come from, the modifiers of one value apply in this order:
+
+1. The base value (an ability score, 10 + Dexterity, a species' Speed)
+2. `add`
+3. `multiply`
+4. `downgrade`, then `upgrade`
+5. `override`
+6. The value typed on the sheet, which always wins
+
+So a Belt of Giant Strength (`upgrade` 21) and a boon's +1 (`add`) give a Strength of 21 to a character with 18, in any order. Which mode to use:
+
+- "You gain a +1 bonus", "your Speed increases by 10 feet": `add`.
+- "Your Strength is 19 unless it is already higher", "you gain proficiency": `upgrade`.
+- "Your base Armor Class is 13 plus your Dexterity modifier": `upgrade` on `data.unarmoredAC` with the whole formula. The best one counts.
+- "Your Speed is 0 and can't increase": `override`.
+- "To a maximum of 20" isn't `downgrade`, which would lower a score already above 20. Such an increase stays in the text.
 
 Modifiers can't add entries to a list, so defenses (resistances, immunities) are entered by hand.
 
@@ -162,7 +179,7 @@ Modifiers can't add entries to a list, so defenses (resistances, immunities) are
 | --- | --- |
 | Progress | `xp.current`. The level is the sum of class levels |
 | Hit points | `hp.current`, `hp.maximum`, `hp.temporary` |
-| Overrides | `ac`, `initiativeBonus`, `proficiencyBonus`, `passivePerception`, `passiveInvestigation`, `passiveInsight`, plus `initiativeProficiency`, `unarmoredDefense`, `hideUnarmedStrike` |
+| Overrides | `ac`, `initiativeBonus`, `proficiencyBonus`, `passivePerception`, `passiveInvestigation`, `passiveInsight`, `unarmoredAC` (the base Armor Class without armor), plus `initiativeProficiency`, `hideUnarmedStrike` |
 | Origin (copies) | `species` (or the older `race`), `background`, `classes[]`, `feats[]` |
 | Abilities and skills | `abilities.<str…cha>`: `base`, `otherBonus`, `value` (override), `savingThrow`. `skills.<skill>`: `proficiency`, `bonus`, `otherBonus`, `ability`. `senses` |
 | Proficiencies | `armorProficiencies`, `weaponProficiencies`, `toolProficiencies` (free text), `languages`, plus free-text `languagesOther` and `weaponProficienciesOther` |
@@ -212,19 +229,19 @@ A number stored in `spellSlots.N.available` replaces the worked-out value. Clear
 
 The transform:
 
-1. **Gathers modifiers** from class features, species, items in use, feats, chosen options and the character's own bonuses.
+1. **Gathers modifiers** from class features the class has reached, species, items in use, feats, chosen options and the character's own bonuses.
 2. **Works out the numbers:**
    - level and proficiency bonus
    - ability scores and modifiers
    - saving throw and skill bonuses, and passive scores
    - average hit points (`hpAverage`)
-   - senses and Armor Class (armor, shield, Unarmored Defense)
+   - senses and Armor Class (the armor's or `unarmoredAC`, then the shield and bonuses)
    - initiative and carrying weight
 3. **Works out spellcasting:** the attack and save DC of each class, spell slots, the spells granted by items, traits, feats and features, and `cantripDice`.
 4. **Builds the action list:** attacks for equipped weapons (proficiency, finesse and range rules, magic bonuses, mastery), the Unarmed Strike, and the actions granted by items, traits, feats and class features once their level is reached. Formulas like `@{scale}d8` and uses like `maxUsesByLevel` are resolved here.
 5. **Adds a `sheet` block** with what the character sheet can't render itself: Markdown as HTML, the spell and item lists before the card's sections replace them, and class hit dice.
 
-A stored override always wins over a derived value. Examples are `ac`, `proficiencyBonus`, `hp.maximum`, an ability's `value`, and slot counts.
+A stored override is the final value: it replaces the derived one, and no modifier changes it, one whose `mode` is `override` included (see [Modifier](#modifier) for the order). Examples are `ac`, `proficiencyBonus`, `hp.maximum`, an ability's `value`, and slot counts.
 
 ## Monsters
 

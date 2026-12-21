@@ -2,8 +2,9 @@
   import type { Character, CharacterSnapshot } from '../lib/character'
   import { set } from '../lib/change'
   import { dialogs } from '../lib/dialogs.svelte'
-  import { t } from '../lib/labels'
+  import { t, tf } from '../lib/labels'
   import { levelXP } from '../lib/rules'
+  import PencilIcon from '../lib/PencilIcon.svelte'
   import Reference from '../lib/Reference.svelte'
 
   let { character, snapshot }: { character: Character, snapshot: CharacterSnapshot } = $props()
@@ -14,12 +15,14 @@
   const portrait = $derived(character.resolvePath(model.image || model.token))
   const species = $derived(data.species?.name ? data.species : data.race)
   const level = $derived(view.level ?? 1)
+  const edit = $derived(tf('Common.EditName', { name: t('Character.StatsForm') }))
 
   /** The XP the next level needs; none at level 20. */
   const nextLevelXP = $derived(levelXP[level + 1] ?? null)
 </script>
 
-<!-- portrait, name and origin; level, experience, inspiration and Rest (its panel: components/Rest) at the right -->
+<!-- portrait, name and origin; level, experience, inspiration, Rest (its panel: components/Rest) and
+     the pencil of the scores and overrides (components/StatsForm) at the right -->
 <header class="sheet-title box">
   {#if portrait}<img class="portrait" alt={t('Character.Portrait')} src={portrait}>{/if}
   <hgroup>
@@ -50,5 +53,6 @@
     <div class="rests">
       <button class="outline" onclick={() => (dialogs.open = 'rest')}>{t('Character.Rest')}</button>
     </div>
+    <button class="edit" aria-haspopup="dialog" aria-label={edit} title={edit} onclick={() => (dialogs.open = 'stats')}><PencilIcon /></button>
   </div>
 </header>

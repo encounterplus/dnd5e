@@ -20,6 +20,10 @@
   import Outcome from './components/Outcome.svelte'
   import Rest from './components/Rest.svelte'
   import ClassFeatures from './components/ClassFeatures.svelte'
+  import StatsForm from './components/StatsForm.svelte'
+  import ChecksForm from './components/ChecksForm.svelte'
+  import SensesForm from './components/SensesForm.svelte'
+  import ProficienciesForm from './components/ProficienciesForm.svelte'
 
   // the sheet renders from the store's snapshots; inputs write through `EP.field` and the store
   let { character }: { character: Character } = $props()
@@ -121,5 +125,10 @@
 <!-- the panels from the right (lib/Panel): outside the fieldsets, so they always close -->
 <Rest {character} snapshot={$character} {locked} />
 <ClassFeatures {character} snapshot={$character} {locked} />
+<StatsForm {character} snapshot={$character} {locked} />
+<ChecksForm kind="saves" {character} snapshot={$character} {locked} />
+<ChecksForm kind="skills" {character} snapshot={$character} {locked} />
+<SensesForm {character} snapshot={$character} {locked} />
+<ProficienciesForm {character} {locked} />
 <!-- the roll card: a cast's or an attack's rolls that follow (lib/rolls) -->
 <Outcome {locked} />

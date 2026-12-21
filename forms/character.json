@@ -150,8 +150,9 @@
             },
           ]
         },
-        // what the transform works out with: initiative proficiency (Alert), the ability
-        // Unarmored Defense adds, the Unarmed Strike's absence (Martial Arts). Modifiers set them too
+        // what the transform works out with: initiative proficiency (Alert), the base Armor Class
+        // without armor (Unarmored Defense, Mage Armor), the Unarmed Strike's absence (Martial
+        // Arts). Modifiers set them too
         {
           "type": "group",
           "fields": [
@@ -162,10 +163,10 @@
               "attributeType": "ProficiencyLevel"
             },
             {
-              "title": "Character.UnarmoredDefense",
-              "type": "picker",
-              "attribute": "data.unarmoredDefense",
-              "attributeType": "Ability"
+              "title": "Character.UnarmoredAC",
+              "placeholder": "Default",
+              "type": "number",
+              "attribute": "data.unarmoredAC"
             },
             {
               "title": "Character.HideUnarmedStrike",

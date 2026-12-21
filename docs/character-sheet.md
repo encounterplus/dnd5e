@@ -72,7 +72,7 @@ The app rejects writes that don't fit the schema. Its errors reach the status li
 | Casting | `lib/casting.ts` (cast options and spending), `lib/CastButton.svelte` |
 | Library copies, new blank entries | `lib/library.ts` |
 | Entry forms | `lib/editing.svelte.ts` (which form is open), `lib/EditButton.svelte`, `lib/EntryForm.svelte` (the frame), the fields `lib/Field.svelte`, `lib/EnumField.svelte` and `lib/EnumSet.svelte`, the menus' keys in `lib/enums.ts`, `components/ItemForm.svelte`, `ActionForm.svelte`, `SpellForm.svelte`, `FeatureForm.svelte` (class features, species traits, feats) |
-| Panels | `lib/Panel.svelte`, `lib/dialogs.svelte.ts`, used by `components/Rest.svelte` and `components/ClassFeatures.svelte` |
+| Panels | `lib/Panel.svelte`, `lib/dialogs.svelte.ts`, used by `components/Rest.svelte`, `components/ClassFeatures.svelte`, the header pencil's form `components/StatsForm.svelte` (ability scores and overrides) and the side boxes' forms: `components/ChecksForm.svelte` (saving throws, skills), `SensesForm.svelte`, `ProficienciesForm.svelte`, opened by `lib/BoxHeader.svelte` |
 | Labels | `lib/labels.ts`: the SDK's `t` and `label` (the system's `lang/*.json`, delivered with the first state), and `tf` for placeholders |
 | Styles | `styles/default.css` section 11, shared with the GM card. The sheet has no styles of its own |
 
@@ -98,6 +98,16 @@ Items, actions, spells, class features, species traits and feats have a pencil t
 - **Fields save as they're left**, so there is no cancel: Done only closes the form. One form is open at a time.
 - **An entry without an id** gets one from its first edit, which changes its path under the open form, and the path of the actions in it. `rowKey()` keeps the row's key until the form closes, so the field being typed in isn't lost, and `followEdited()` moves the form to the new path.
 - **Menus** list `lib/enums.ts`, checked against the generated types. A stored value that isn't in the set is listed too.
+
+### Header and side box forms
+
+The pencil in the header opens the ability scores (`base`, `otherBonus` and the `value` override) and the overrides of Armor Class, initiative and the proficiency bonus, then `initiativeProficiency` and `unarmoredAC`, which are part of the calculation: a modifier can raise the stored proficiency level, and `unarmoredAC` overrides only the base Armor Class without armor, so a shield and bonuses still add to it. They share one form because the boxes at the top have no headings to hold a pencil each.
+
+The pencil on Saving Throws, Skills, Senses and Proficiencies & Training opens the box's form in a panel, since the boxes are too narrow for one. The forms write the keys the app's form does: a proficiency level, Other Bonus (`otherBonus`), Override (`bonus`) and a skill's `ability`, the passive scores, the senses and the training lists.
+
+- **Empty fields show what stands without them**, from the view, as placeholders. Clearing a field removes the key, so the calculated value is back.
+- **An override is the final value**, 0 and negative numbers included. No item, feature or other modifier changes it.
+- **Overrides in the transform.** The first group keeps the stored values in `overrides`. Each is laid back over the calculated value right after the last `modifiers` group that reaches it. Every value that can be overridden needs such a group, even when no content modifies it: the app applies modifiers that no group takes after all groups, on top of the override. Test an override with `!= nil`: `{% if value %}` is false for 0 and below.
 
 ### Actions and Use
 
@@ -141,7 +151,7 @@ If you add a new place that stores uses, add it to `storedActions()`.
 
 ## Changing the sheet
 
-- **A new derived number:** add it to `views/transforms/character.json` in the group where its inputs are final, and read it from the view. If it uses modifiers, the target needs a `modifiers` group in the transform.
+- **A new derived number:** add it to `views/transforms/character.json` in the group where its inputs are final, and read it from the view. If it uses modifiers, the target needs a `modifiers` group in the transform, and if it can be overridden, a group after that one which lays the override back.
 - **A new stored key:** add it to `schemas/character.json`, and to the entry's form in the sheet if it has one. If it is copied from the library, also add it to the form's `custom.map`, to `copyKeys`, and to the copy's form partial, and write a migration for existing copies. Then run `npm run check`.
 - **A new kind of cost or use:** extend `useAction` and the cast options, and include it in `storedActions()` so rests reset it.
 - **Labels:** add them to `lang/en.json` (and the other languages), never as literals in components.

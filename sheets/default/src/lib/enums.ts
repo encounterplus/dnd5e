@@ -3,14 +3,23 @@
 // or loses a key. The labels are the system's: `label('ItemType', key)`.
 
 import type {
-  Ability, ActivationUnit, AreaEffectShape, Attack, Damage, ItemMastery, ItemProperty, ItemRarity, ItemType,
-  limitedUseResetType, SpellComponent, SpellDuration, SpellDurationUnit, SpellLevel, SpellRange, SpellSchool, WeaponProficiency
+  Ability, ActivationUnit, AreaEffectShape, Armor, Attack, Damage, ItemMastery, ItemProperty, ItemRarity, ItemType, Language,
+  limitedUseResetType, ProficiencyLevel, SpellComponent, SpellDuration, SpellDurationUnit, SpellLevel, SpellRange, SpellSchool,
+  Weapon, WeaponProficiency
 } from '../../../../cache/schemas/character'
 
 const keys = <Key extends string | number>(set: Record<Key, true>) => Object.keys(set) as string[]
 
 export const enums = {
   Ability: keys<Ability>({ str: true, dex: true, con: true, int: true, wis: true, cha: true }),
+  ProficiencyLevel: keys<ProficiencyLevel>({ half: true, proficient: true, expertise: true }),
+  Armor: keys<Armor>({ light: true, medium: true, heavy: true, shield: true }),
+  Weapon: keys<Weapon>({ simple: true, martial: true, firearm: true }),
+  Language: keys<Language>({
+    common: true, dwarvish: true, elvish: true, giant: true, gnomish: true, goblin: true, halfling: true, orc: true,
+    abyssal: true, celestial: true, deepSpeech: true, draconic: true, infernal: true, primordial: true, sylvan: true,
+    undercommon: true, commonSignLanguage: true, druidic: true, thievesCant: true
+  }),
   Damage: keys<Damage>({
     acid: true, bludgeoning: true, cold: true, fire: true, force: true, lightning: true, necrotic: true,
     piercing: true, poison: true, psychic: true, radiant: true, slashing: true, thunder: true

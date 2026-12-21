@@ -12,8 +12,8 @@
 // Only what the player or the GM writes is declared. Values the transform derives (level,
 // ability values and modifiers, saving throw and skill bonuses, AC, initiative, passives, the
 // spellbook) come from views/transforms/character.json. ac, initiativeBonus, proficiencyBonus,
-// the passives, an ability's value and a bonus are overrides: set, they replace what the
-// transform derives.
+// the passives, an ability's value and a bonus are overrides: set, they are the final value, which
+// no modifier changes.
 {
   "defs": {
     // an ability score, as forms/partials/character-ability.json writes it
@@ -63,11 +63,12 @@
     "ac": "integer",
     "initiativeBonus": "integer",
     // initiative proficiency (Alert: proficient, Jack of All Trades: half), added to the Dexterity
-    // modifier as a skill's; also set by a modifier (override)
+    // modifier as a skill's; also raised by a modifier (upgrade)
     "initiativeProficiency": "ProficiencyLevel",
-    // the ability Unarmored Defense adds to 10 + Dexterity without armor (Barbarian con, Monk
-    // wis); also set by a modifier (override)
-    "unarmoredDefense": "Ability",
+    // the base Armor Class without armor, before a shield and bonuses: 10 + Dexterity, which a
+    // modifier (upgrade) raises to a formula of its own (Barbarian, Monk, Mage Armor). An
+    // override as those above
+    "unarmoredAC": "integer",
     // no Unarmed Strike among the actions (a Monk's Martial Arts has its own); also set by a
     // modifier (override). The transform's other bonuses (meleeAttackBonus, rangedAttackBonus,
     // meleeDamageBonus, rangedDamageBonus, criticalRange, hpBonusPerLevel, hpBonus) come from

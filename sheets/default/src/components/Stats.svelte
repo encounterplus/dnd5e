@@ -33,7 +33,8 @@
 </script>
 
 <!-- the six abilities, then the numbers rolled or asked for most: proficiency, initiative, speed,
-     AC and hit points. Scores and overrides are edited in the character's form -->
+     AC and hit points. Scores and overrides are edited in the panel the header's pencil
+     opens (StatsForm) -->
 <div class="sheet-stats">
   <div class="abilities">
     {#each abilities as key}

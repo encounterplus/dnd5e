@@ -3,6 +3,7 @@
   import { set } from '../lib/change'
   import { label, t, tf } from '../lib/labels'
   import { abilities, d20, nextProficiency, signed, testPenalty } from '../lib/rules'
+  import BoxHeader from '../lib/BoxHeader.svelte'
   import RollLink from '../lib/RollLink.svelte'
 
   let { character, snapshot }: { character: Character, snapshot: CharacterSnapshot } = $props()
@@ -13,12 +14,15 @@
   const penalty = $derived(testPenalty(snapshot))
 </script>
 
-<!-- the saving throws: the mark cycles the proficiency, the bonus rolls -->
+<!-- the saving throws: the mark cycles the proficiency, the bonus rolls; the pencil opens
+     the form (ChecksForm) -->
 <section class="box saves">
-  <h3>{t('Character.SavingThrows')}</h3>
+  <BoxHeader title={t('Character.SavingThrows')} form="saves" />
   <ul class="checks">
     {#each abilities as key}
-      {@const proficiency = data.abilities?.[key]?.savingThrow?.proficiency}
+      <!-- the proficiency as the transform has it, a feature's included (Slippery Mind), as a
+           skill's; a click stores the next one -->
+      {@const proficiency = view.abilities?.[key]?.savingThrow?.proficiency ?? data.abilities?.[key]?.savingThrow?.proficiency}
       {@const name = label('Ability', key)}
       <li class={proficiency}>
         <button class="mark" aria-label={tf('Character.ProficiencyOf', { name, level: proficiency ? label('ProficiencyLevel', proficiency) : t('Common.None') })}

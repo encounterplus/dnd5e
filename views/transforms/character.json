@@ -6,9 +6,19 @@
   // equipped means it is) and, when it needs attunement, attuned.
   // Modifiers are for bonuses to the character (a Ring of Protection's AC and saves, a Belt of
   // Giant Strength's Strength); an item's own bonus is its data (a +1 weapon's attackBonus, a +1
-  // armor's ac)
+  // armor's ac).
+  // The app applies those that reach the same value by mode, not in this order: add, multiply,
+  // downgrade, upgrade, then override, which is final. So a base value never needs an override:
+  // Speed 35 instead of 30 is add 5, "your Strength is 19" upgrade 19.
+  // A class feature's count once the class has reached it, as its actions and spells do, and read
+  // the class level as @classLevel (Draconic Resilience's hit points)
   "modifiers": [
-    "data.classes.features",
+    {
+      "attribute": "data.classes.features",
+      "parents": true,
+      "filter": "level == nil or level <= parent.level or (parent.level == nil and level <= 1)",
+      "variables": { "classLevel": "parent.level" }
+    },
     "data.species",
     { "attribute": "data.items", "filter": "parentId == nil and equipped != false and (attunement != true or attuned == true)" },
     "data.feats",
@@ -16,13 +26,37 @@
     // Speed, a boon's +1)
     { "attribute": "data.species.traits.options", "filter": "chosen == true" },
     { "attribute": "data.feats.options", "filter": "chosen == true" },
-    { "attribute": "data.classes.features.options", "filter": "chosen == true" },
+    {
+      "attribute": "data.classes.features.options",
+      "parents": true,
+      "filter": "chosen == true and (parent.level == nil or parent.level <= parent.parent.level or (parent.parent.level == nil and parent.level <= 1))",
+      "variables": { "classLevel": "parent.parent.level" }
+    },
     // the character's own bonuses (a blessing, a curse), each turned on and off by its enabled
     "data.bonuses"
   ],
   //computed attributes
   "attributes": [
     // GENERAL
+    {
+      // OVERRIDES the form and the sheet store: kept here before anything is worked out. Each is the
+      // final value: laid back over what's worked out for it, after the last modifiers that reach
+      // it (no item, feature or other bonus changes it). Tested with != nil: `if` alone is false
+      // for 0 and negative numbers. Every overridable value needs a modifiers group before its
+      // override: a modifier no group takes is applied after all of them, on top of the override
+      "overrides.abilities": { "attribute": "data.abilities" },
+      "overrides.skills": { "attribute": "data.skills" },
+      "overrides.initiativeBonus": { "attribute": "data.initiativeBonus" },
+      "overrides.ac": { "attribute": "data.ac" },
+      "overrides.unarmoredAC": { "attribute": "data.unarmoredAC" },
+      "overrides.proficiencyBonus": { "attribute": "data.proficiencyBonus" },
+      "overrides.passivePerception": { "attribute": "data.passivePerception" },
+      "overrides.passiveInvestigation": { "attribute": "data.passiveInvestigation" },
+      "overrides.passiveInsight": { "attribute": "data.passiveInsight" },
+      "overrides.hpMaximum": { "attribute": "data.hp.maximum" },
+      "overrides.spellSlots": { "attribute": "data.spellSlots" },
+      "overrides.pactMagic": { "attribute": "data.pactMagic" }
+    },
     {
       // for development purposes
       "ui.tabs.mainTab.selectedTab": "skills",
@@ -37,17 +71,24 @@
       // of actions and spells read it as @{cantripDice} (Fire Bolt: @{cantripDice}d10)
       "data.cantripDice": "#floor(({{data.level|default: 1}} + 7) / 6)",
       // proficiency bonus formula
-      "data.proficiencyBonus": "#{% if data.proficiencyBonus %}{{data.proficiencyBonus}}{% else %} floor(2 + (({{data.level|default: 1}} - 1) / 4)){% endif %}",
+      "data.proficiencyBonus": "#floor(2 + (({{data.level|default: 1}} - 1) / 4))",
+    },
+    {
+      // proficiency bonus modifiers, then the override
+      "modifiers": [
+        "r/^data\\.proficiencyBonus$"
+      ],
+      "data.proficiencyBonus": "#{{overrides.proficiencyBonus|default: data.proficiencyBonus}}"
     },
     // ABILITIES
     {
-      // compute ability final value (base + otherBonus)
+      // compute ability value (base + otherBonus)
       "data.abilities": {
         "attribute": "data.abilities",
         "attributeType": "Ability",
         "map": {
           "ability": "{{self.key}}",
-          "value": "#{% if self.value.value %}{{self.value.value}}{% else %}{{self.value.base|default: 8}} + {{self.value.otherBonus|default: 0}}{% endif %}",
+          "value": "#{{self.value.base|default: 8}} + {{self.value.otherBonus|default: 0}}",
         }
       },
     },
@@ -58,12 +99,25 @@
       ],
     },
     {
-      // compute ability modifier, and savig throw bonus
+      // the overridden scores
+      "data.abilities": {
+        "attribute": "data.abilities",
+        "map": {
+          "value": "#{% if overrides.abilities[self.key].value != nil %}{{overrides.abilities[self.key].value}}{% else %}{{self.value.value}}{% endif %}",
+        }
+      },
+    },
+    {
+      // saving throw proficiency from modifiers (Slippery Mind: proficient, mode upgrade), then
+      // the ability modifier and the saving throw bonus
+      "modifiers": [
+        "r/^data\\.abilities\\..+\\.savingThrow\\.proficiency$"
+      ],
       "data.abilities": {
         "attribute": "data.abilities",
         "map": {
           "modifier": "#{{self.value.value|modifier}}",
-          "savingThrow.bonus": "#{% if self.value.savingThrow.bonus %}{{self.value.savingThrow.bonus}}{% else %}{{self.value.value|modifier|default: 0}} + {{self.value.savingThrow.otherBonus|default: 0}} {% if self.value.savingThrow.proficiency == 'proficient' %} + {{data.proficiencyBonus}} {% endif %} {% if self.value.savingThrow.proficiency == 'half' %} + floor({{data.proficiencyBonus}} / 2) {% endif %} {% if self.value.savingThrow.proficiency == 'expertise' %} + ({{data.proficiencyBonus}} * 2) {% endif %} {% endif %}",
+          "savingThrow.bonus": "#{{self.value.value|modifier|default: 0}} + {{self.value.savingThrow.otherBonus|default: 0}} {% if self.value.savingThrow.proficiency == 'proficient' %} + {{data.proficiencyBonus}} {% endif %} {% if self.value.savingThrow.proficiency == 'half' %} + floor({{data.proficiencyBonus}} / 2) {% endif %} {% if self.value.savingThrow.proficiency == 'expertise' %} + ({{data.proficiencyBonus}} * 2) {% endif %}",
         }
       },
     },
@@ -74,22 +128,34 @@
       ]
     },
     {
-      // initiative proficiency from modifiers (Alert: proficient, Jack of All Trades: half; mode
-      // override, text: upgrade compares numbers only, so the later source wins, feats after
-      // class features)
+      // the overridden saving throws
+      "data.abilities": {
+        "attribute": "data.abilities",
+        "map": {
+          "savingThrow.bonus": "#{% if overrides.abilities[self.key].savingThrow.bonus != nil %}{{overrides.abilities[self.key].savingThrow.bonus}}{% else %}{{self.value.savingThrow.bonus}}{% endif %}",
+        }
+      },
+    },
+    {
+      // initiative proficiency from modifiers (Alert: proficient; mode upgrade, which compares
+      // proficiency levels, so a higher one stays)
       "modifiers": [
         "r/^data\\.initiativeProficiency$"
       ]
     },
     {
       // Dexterity modifier and the initiative proficiency, as a skill's (half rounded down)
-      "data.initiativeBonus": "#{% if data.initiativeBonus %}{{data.initiativeBonus}}{% else %}{{data.abilities.dex.value|modifier|default: 0}}{% if data.initiativeProficiency == 'proficient' %} + {{data.proficiencyBonus}}{% elif data.initiativeProficiency == 'half' %} + floor({{data.proficiencyBonus}} / 2){% elif data.initiativeProficiency == 'expertise' %} + ({{data.proficiencyBonus}} * 2){% endif %}{% endif %}"
+      "data.initiativeBonus": "#{{data.abilities.dex.value|modifier|default: 0}}{% if data.initiativeProficiency == 'proficient' %} + {{data.proficiencyBonus}}{% elif data.initiativeProficiency == 'half' %} + floor({{data.proficiencyBonus}} / 2){% elif data.initiativeProficiency == 'expertise' %} + ({{data.proficiencyBonus}} * 2){% endif %}"
     },
     {
-      // flat initiative bonuses, on top of the worked-out or the form's
+      // flat initiative bonuses, on top of the worked-out one
       "modifiers": [
         "r/^data\\.initiativeBonus$"
       ]
+    },
+    {
+      // the overridden initiative
+      "data.initiativeBonus": "#{% if overrides.initiativeBonus != nil %}{{overrides.initiativeBonus}}{% else %}{{data.initiativeBonus}}{% endif %}"
     },
     // SKILLS
     {
@@ -104,7 +170,8 @@
       },
     },
     {
-      // apply skill modifiers
+      // apply skill proficiency modifiers (Keen Senses: proficient, mode upgrade: an Expertise
+      // stored stays)
       "modifiers": [
         "r/data.skills.*.proficiency"
       ]
@@ -114,7 +181,7 @@
       "data.skills": {
         "attribute": "data.skills",
         "map": {
-          "bonus": "#{% if self.value.bonus %}{{self.value.bonus}}{% else %}{{self.value.otherBonus|default: 0}} + {{data.abilities[self.value.ability].modifier|default: 0}} {% if self.value.proficiency == 'proficient' %} + {{data.proficiencyBonus}} {% endif %} {% if self.value.proficiency == 'half' %} + floor({{data.proficiencyBonus}} / 2) {% endif %} {% if self.value.proficiency == 'expertise' %} + ({{data.proficiencyBonus}} * 2) {% endif %} {% endif %}",
+          "bonus": "#{{self.value.otherBonus|default: 0}} + {{data.abilities[self.value.ability].modifier|default: 0}} {% if self.value.proficiency == 'proficient' %} + {{data.proficiencyBonus}} {% endif %} {% if self.value.proficiency == 'half' %} + floor({{data.proficiencyBonus}} / 2) {% endif %} {% if self.value.proficiency == 'expertise' %} + ({{data.proficiencyBonus}} * 2) {% endif %}",
         }
       },
     },
@@ -124,9 +191,19 @@
         "data.skills."
       ],
     },
+    {
+      // the overridden skills
+      "data.skills": {
+        "attribute": "data.skills",
+        "map": {
+          "bonus": "#{% if overrides.skills[self.key].bonus != nil %}{{overrides.skills[self.key].bonus}}{% else %}{{self.value.bonus}}{% endif %}",
+        }
+      },
+    },
     // HIT POINTS: the average maximum (Hit Points by level: the first class's hit die at level 1,
     // the die's average rounded up for every other level, Constitution modifier per level) and
-    // the bonuses from modifiers (Tough: hpBonusPerLevel 2; Boon of Fortitude: hpBonus 40). The
+    // the bonuses from modifiers (Dwarven Toughness: hpBonusPerLevel 1; Draconic Resilience:
+    // hpBonus @classLevel). The
     // stored maximum wins; the average fills in a missing one and the sheet shows it as a hint
     {
       "modifiers": [
@@ -138,13 +215,29 @@
       "hpAverage": "#max(1, 0{% for class in data.classes %}{% if forloop.first %} + {{class.hd|default: 8}} + ({{class.level|default: 1}} - 1) * ({{class.hd|default: 8}} / 2 + 1){% else %} + {{class.level|default: 1}} * ({{class.hd|default: 8}} / 2 + 1){% endif %}{% endfor %} + {{data.level|default: 1}} * ({{data.abilities.con.modifier|default: 0}} + {{data.hpBonusPerLevel|default: 0}}) + {{data.hpBonus|default: 0}})"
     },
     {
-      "data.hp.maximum": "#{{data.hp.maximum|default: hpAverage}}"
+      "data.hp.maximum": "#{{hpAverage}}"
+    },
+    {
+      // modifiers of the maximum itself, then the stored one
+      "modifiers": [
+        "r/^data\\.hp\\.maximum$"
+      ],
+      "data.hp.maximum": "#{{overrides.hpMaximum|default: data.hp.maximum}}"
     },
     // SENSES
     {
-      "data.passivePerception": "#{% if data.passivePerception %}{{data.passivePerception}}{% else %} 10 + {{data.skills.perception.bonus}} {% endif %}",
-      "data.passiveInvestigation": "#{% if data.passiveInvestigation %}{{data.passiveInvestigation}}{% else %} 10 + {{data.skills.investigation.bonus}} {% endif %}",
-      "data.passiveInsight": "#{% if data.passiveInsight %}{{data.passiveInsight}}{% else %} 10 + {{data.skills.insight.bonus}} {% endif %}"
+      "data.passivePerception": "#10 + {{data.skills.perception.bonus}}",
+      "data.passiveInvestigation": "#10 + {{data.skills.investigation.bonus}}",
+      "data.passiveInsight": "#10 + {{data.skills.insight.bonus}}"
+    },
+    {
+      // passive score modifiers (Observant's +5), then the overrides
+      "modifiers": [
+        "data.passive"
+      ],
+      "data.passivePerception": "#{{overrides.passivePerception|default: data.passivePerception}}",
+      "data.passiveInvestigation": "#{{overrides.passiveInvestigation|default: data.passiveInvestigation}}",
+      "data.passiveInsight": "#{{overrides.passiveInsight|default: data.passiveInsight}}"
     },
     {
       // speed and senses modifiers (a Wood Elf's Speed 35, a Drow's Darkvision 120, mode upgrade):
@@ -298,8 +391,8 @@
       }
     },
     {
-      // a granted spell's DC and attack: the source's own, else from its ability, else the first
-      // casting class's; its spellcasting modifier (@abilityModifier) the same way; uses from a
+      // a granted spell's DC and attack: the source's own, else from its ability with the bonuses
+      // to every spell attack and save DC, else the first casting class's; its spellcasting modifier (@abilityModifier) the same way; uses from a
       // formula or by level as an action's (a class feature's by the class level: classLevel)
       "grantedSpells": {
         "attribute": "grantedSpells",
@@ -307,8 +400,8 @@
         "html": ["descr"],
         "map": {
           "durationText": "{% include 'spell-duration.md' self %}",
-          "saveDC": "#{% if self.saveDC %}{{self.saveDC}}{% elif self.ability %}8 + {{data.abilities[self.ability].modifier|default: 0}} + {{data.proficiencyBonus|default: 2}}{% elif spellCasters.first %}{{spellCasters.first.spellDC}}{% else %}8 + {{data.proficiencyBonus|default: 2}}{% endif %}",
-          "attackBonus": "#{% if self.attackBonus %}{{self.attackBonus}}{% elif self.ability %}{{data.abilities[self.ability].modifier|default: 0}} + {{data.proficiencyBonus|default: 2}}{% elif spellCasters.first %}{{spellCasters.first.spellAttack}}{% else %}{{data.proficiencyBonus|default: 2}}{% endif %}",
+          "saveDC": "#{% if self.saveDC %}{{self.saveDC}}{% elif self.ability %}8 + {{data.abilities[self.ability].modifier|default: 0}} + {{data.proficiencyBonus|default: 2}} + {{data.spellDCBonus|default: 0}}{% elif spellCasters.first %}{{spellCasters.first.spellDC}}{% else %}8 + {{data.proficiencyBonus|default: 2}} + {{data.spellDCBonus|default: 0}}{% endif %}",
+          "attackBonus": "#{% if self.attackBonus %}{{self.attackBonus}}{% elif self.ability %}{{data.abilities[self.ability].modifier|default: 0}} + {{data.proficiencyBonus|default: 2}} + {{data.spellAttackBonus|default: 0}}{% elif spellCasters.first %}{{spellCasters.first.spellAttack}}{% else %}{{data.proficiencyBonus|default: 2}} + {{data.spellAttackBonus|default: 0}}{% endif %}",
           "abilityModifier": "#{% if self.ability %}{{data.abilities[self.ability].modifier|default: 0}}{% elif spellCasters.first %}{{spellCasters.first.abilityModifier|default: 0}}{% else %}0{% endif %}",
           "limitedUse.maxUses": "{% if self.limitedUse.maxUsesByLevel %}#max(0, 0{% for step in self.limitedUse.maxUsesByLevel %}{% if self.classLevel %}{% if step.level <= self.classLevel %}, {{step.uses|default: 0}}{% endif %}{% elif step.level <= data.level %}, {{step.uses|default: 0}}{% endif %}{% endfor %}){% elif self.limitedUse.maxUses %}{% set stored %}{{self.limitedUse.maxUses}}{% endset %}{% set uses %}{% for part in stored|split:'@classLevel' %}{{part}}{% if not forloop.last %}{% if self.classLevel %}{{self.classLevel}}{% else %}{{data.level|default: 1}}{% endif %}{% endif %}{% endfor %}{% endset %}#{{uses|formula}}{% endif %}"
         }
@@ -372,19 +465,37 @@
       "spellSlotTable.9": "#{% if spellSlotTable.casters == 1 and spellSlotTable.tableCasters == 1 %}0{% for caster in slotCasters %} + {{caster.row9}}{% endfor %}{% elif spellSlotTable.casters > 0 %}{{spellSlotTable.level|valueMap: 'MulticlassSpellSlots9'|default: 0}}{% else %}0{% endif %}"
     },
     {
-      // the slots the sheet and the card read: the form's number where it has one, 0 included
-      // (default fills in only a missing value; a comparison with 0 can't tell the two apart)
-      "data.spellSlots.1.available": "#{{data.spellSlots.1.available|default: spellSlotTable.1}}",
-      "data.spellSlots.2.available": "#{{data.spellSlots.2.available|default: spellSlotTable.2}}",
-      "data.spellSlots.3.available": "#{{data.spellSlots.3.available|default: spellSlotTable.3}}",
-      "data.spellSlots.4.available": "#{{data.spellSlots.4.available|default: spellSlotTable.4}}",
-      "data.spellSlots.5.available": "#{{data.spellSlots.5.available|default: spellSlotTable.5}}",
-      "data.spellSlots.6.available": "#{{data.spellSlots.6.available|default: spellSlotTable.6}}",
-      "data.spellSlots.7.available": "#{{data.spellSlots.7.available|default: spellSlotTable.7}}",
-      "data.spellSlots.8.available": "#{{data.spellSlots.8.available|default: spellSlotTable.8}}",
-      "data.spellSlots.9.available": "#{{data.spellSlots.9.available|default: spellSlotTable.9}}",
-      "data.pactMagic.available": "#{{data.pactMagic.available|default: spellSlotTable.pact}}",
-      "data.pactMagic.level": "#{{data.pactMagic.level|default: spellSlotTable.pactLevel}}"
+      // the slots the classes give
+      "data.spellSlots.1.available": "#{{spellSlotTable.1}}",
+      "data.spellSlots.2.available": "#{{spellSlotTable.2}}",
+      "data.spellSlots.3.available": "#{{spellSlotTable.3}}",
+      "data.spellSlots.4.available": "#{{spellSlotTable.4}}",
+      "data.spellSlots.5.available": "#{{spellSlotTable.5}}",
+      "data.spellSlots.6.available": "#{{spellSlotTable.6}}",
+      "data.spellSlots.7.available": "#{{spellSlotTable.7}}",
+      "data.spellSlots.8.available": "#{{spellSlotTable.8}}",
+      "data.spellSlots.9.available": "#{{spellSlotTable.9}}",
+      "data.pactMagic.available": "#{{spellSlotTable.pact}}",
+      "data.pactMagic.level": "#{{spellSlotTable.pactLevel}}"
+    },
+    {
+      // the slots the sheet and the card read: their modifiers, then the form's number where it has
+      // one, 0 included
+      "modifiers": [
+        "data.spellSlots.",
+        "data.pactMagic."
+      ],
+      "data.spellSlots.1.available": "#{{overrides.spellSlots.1.available|default: data.spellSlots.1.available}}",
+      "data.spellSlots.2.available": "#{{overrides.spellSlots.2.available|default: data.spellSlots.2.available}}",
+      "data.spellSlots.3.available": "#{{overrides.spellSlots.3.available|default: data.spellSlots.3.available}}",
+      "data.spellSlots.4.available": "#{{overrides.spellSlots.4.available|default: data.spellSlots.4.available}}",
+      "data.spellSlots.5.available": "#{{overrides.spellSlots.5.available|default: data.spellSlots.5.available}}",
+      "data.spellSlots.6.available": "#{{overrides.spellSlots.6.available|default: data.spellSlots.6.available}}",
+      "data.spellSlots.7.available": "#{{overrides.spellSlots.7.available|default: data.spellSlots.7.available}}",
+      "data.spellSlots.8.available": "#{{overrides.spellSlots.8.available|default: data.spellSlots.8.available}}",
+      "data.spellSlots.9.available": "#{{overrides.spellSlots.9.available|default: data.spellSlots.9.available}}",
+      "data.pactMagic.available": "#{{overrides.pactMagic.available|default: data.pactMagic.available}}",
+      "data.pactMagic.level": "#{{overrides.pactMagic.level|default: data.pactMagic.level}}"
     },
     {
       // custom spellbook organization
@@ -395,26 +506,30 @@
     },
     // WEAPON BONUSES: to every melee or ranged weapon attack's roll and damage (Archery: ranged
     // attack +2), the Unarmed Strike's included, and the lowest natural roll that is a critical
-    // hit with them (Improved Critical: 19, mode downgrade); from modifiers only
+    // hit with them (Improved Critical: 19, mode downgrade); from modifiers only.
+    // UNARMORED AC: the base Armor Class without armor, 10 + Dexterity, before a shield and the
+    // bonuses to data.ac. A feature with a calculation of its own upgrades it to the whole formula
+    // (Barbarian: 10 + @data.abilities.dex.modifier + @data.abilities.con.modifier; Mage Armor: 13
+    // + Dexterity), so of several the best one counts, as only one may
     {
-      "data.criticalRange": "#{{data.criticalRange|default: 20}}"
+      "data.criticalRange": "#{{data.criticalRange|default: 20}}",
+      "data.unarmoredAC": "#10 + {{data.abilities.dex.modifier|default: 0}}"
     },
     {
       "modifiers": [
         "r/^data\\.(melee|ranged)(Attack|Damage)Bonus$",
         "r/^data\\.criticalRange$",
-        // the ability Unarmored Defense adds, and the Unarmed Strike's absence (override)
-        "r/^data\\.unarmoredDefense$",
+        "r/^data\\.unarmoredAC$",
+        // the Unarmed Strike's absence (override)
         "r/^data\\.hideUnarmedStrike$"
-      ]
+      ],
+      // the overridden unarmored AC
+      "data.unarmoredAC": "#{% if overrides.unarmoredAC != nil %}{{overrides.unarmoredAC}}{% else %}{{data.unarmoredAC}}{% endif %}"
     },
     // ITEMS
     {
       // total gold
       "data.currency.total": "#({{data.currency.cp|default: 0}} / 100) + ({{data.currency.sp|default: 0}} / 10) + ({{data.currency.ep|default: 0}} / 2) + {{data.currency.gp|default: 0}} + ({{data.currency.pp|default: 0}} * 10)",
-      // base armor modifier
-      // without armor: 10 + Dexterity, and the ability Unarmored Defense names (Barbarian: con)
-      "baseArmor": "#10 {{data.abilities.dex.value|modifier|signed}}{% if data.unarmoredDefense %} + {{data.abilities[data.unarmoredDefense].modifier|default: 0}}{% endif %}",
       // equipped armor; a container's contents (parentId) are never in use
       "activeArmor": {
         "attribute": "data.items",
@@ -478,14 +593,18 @@
       "shieldBonus": "#{% if activeShield %}{% if activeShield.attuned or not activeShield.attunement %}{{activeShield.acBonus|default: 0}}{% else %}0{% endif %}{% else %}0{% endif %}"
     },
     {
-      "data.ac": "#{% if data.ac %}{{data.ac|integer}}{% else %}{% if activeArmor %}{{activeArmor.ac|default: 0}} + {{armorBonus}}{% if activeArmor.type == 'mediumArmor' and data.abilities.dex.value|modifier > 2 %} +2 {% elif activeArmor.type != 'heavyArmor' %}{{data.abilities.dex.value|modifier|signed}}{% endif %}{% else %}{{baseArmor|default: 0}}{% endif %} + {{activeShield.ac|default: 0}} + {{shieldBonus}}{% endif %}"
+      "data.ac": "#{% if activeArmor %}{{activeArmor.ac|default: 0}} + {{armorBonus}}{% if activeArmor.type == 'mediumArmor' and data.abilities.dex.value|modifier > 2 %} +2 {% elif activeArmor.type != 'heavyArmor' %}{{data.abilities.dex.value|modifier|signed}}{% endif %}{% else %}{{data.unarmoredAC}}{% endif %} + {{activeShield.ac|default: 0}} + {{shieldBonus}}"
     },
     {
-      // AC modifiers (a Ring of Protection's +1), on top of the armor's or the form's AC. Anchored:
+      // AC modifiers (a Ring of Protection's +1), on top of the armor's. Anchored:
       // the prefix "data.ac" would also take data.actions modifiers
       "modifiers": [
         "r/^data\\.ac$"
       ],
+    },
+    {
+      // the overridden AC
+      "data.ac": "#{% if overrides.ac != nil %}{{overrides.ac|integer}}{% else %}{{data.ac}}{% endif %}"
     },
     // ACTIONS
     {
@@ -704,6 +823,7 @@
     },
     // CLEANUP
     {
+      "overrides": {},
       "activeWeapons": {},
       // "activeArmor": {},
       // "activeShield": {},

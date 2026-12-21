@@ -13,6 +13,15 @@ export const skills: Skill[] = [
   'medicine', 'nature', 'perception', 'performance', 'persuasion', 'religion', 'sleightOfHand', 'stealth', 'survival'
 ]
 
+export const senses = ['blindsight', 'darkvision', 'tremorsense', 'truesight'] as const
+
+/** The passive scores the sheet shows: their key in `data` and the key of their name. */
+export const passives = [
+  { key: 'passivePerception', name: 'Sense.PassivePerception' },
+  { key: 'passiveInvestigation', name: 'Sense.PassiveInvestigation' },
+  { key: 'passiveInsight', name: 'Sense.PassiveInsight' }
+] as const
+
 export const coins = ['cp', 'sp', 'ep', 'gp', 'pp'] as const
 
 /** The XP each level starts at (Character Advancement; types.json LevelToXP). */

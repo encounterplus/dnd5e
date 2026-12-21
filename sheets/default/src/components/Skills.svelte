@@ -3,6 +3,7 @@
   import { set } from '../lib/change'
   import { label, t, tf } from '../lib/labels'
   import { d20, nextProficiency, signed, skills, testPenalty } from '../lib/rules'
+  import BoxHeader from '../lib/BoxHeader.svelte'
   import RollLink from '../lib/RollLink.svelte'
 
   let { character, snapshot }: { character: Character, snapshot: CharacterSnapshot } = $props()
@@ -30,9 +31,10 @@
   }
 </script>
 
-<!-- the skills with their ability: the mark cycles the proficiency, the bonus rolls -->
+<!-- the skills with their ability: the mark cycles the proficiency, the bonus rolls; the pencil
+     opens the form (ChecksForm) -->
 <section class="box skills">
-  <h3>{t('Character.Skills')}</h3>
+  <BoxHeader title={t('Character.Skills')} form="skills" />
   <ul class="checks">
     {#each skills as key}
       {@const skill = view.skills?.[key] ?? {}}
