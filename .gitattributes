@@ -9,6 +9,7 @@ rules/          export-ignore
 cache/          export-ignore
 PLAN.md         export-ignore
 docs/           export-ignore
+backup/         export-ignore
 
 # Sheet sources: the app serves only each sheet's sheet.json and dist/
 sheets/*/src/               export-ignore
