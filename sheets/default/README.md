@@ -34,11 +34,13 @@ first tab, Abilities.
 
 - `src/lib/` — the store (`character.ts`), labels, `Pips`, `RollLink`, and the rules the sheet
   applies (`rules.ts`: rolls, action formulas, higher-level and critical dice, Hit Point Dice,
-  rests); rolls the sheet reads and the roll card after them (`dice.ts`, `rolls.ts`,
+  rests); giving entries their ids (`ids.ts`); the entry forms' state and fields (`editing.svelte.ts`, `Field.svelte`, `EnumField.svelte`,
+  `EnumSet.svelte`); rolls the sheet reads and the roll card after them (`dice.ts`, `rolls.ts`,
   `outcome.svelte.ts`); casting a spell with a slot, a use or charges (`casting.ts`,
   `CastButton.svelte`).
 - `src/components/` — the header, stats and vitals, the side columns, the tabs, the roll card
-  (`Outcome.svelte`), and the panels from the right: the rest (`Rest.svelte`) and a class's
+  (`Outcome.svelte`), the entries' forms (`ItemForm.svelte`, `ActionForm.svelte`, `SpellForm.svelte`,
+  `FeatureForm.svelte`), and the panels from the right: the rest (`Rest.svelte`) and a class's
   features picker (`ClassFeatures.svelte`), both in `lib/Panel.svelte`.
 
 ## Data
@@ -54,7 +56,8 @@ optional keys (`inspiration`, `exhaustion`, `deathSaves`, `classes[].hitDiceSpen
 fields); changing an existing key needs a migration in `migrations/`.
 
 Scores, overrides (AC, initiative, passives), proficiencies, defenses, the character's own bonuses
-(`data.bonuses.modifiers`) and actions are edited in the character's form, as before. The sheet
+(`data.bonuses.modifiers`) are edited in the character's form, as before; items, actions, spells,
+features and feats in either. The sheet
 applies some rules itself (`lib/rules.ts`): the 2024 Exhaustion penalty on every d20 it rolls,
 death saves written from their roll, the critical range on weapon attacks, the carrying capacity
 and the armor hints, an item's Recharge, how a granted spell may be cast (`castWith`, in

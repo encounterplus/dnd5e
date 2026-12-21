@@ -5,6 +5,10 @@
 // deathSaves, the hit dice spent, the story fields) are new and optional, so nothing needs a
 // migration. Reshaping any existing key does.
 //
+// The lists the sheet edits entry by entry (actions, items, spells, feats, class features, species
+// traits) have ids. The app gives an entry its id when it's first saved, and finds it by that id
+// only, so migrations/0.9.18.js gives the entries stored before their list had ids theirs.
+//
 // Only what the player or the GM writes is declared. Values the transform derives (level,
 // ability values and modifiers, saving throw and skill bonuses, AC, initiative, passives, the
 // spellbook) come from views/transforms/character.json. ac, initiativeBonus, proficiencyBonus,
@@ -81,7 +85,7 @@
         "descr": "text",
         "size": "Size",
         "speed": "Speed",
-        "traits": ["Trait"],
+        "traits": { "type": ["Trait"], "ids": true },
         "modifiers": ["Modifier"]
       }
     },
@@ -115,7 +119,7 @@
         "subclass": "string",
         "hd": "HitDie",
         "hitDiceSpent": { "type": "integer", "min": 0 },
-        "features": ["ClassFeature"],
+        "features": { "type": ["ClassFeature"], "ids": true },
         "castSpells": "boolean",
         "prepareSpells": "boolean",
         "spellcastingAbility": "Ability",
@@ -127,18 +131,21 @@
         "spellcastingLevels": ["SpellcastingLevel"]
       }
     }],
-    "feats": [{
-      "ref": "Feat",
-      "properties": {
-        "descr": "text",
-        "modifiers": ["Modifier"],
-        "actions": ["Action"],
-        "spells": { "type": ["GrantedSpell"], "copyFrom": "Spell" },
-        "options": ["TraitOption"],
-        "multipleChoice": "boolean",
-        "spellcastingAbility": "Ability"
-      }
-    }],
+    "feats": {
+      "type": [{
+        "ref": "Feat",
+        "properties": {
+          "descr": "text",
+          "modifiers": ["Modifier"],
+          "actions": ["Action"],
+          "spells": { "type": ["GrantedSpell"], "copyFrom": "Spell" },
+          "options": ["TraitOption"],
+          "multipleChoice": "boolean",
+          "spellcastingAbility": "Ability"
+        }
+      }],
+      "ids": true
+    },
 
     // ABILITIES AND SKILLS
     "abilities": { "map": "AbilityScore", "keys": "Ability" },
@@ -173,8 +180,8 @@
       }
     },
 
-    // ACTIONS: the form's; the transform adds the equipped weapons' attacks
-    "actions": ["Action"],
+    // ACTIONS: the character's own; the transform adds the equipped weapons' attacks
+    "actions": { "type": ["Action"], "ids": true },
 
     // INVENTORY: a tree, as the form's tree list stores it (containers hold items through
     // parentId). Each copy holds its own values, copied from the library entry when it's added
@@ -263,45 +270,48 @@
         "level": { "type": "integer", "min": 1, "max": 9 }
       }
     },
-    "spells": [{
-      "ref": "Spell",
-      "properties": {
-        "descr": "text",
-        "level": "SpellLevel",
-        "source": "string",
-        "prepared": "boolean",
-        "alwaysPrepared": "boolean",
-        "countsAsKnownSpell": "boolean",
-        "castOnlyAsRitual": "boolean",
-        // copied from the entry's data, as schemas/spell.json declares it (all but classes)
-        "school": "SpellSchool",
-        "activation": "Activation",
-        "rangeType": "SpellRange",
-        "range": { "type": "number", "min": 0 },
-        "rangeUnits": "string",
-        "areaEffectShape": "AreaEffectShape",
-        "areaEffectSize": { "type": "number", "min": 0 },
-        "components": ["SpellComponent"],
-        "componentsDetail": "string",
-        "durationType": "SpellDuration",
-        "duration": { "type": "integer", "min": 0 },
-        "durationUnit": "SpellDurationUnit",
-        "ritual": "boolean",
-        "attackType": "Attack",
-        "saveAbility": "Ability",
-        "damage": "string",
-        "damageType": "Damage",
-        "healing": "string",
-        "higherLevelDamage": "string",
-        "higherLevelHealing": "string",
-        "extraDamage": "string",
-        "extraDamageType": "Damage",
-        "higherLevelExtraDamage": "string",
-        // uses to cast it without a slot (a Warlock's Mystic Arcanum: 1 per Long Rest), the
-        // character's own: never copied from the entry
-        "limitedUse": "LimitedUse"
-      }
-    }],
+    "spells": {
+      "type": [{
+        "ref": "Spell",
+        "properties": {
+          "descr": "text",
+          "level": "SpellLevel",
+          "source": "string",
+          "prepared": "boolean",
+          "alwaysPrepared": "boolean",
+          "countsAsKnownSpell": "boolean",
+          "castOnlyAsRitual": "boolean",
+          // copied from the entry's data, as schemas/spell.json declares it (all but classes)
+          "school": "SpellSchool",
+          "activation": "Activation",
+          "rangeType": "SpellRange",
+          "range": { "type": "number", "min": 0 },
+          "rangeUnits": "string",
+          "areaEffectShape": "AreaEffectShape",
+          "areaEffectSize": { "type": "number", "min": 0 },
+          "components": ["SpellComponent"],
+          "componentsDetail": "string",
+          "durationType": "SpellDuration",
+          "duration": { "type": "integer", "min": 0 },
+          "durationUnit": "SpellDurationUnit",
+          "ritual": "boolean",
+          "attackType": "Attack",
+          "saveAbility": "Ability",
+          "damage": "string",
+          "damageType": "Damage",
+          "healing": "string",
+          "higherLevelDamage": "string",
+          "higherLevelHealing": "string",
+          "extraDamage": "string",
+          "extraDamageType": "Damage",
+          "higherLevelExtraDamage": "string",
+          // uses to cast it without a slot (a Warlock's Mystic Arcanum: 1 per Long Rest), the
+          // character's own: never copied from the entry
+          "limitedUse": "LimitedUse"
+        }
+      }],
+      "ids": true
+    },
 
     // PLAY STATE: new with the sheet
     "inspiration": "boolean",

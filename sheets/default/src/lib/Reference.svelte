@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { nameOf } from './labels'
+
   // A copy's name, linked to its library entry when it has one; the link opens it the way the
   // app does (EP.open), in a browser too.
   let { entry }: { entry?: { name?: string, reference?: string } } = $props()
@@ -9,4 +11,4 @@
   }
 </script>
 
-{#if entry?.reference}<a href={entry.reference} {onclick}>{entry.name ?? ''}</a>{:else}{entry?.name ?? ''}{/if}
+{#if entry?.reference}<a href={entry.reference} {onclick}>{nameOf(entry)}</a>{:else if entry}{#if entry.name}{entry.name}{:else}<span class="unnamed">{nameOf(entry)}</span>{/if}{/if}

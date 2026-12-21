@@ -1,5 +1,5 @@
 // 0.9.18: a character's copies hold their own values, and the actions and spells their traits,
-// features and feats grant.
+// features and feats grant; the entries the sheet edits have ids; and uses are a number or a formula.
 //
 // Items, spells and classes on a character used to keep little more than their name, reference
 // and description, and the transform read the rest (type, armor class, weight, damage, school,
@@ -7,6 +7,13 @@
 // copy is filled in here from that entry, as picking it again would copy it (lookupEntity returns
 // the stored entry). Only keys a copy lacks are filled: every value it has is kept. A copy whose
 // reference finds nothing keeps what it has.
+//
+// The lists the sheet edits entry by entry have ids now (schemas/character.json), and the app finds
+// their entries by id only. It gives ids to entries it saves, so the ones already stored get theirs
+// here, as does one that shares its id with an entry before it.
+//
+// limitedUse.maxUses holds a number or a formula, so it's text now, in characters and in the library
+// entries they're copied from. maxUsesFormula, the formula's own key while 0.9.18 was made, goes.
 //
 // lookupEntity is new in the app (compatibility.minimum in manifest.json). It throws when dnd5e
 // isn't the loaded system; that is left uncaught, so the version fails instead of moving every
@@ -156,8 +163,57 @@ function fillList(list, fill) {
   return changed
 }
 
+function newId() {
+  var letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
+  var id = ""
+  // the first one is a letter: an id of digits would read as a place in the list
+  for (var i = 0; i < 12; i++) id += letters[Math.floor(Math.random() * (i ? 62 : 52))]
+  return id
+}
+
+// gives each entry of a list an id of its own
+function giveIds(list) {
+  if (!Array.isArray(list)) return false
+  var taken = {}
+  var changed = false
+  for (var i = 0; i < list.length; i++) {
+    var entry = list[i]
+    if (!entry || typeof entry !== "object") continue
+    if (!entry.id || taken["#" + entry.id]) {
+      entry.id = newId()
+      changed = true
+    }
+    taken["#" + entry.id] = true
+  }
+  return changed
+}
+
+// makes every use limit in the data hold its uses as text, at any depth
+function textUses(value) {
+  if (!value || typeof value !== "object") return false
+  var changed = false
+  var uses = Array.isArray(value) ? null : value.limitedUse
+  if (uses && typeof uses === "object") {
+    if (has(uses.maxUsesFormula)) {
+      // it replaced the number
+      if (uses.maxUsesFormula !== "") uses.maxUses = uses.maxUsesFormula
+      delete uses.maxUsesFormula
+      changed = true
+    }
+    if (typeof uses.maxUses === "number") {
+      uses.maxUses = String(uses.maxUses)
+      changed = true
+    }
+  }
+  for (var key in value) {
+    if (textUses(value[key])) changed = true
+  }
+  return changed
+}
+
 function migrate(entity, migration) {
-  if (entity.kind !== "Character" || !entity.data) return null
+  if (!entity.data) return null
+  if (entity.kind !== "Character") return textUses(entity.data) ? entity : null
 
   var data = entity.data
   var changed = false
@@ -166,6 +222,19 @@ function migrate(entity, migration) {
   if (fillList(data.classes, fillClass)) changed = true
   if (fillList(data.feats, fillFeat)) changed = true
   if (data.species && fillSpecies(data.species)) changed = true
+
+  if (giveIds(data.items)) changed = true
+  if (giveIds(data.spells)) changed = true
+  if (giveIds(data.actions)) changed = true
+  if (giveIds(data.feats)) changed = true
+  if (data.species && giveIds(data.species.traits)) changed = true
+  var classes = Array.isArray(data.classes) ? data.classes : []
+  for (var i = 0; i < classes.length; i++) {
+    if (classes[i] && giveIds(classes[i].features)) changed = true
+  }
+
+  // last: what was copied from the library above can still have numbers
+  if (textUses(data)) changed = true
 
   if (!changed) return null
   entity.data = data

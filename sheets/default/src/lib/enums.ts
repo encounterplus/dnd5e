@@ -1,0 +1,50 @@
+// The keys of the types.json sets the sheet's forms pick from, in the order their menus list them.
+// Each is checked against the model schema's export, so `npm run check` fails when types.json gains
+// or loses a key. The labels are the system's: `label('ItemType', key)`.
+
+import type {
+  Ability, ActivationUnit, AreaEffectShape, Attack, Damage, ItemMastery, ItemProperty, ItemRarity, ItemType,
+  limitedUseResetType, SpellComponent, SpellDuration, SpellDurationUnit, SpellLevel, SpellRange, SpellSchool, WeaponProficiency
+} from '../../../../cache/schemas/character'
+
+const keys = <Key extends string | number>(set: Record<Key, true>) => Object.keys(set) as string[]
+
+export const enums = {
+  Ability: keys<Ability>({ str: true, dex: true, con: true, int: true, wis: true, cha: true }),
+  Damage: keys<Damage>({
+    acid: true, bludgeoning: true, cold: true, fire: true, force: true, lightning: true, necrotic: true,
+    piercing: true, poison: true, psychic: true, radiant: true, slashing: true, thunder: true
+  }),
+  ItemType: keys<ItemType>({
+    armor: true, weapon: true, lightArmor: true, mediumArmor: true, heavyArmor: true, shield: true,
+    meleeWeapon: true, rangedWeapon: true, ammunition: true, rod: true, staff: true, wand: true, potion: true,
+    ring: true, scroll: true, wondrousItem: true, adventuringGear: true, wealth: true, gemstone: true,
+    tool: true, poison: true, instrument: true, arcaneFocus: true, holySymbol: true, mount: true,
+    equipmentPack: true, tradeGood: true, druidicFocus: true, vehicleLand: true, vehicleWater: true, vehicleSpace: true
+  }),
+  ItemRarity: keys<ItemRarity>({ common: true, uncommon: true, rare: true, veryrare: true, legendary: true, artifact: true, unknown: true }),
+  // types.json lists the masteries as properties too, as some older items have them: a weapon's
+  // mastery has a menu of its own, so they are only shown where they're stored
+  ItemProperty: keys<Exclude<ItemProperty, ItemMastery>>({
+    ammunition: true, finesse: true, heavy: true, light: true, loading: true, range: true, reach: true,
+    special: true, thrown: true, twoHanded: true, versatile: true
+  }),
+  ItemMastery: keys<ItemMastery>({ cleave: true, graze: true, nick: true, push: true, sap: true, slow: true, topple: true, vex: true }),
+  WeaponProficiency: keys<WeaponProficiency>({ proficient: true, notProficient: true }),
+  Attack: keys<Attack>({ melee: true, ranged: true, spell: true }),
+  ActivationUnit: keys<ActivationUnit>({ action: true, bonusAction: true, reaction: true, minute: true, hour: true }),
+  limitedUseResetType: keys<limitedUseResetType>({ longRest: true, shortRest: true, dawn: true, other: true }),
+  // numbers: a menu writes their text, which the app converts
+  SpellLevel: keys<SpellLevel>({ 0: true, 1: true, 2: true, 3: true, 4: true, 5: true, 6: true, 7: true, 8: true, 9: true }),
+  SpellSchool: keys<SpellSchool>({
+    abjuration: true, conjuration: true, divination: true, enchantment: true, evocation: true, illusion: true,
+    necromancy: true, transmutation: true
+  }),
+  SpellRange: keys<SpellRange>({ self: true, touch: true, sight: true, unlimited: true }),
+  SpellComponent: keys<SpellComponent>({ V: true, S: true, M: true }),
+  SpellDuration: keys<SpellDuration>({ concentration: true, instantaneous: true, special: true, dispel: true, dispelOrTrigger: true }),
+  SpellDurationUnit: keys<SpellDurationUnit>({ round: true, minute: true, hour: true, day: true }),
+  AreaEffectShape: keys<AreaEffectShape>({ cone: true, cube: true, cylinder: true, line: true, square: true, sphere: true, emanation: true })
+}
+
+export type EnumName = keyof typeof enums

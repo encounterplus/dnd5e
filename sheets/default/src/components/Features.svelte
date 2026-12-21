@@ -1,14 +1,17 @@
 <script lang="ts">
   import type { CharacterData } from '../../../../cache/schemas/character'
-  import { sheetList, type Character, type CharacterSnapshot } from '../lib/character'
+  import { entryPaths, renderedOf, sheetList, type Character, type CharacterSnapshot } from '../lib/character'
   import { change } from '../lib/change'
+  import { isEditing, rowKey } from '../lib/editing.svelte'
   import { label, t, tf } from '../lib/labels'
-  import { addFromLibrary, addGrantedSpell, copyKeys, subclassesOf } from '../lib/library'
+  import { addBlank, addBlankFeature, addFromLibrary, addGrantedSpell, copyKeys, subclassesOf } from '../lib/library'
   import { dialogs } from '../lib/dialogs.svelte'
   import { abilities } from '../lib/rules'
+  import EditButton from '../lib/EditButton.svelte'
   import Markdown from '../lib/Markdown.svelte'
   import Reference from '../lib/Reference.svelte'
   import RemoveButton from '../lib/RemoveButton.svelte'
+  import FeatureForm from './FeatureForm.svelte'
 
   let { character, snapshot }: { character: Character, snapshot: CharacterSnapshot } = $props()
 
@@ -28,7 +31,8 @@
   }
 
   /**
-   * Each class with the features it has reached, each with its stored index (where its choice is
+   * Each class with the features it has reached (and the one whose form is open, whatever level it's
+   * given there), each with its stored index (where its choice is
    * written) and its options. The transform renders every class's features in one list, class by
    * class (sheet.classFeatures), so each class takes as many as it stores; their options likewise
    * (sheet.classFeatureOptions).
@@ -39,13 +43,15 @@
     let start = 0
     return (data.classes ?? []).map((entry, classIndex) => {
       const stored = entry.features ?? []
+      const paths = entryPaths(`data.classes[${classIndex}].features`, stored)
       const features = stored.map((feature, index) => ({
-        feature: { ...feature, textHTML: rendered[start + index]?.name === feature.name ? rendered[start + index].textHTML : undefined },
+        feature: { ...feature, textHTML: renderedOf(rendered, feature, start + index)?.textHTML },
         index,
+        path: paths[index],
         options: allOptions[start + index] ?? []
       }))
       start += stored.length
-      return { entry, classIndex, features: features.filter(({ feature }) => (feature.level ?? 1) <= (entry.level ?? 1)) }
+      return { entry, classIndex, features: features.filter(({ feature, path }) => (feature.level ?? 1) <= (entry.level ?? 1) || isEditing(path)) }
     })
   })
 
@@ -91,6 +97,8 @@
   }
 
   const traitOptions = $derived(optionsOf(data.species?.traits, sheetList(snapshot, 'traitOptions')))
+  const traitPaths = $derived(entryPaths('data.species.traits', data.species?.traits))
+  const featPaths = $derived(entryPaths('data.feats', data.feats))
   const featOptions = $derived(optionsOf(data.feats, sheetList(snapshot, 'featOptions')))
 
   /** A trait, feat or class feature that is a choice: its options, the chosen one's index (-1 for none), and where it's stored. */
@@ -171,10 +179,26 @@
   }
 </script>
 
+<!-- a feature that can be edited: the feature, its pencil and remove button, and its form under it
+     while it's open -->
+{#snippet editable(path: string, kind: 'feature' | 'trait' | 'feat', name: string | undefined, html: string | undefined, detail?: string, choice?: Choice, reference?: string)}
+  {@const editing = isEditing(path)}
+  <div class="entry">
+    <div class="feat-row">
+      {@render feature(name, html, detail, choice, reference)}
+      <div class="row-actions">
+        <EditButton {name} {path} {editing} />
+        <RemoveButton {name} onremove={() => character.remove(path)} />
+      </div>
+    </div>
+    {#if editing}<FeatureForm {character} {path} {kind} />{/if}
+  </div>
+{/snippet}
+
 <!-- a feature: its name, opened for its text, and a choice's controls when it is one -->
-{#snippet feature(name: string | undefined, html: string | undefined, detail?: string, choice?: Choice)}
+{#snippet feature(name: string | undefined, html: string | undefined, detail?: string, choice?: Choice, reference?: string)}
   <details class="feature">
-    <summary><strong>{name ?? ''}</strong>{#if detail}<small class:open-choice={choice && ((choice.options.length && !choice.options.some((option) => option.chosen)) || (choice.spellLevel != null && !choice.spells.length))}>{detail}</small>{/if}</summary>
+    <summary><strong><Reference entry={{ name, reference }} /></strong>{#if detail}<small class:open-choice={choice && ((choice.options.length && !choice.options.some((option) => option.chosen)) || (choice.spellLevel != null && !choice.spells.length))}>{detail}</small>{/if}</summary>
     <Markdown {html} />
     {#if choice}{@render controls(choice)}{/if}
   </details>
@@ -249,12 +273,13 @@
         {/each}
       </select>
       <button class="outline small" title={tf('Character.FeaturesOf', { name: entry.name ?? '' })} onclick={() => { dialogs.classIndex = classIndex; dialogs.open = 'features' }}>{t('Character.Features')}</button>
+      <button class="outline small" onclick={() => addBlankFeature(character, classIndex)}>{t('Character.NewFeature')}</button>
     </div>
-    {#each features as { feature: item, index, options }}
-      {@const choice = options.length || item.spellChoice != null || item.spells?.length ? choiceOf(item, options, `data.classes[${classIndex}].features[${index}]`, (draft) => draft.classes?.[classIndex]?.features?.[index] as any, 'feature') : undefined}
+    {#each features as { feature: item, index, path, options } (rowKey(path))}
+      {@const choice = options.length || item.spellChoice != null || item.spells?.length ? choiceOf(item, options, path, (draft) => draft.classes?.[classIndex]?.features?.[index] as any, 'feature') : undefined}
       <!-- a spell to pick (Mystic Arcanum) shows Not chosen until one is added -->
       {@const picked = choiceDetail(options) ?? (item.spellChoice != null && !item.spells?.length ? t('Character.NotChosen') : undefined)}
-      {@render feature(item.name, item.textHTML ?? item.text, [tf('Character.LevelN', { level: item.level ?? 1 }), picked].filter(Boolean).join(' · '), choice)}
+      {@render editable(path, 'feature', item.name, item.textHTML ?? item.text, [tf('Character.LevelN', { level: item.level ?? 1 }), picked].filter(Boolean).join(' · '), choice)}
     {:else}
       <p class="empty">{t('Character.NoFeatures')}</p>
     {/each}
@@ -263,14 +288,27 @@
 
 {#if species?.name}
   <section class="box">
-    <h3><Reference entry={species} /></h3>
-    {#each species.traits ?? [] as item, index}
-      {@const options = view.species?.name ? (traitOptions[index] ?? []) : []}
-      {@const choice = view.species?.name ? choiceOf(data.species?.traits?.[index], options, `data.species.traits[${index}]`, (draft) => draft.species?.traits?.[index]) : undefined}
-      {@render feature(item.name, item.textHTML ?? item.text, choiceDetail(options), choice)}
+    {#if view.species?.name}
+      <div class="box-header">
+        <h3><Reference entry={species} /></h3>
+        <button class="outline small" onclick={() => addBlank(character, 'data.species.traits')}>{t('Character.NewTrait')}</button>
+      </div>
+      {#each data.species?.traits ?? [] as item, index (rowKey(traitPaths[index]))}
+        {@const options = traitOptions[index] ?? []}
+        {@const choice = choiceOf(item, options, traitPaths[index], (draft) => draft.species?.traits?.[index])}
+        {@render editable(traitPaths[index], 'trait', item.name, renderedOf(view.species.traits ?? [], item, index)?.textHTML ?? item.text, choiceDetail(options), choice)}
+      {:else}
+        <p class="empty">{t('Character.NoFeatures')}</p>
+      {/each}
     {:else}
-      <p class="empty">{t('Character.NoFeatures')}</p>
-    {/each}
+      <!-- a 2014 race kept from before: shown as it is -->
+      <h3><Reference entry={species} /></h3>
+      {#each species.traits ?? [] as item}
+        {@render feature(item.name, item.textHTML ?? item.text)}
+      {:else}
+        <p class="empty">{t('Character.NoFeatures')}</p>
+      {/each}
+    {/if}
   </section>
 {/if}
 
@@ -288,19 +326,12 @@
   <div class="box-header">
     <h3>{t('Character.Feats')}</h3>
     <button class="outline small" onclick={() => addFromLibrary(character, 'data.feats', 'Feat', copyKeys.Feat)}>{t('Character.AddFeat')}</button>
+    <button class="outline small" onclick={() => addBlank(character, 'data.feats')}>{t('Character.NewFeat')}</button>
   </div>
-  {#each view.feats ?? [] as feat, index}
+  {#each data.feats ?? [] as feat, index (rowKey(featPaths[index]))}
     {@const options = featOptions[index] ?? []}
-    {@const choice = choiceOf(data.feats?.[index], options, `data.feats[${index}]`, (draft) => draft.feats?.[index], 'feat')}
-    {@const detail = choiceDetail(options)}
-    <div class="feat-row">
-      <details class="feature">
-        <summary><strong><Reference entry={feat} /></strong>{#if detail}<small class:open-choice={!options.some((option) => option.chosen)}>{detail}</small>{/if}</summary>
-        <Markdown html={feat.descrHTML} />
-        {@render controls(choice)}
-      </details>
-      <RemoveButton name={feat.name} onremove={() => character.remove(`data.feats[${index}]`)} />
-    </div>
+    {@const choice = choiceOf(feat, options, featPaths[index], (draft) => draft.feats?.[index], 'feat')}
+    {@render editable(featPaths[index], 'feat', feat.name, renderedOf(view.feats ?? [], feat, index)?.descrHTML, choiceDetail(options), choice, feat.reference)}
   {:else}
     <p class="empty">{t('Character.NoFeats')}</p>
   {/each}

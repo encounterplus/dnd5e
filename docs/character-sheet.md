@@ -48,6 +48,8 @@ So the transform's last group, `SHEET`, adds `sheet.items`, `sheet.spells`, `she
 
 The app rejects writes that don't fit the schema. Its errors reach the status line (`components/Status.svelte`) through the store's `error` event.
 
+**Addressing entries.** Actions, items, spells, feats, class features and species traits have ids in the schema (`ids`, or the items' `tree`). `entryPaths()` in `lib/character.ts` gives each entry its path: `data.spells[<id>]`, or its place in the list while it has no id. The app finds entries of these lists by id only and refuses a write by place. The 0.9.18 migration gives the entries of existing characters their ids. For an entry that still has none, or shares its id with one before it, `addressById()` in `lib/ids.ts` gives its list the missing ids just before the write and sends the write by id. It wraps the store's `apply`, so every write passes through it. A new list with ids has to be added to its pattern and to the migration. `renderedOf()` finds an entry's rendered HTML the same way. Use both rather than building paths from an index.
+
 **Read-only viewers.** `App.svelte` wraps the content in `<fieldset disabled={locked}>`. Controls that must stay clickable while locked, such as expand toggles, are `role="button"` spans and not buttons. Panels sit outside the fieldsets and take `locked` as a prop.
 
 ## Design decisions
@@ -68,7 +70,8 @@ The app rejects writes that don't fit the schema. Its errors reach the status li
 | Rolling | `lib/dice.ts` (`EP.roll` plus a roll link's menu choice), `lib/RollLink.svelte` |
 | Follow-up rolls | `lib/rolls.ts` (attack, damage, healing, Use, recharge, use up an item), `lib/outcome.svelte.ts` and `components/Outcome.svelte` (the roll card) |
 | Casting | `lib/casting.ts` (cast options and spending), `lib/CastButton.svelte` |
-| Library copies | `lib/library.ts` |
+| Library copies, new blank entries | `lib/library.ts` |
+| Entry forms | `lib/editing.svelte.ts` (which form is open), `lib/EditButton.svelte`, `lib/EntryForm.svelte` (the frame), the fields `lib/Field.svelte`, `lib/EnumField.svelte` and `lib/EnumSet.svelte`, the menus' keys in `lib/enums.ts`, `components/ItemForm.svelte`, `ActionForm.svelte`, `SpellForm.svelte`, `FeatureForm.svelte` (class features, species traits, feats) |
 | Panels | `lib/Panel.svelte`, `lib/dialogs.svelte.ts`, used by `components/Rest.svelte` and `components/ClassFeatures.svelte` |
 | Labels | `lib/labels.ts`: the SDK's `t` and `label` (the system's `lang/*.json`, delivered with the first state), and `tf` for placeholders |
 | Styles | `styles/default.css` section 11, shared with the GM card. The sheet has no styles of its own |
@@ -80,6 +83,21 @@ The app rejects writes that don't fit the schema. Its errors reach the status li
 - **Roll links** (`RollLink`) roll through `lib/dice.ts`. A long press or right-click opens the app's dice menu (Advantage, Disadvantage, Critical, from `config.json` `dice.options`). `withChoice` applies that choice to the first roll of the action.
 - **Follow-up rolls.** When a roll needs one, such as an attack's damage or a cast's effect, the sheet calls `show()` to put an `Outcome` on the roll card. The outcome carries lines and buttons, and a new card replaces the previous one.
 - **Attacks.** The sheet works out a critical hit from the natural d20 (`naturalD20`) and the view's `criticalRange`, and doubles the dice for it with `criticalFormula`. It doesn't know the target's AC.
+
+### Entry forms
+
+Items, actions, spells, class features, species traits and feats have a pencil that opens the entry's form under its row. New Item, New Action and the others add an empty entry (`addBlank`, `addBlankFeature`) and open its form.
+
+- **Same keys as the app's form.** Each form edits what its partial in `forms/partials/` does, under the same conditions. It leaves out what the row already edits, and the nested lists (modifiers, granted actions and spells, options, steps by level), which stay in the app's form.
+- **Forms read the stored entry**, never the view's, which has the transform's numbers over it (an action's `limitedUse.maxUses`, for example).
+- **An action's Time picks its panel.** Other, the last choice, stores no `activation.unit`, which is what the transform and the sheet list under Other Actions; minutes and hours are listed there too.
+- **Uses takes a number or a formula**, stored as text in `limitedUse.maxUses`. The action form leaves it out when the action has Uses by Level, which replace it.
+- **Granted actions** are edited where they're stored, by the `path` the transform gives them. A weapon's attack belongs to its item, so its pencil opens the item in the Inventory. The Unarmed Strike has none.
+- **An entry stays in sight while its form is open:** a spell moves to its new level's heading, and a class feature given a level above the class's is listed until the form closes.
+- **Names that act as links.** A pool's name is what `usesFrom` finds it by, so its form says so. The features picker matches by name and level, so a renamed feature is listed there as not in the library.
+- **Fields save as they're left**, so there is no cancel: Done only closes the form. One form is open at a time.
+- **An entry without an id** gets one from its first edit, which changes its path under the open form, and the path of the actions in it. `rowKey()` keeps the row's key until the form closes, so the field being typed in isn't lost, and `followEdited()` moves the form to the new path.
+- **Menus** list `lib/enums.ts`, checked against the generated types. A stored value that isn't in the set is listed too.
 
 ### Actions and Use
 
@@ -124,7 +142,7 @@ If you add a new place that stores uses, add it to `storedActions()`.
 ## Changing the sheet
 
 - **A new derived number:** add it to `views/transforms/character.json` in the group where its inputs are final, and read it from the view. If it uses modifiers, the target needs a `modifiers` group in the transform.
-- **A new stored key:** add it to `schemas/character.json`. If it is copied from the library, also add it to the form's `custom.map`, to `copyKeys`, and to the copy's form partial, and write a migration for existing copies. Then run `npm run check`.
+- **A new stored key:** add it to `schemas/character.json`, and to the entry's form in the sheet if it has one. If it is copied from the library, also add it to the form's `custom.map`, to `copyKeys`, and to the copy's form partial, and write a migration for existing copies. Then run `npm run check`.
 - **A new kind of cost or use:** extend `useAction` and the cast options, and include it in `storedActions()` so rests reset it.
 - **Labels:** add them to `lang/en.json` (and the other languages), never as literals in components.
 - **Build:** run `npm run build`, and commit `dist/` with the source.

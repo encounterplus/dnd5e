@@ -99,7 +99,7 @@ Formulas use variables that the transform and the sheet fill in: `@abilityModifi
   "selfHealing": true,
   "activation": { "time": 1, "unit": "bonusAction" },
   "limitedUse": {
-    "maxUses": 2,
+    "maxUses": "2",
     "maxUsesByLevel": [{ "level": 1, "uses": 2 }, { "level": 4, "uses": 3 }, { "level": 10, "uses": 4 }],
     "resetOn": "longRest",
     "shortRestRegain": 1
@@ -111,7 +111,7 @@ Formulas use variables that the transform and the sheet fill in: `@abilityModifi
 
 `LimitedUse` describes a pool of uses and how rests restore it.
 
-- `maxUses` is a fixed number. It can be replaced by `maxUsesFormula` (`@data.proficiencyBonus`) or `maxUsesByLevel` (steps by class or character level).
+- `maxUses` is a number or a formula, stored as text like `attack` and `savingThrow`: `"3"`, `"@data.proficiencyBonus"`, `"@classLevel"`. `maxUsesByLevel` (steps by class or character level) replaces it.
 - `numberUsed` is how many uses are spent.
 - `resetOn` is `longRest`, `shortRest`, `dawn` or `other`.
 - `shortRestRegain` is how many uses of a Long Rest pool a Short Rest restores (Channel Divinity: 1).

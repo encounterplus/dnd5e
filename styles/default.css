@@ -2258,13 +2258,20 @@ main:is(#class, #subclass) {
     font-size: 0.7857rem;
   }
 
-  /* an item's Move menu and remove button, on one line */
-  &.items .row-actions {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 0.1rem;
-  }
+}
+
+/* an entry's buttons, on one line: an item's Move menu, the pencil, the remove button */
+#character.sheet .row-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.1rem;
+}
+
+/* on a phone two icons to a line, so the names keep their width */
+#character.sheet.narrow table.items .row-actions {
+  flex-wrap: wrap;
+  width: 2.9rem;
 }
 
 /* the Move menu: an icon like the remove button's, the native menu laid over it, unseen */
@@ -2344,7 +2351,8 @@ main:is(#class, #subclass) {
   display: block;
 }
 
-#character.sheet .remove {
+#character.sheet .remove,
+#character.sheet .edit {
   display: inline-flex;
   padding: 0.2rem;
   border: none;
@@ -2358,6 +2366,81 @@ main:is(#class, #subclass) {
 
   &:hover {
     color: var(--primary-color);
+  }
+
+  /* the pencil of the entry whose form is open */
+  &[aria-pressed="true"] {
+    color: var(--tint-color);
+  }
+}
+
+/* an entry added by hand that has no name yet */
+#character.sheet .unnamed {
+  font-style: italic;
+  color: var(--muted-color);
+}
+
+/* an entry's form, open under its row (components/ItemForm): as many labelled fields in a line as
+   fit, long texts and sets of checkboxes across all of it; Done at its end */
+#character.sheet .entry-form {
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--panel-border-color);
+  border-radius: 6px;
+  background-color: var(--panel-color);
+
+  .fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    gap: 0.5rem 0.6rem;
+    align-items: end;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+    font-size: 0.8571rem;
+
+    > input:not([type="checkbox"]),
+    > select,
+    > textarea {
+      width: 100%;
+    }
+  }
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+
+  .field.switch {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2rem;
+
+    input {
+      flex: none;
+      margin: 0;
+    }
+  }
+
+  .field-set {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+    gap: 0.2rem 0.6rem;
+  }
+
+  h4 {
+    margin: 0.8rem 0 0.3rem;
+  }
+
+  .form-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    margin-top: 0.7rem;
   }
 }
 
@@ -2494,7 +2577,7 @@ main:is(#class, #subclass) {
 }
 
 #character.sheet .feature + .feature,
-#character.sheet .feat-row + .feat-row {
+#character.sheet .entry + .entry {
   margin-top: 0.3rem;
   padding-top: 0.3rem;
   border-top: 1px solid var(--ability-mod-color);
@@ -2507,6 +2590,20 @@ main:is(#class, #subclass) {
 
   details {
     flex: 1;
+    min-width: 0;
+    margin-bottom: 0;
+  }
+
+  /* the arrow stays beside a name that takes two lines */
+  summary {
+    display: flex;
+    align-items: baseline;
+
+    &::after {
+      flex: none;
+      align-self: center;
+      margin-left: auto;
+    }
   }
 }
 

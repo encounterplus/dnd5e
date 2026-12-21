@@ -1,16 +1,19 @@
 <script lang="ts">
   import { change, set } from '../lib/change'
-  import { sheetList, type Character, type CharacterSnapshot } from '../lib/character'
-  import { label, properties, t, tf } from '../lib/labels'
-  import { addFromLibrary, addToContainer, copyKeys } from '../lib/library'
+  import { entryPaths, renderedOf, sheetList, type Character, type CharacterSnapshot } from '../lib/character'
+  import { isEditing, rowKey } from '../lib/editing.svelte'
+  import { label, nameOf, properties, t, tf } from '../lib/labels'
+  import { addBlank, addFromLibrary, addToContainer, copyKeys } from '../lib/library'
   import { openedRows } from '../lib/opened.svelte'
   import { rechargeDice, rechargeItem } from '../lib/rolls'
   import { carryingCapacity, coins } from '../lib/rules'
   import Charges from '../lib/Charges.svelte'
+  import EditButton from '../lib/EditButton.svelte'
   import ExpandToggle from '../lib/ExpandToggle.svelte'
   import Markdown from '../lib/Markdown.svelte'
   import Reference from '../lib/Reference.svelte'
   import RemoveButton from '../lib/RemoveButton.svelte'
+  import ItemForm from './ItemForm.svelte'
 
   let { character, snapshot }: { character: Character, snapshot: CharacterSnapshot } = $props()
 
@@ -22,10 +25,10 @@
   interface Entry { item: any, path: string, index: number }
 
   // the items as stored: one flat list, an item in a container pointing at it through parentId
+  const paths = $derived(entryPaths('data.items', data.items))
   const entries: Entry[] = $derived((data.items ?? []).map((stored: any, index: number) => ({
-    item: { ...(resolved[index] ?? {}), ...stored },
-    // a list with ids: an item saved before it had one is reached by its place
-    path: stored.id ? `data.items[${stored.id}]` : `data.items[${index}]`,
+    item: { ...renderedOf(resolved, stored, index), ...stored },
+    path: paths[index],
     index
   })))
 
@@ -52,7 +55,7 @@
   /** A container's name, with the container it's in: "Pouch (in Backpack)". */
   function containerTitle(item: any) {
     const parent = containers.find(({ item: container }) => container.id === parentOf(item))
-    return parent ? tf('Character.InContainer', { name: item.name, container: parent.item.name }) : item.name
+    return parent ? tf('Character.InContainer', { name: nameOf(item), container: nameOf(parent.item) }) : nameOf(item)
   }
 
   /** Where an item can go: Equipment or a container, never the one it's in, itself or one inside it. */
@@ -143,13 +146,14 @@
       </thead>
       <!-- an item per tbody: its row, then its description and charges when opened, in a row of
            their own so the item's row doesn't move; the rows are striped by item -->
-      {#each list as entry (entry.path)}
+      {#each list as entry (rowKey(entry.path))}
         {@const item = entry.item}
         {@const targets = destinations(item)}
         {@const masterable = !!item.mastery && !inContainer && ['weapon', 'meleeWeapon', 'rangedWeapon'].includes(item.type)}
         {@const expandable = !!(item.descrHTML?.trim() || item.charges || masterable)}
         {@const open = expandable && opened.has(entry.path)}
-        <tbody>
+        {@const editing = isEditing(entry.path)}
+        <tbody class:editing>
           <tr class:equipped={!inContainer && item.equipped} class:open>
             {#if !inContainer}
               <td class="narrow">
@@ -190,16 +194,19 @@
                         <option value="loose">{t('Character.Equipment')}</option>
                       {/if}
                       {#each targets as target (target.path)}
-                        <option value={target.item.id}>{target.item.name}</option>
+                        <option value={target.item.id}>{nameOf(target.item)}</option>
                       {/each}
                     </select>
                   </span>
                 {/if}
+                <EditButton name={item.name} path={entry.path} {editing} />
                 <RemoveButton name={item.name} onremove={() => remove(entry)} />
               </div>
             </td>
           </tr>
-          {#if open}
+          {#if editing}
+            <tr class="detail"><td colspan={inContainer ? 4 : 5}><ItemForm {character} {item} path={entry.path} /></td></tr>
+          {:else if open}
             <tr class="detail">
               {#if !inContainer}<td></td>{/if}
               <td colspan="4">
@@ -267,7 +274,7 @@
             <select aria-label={t('Character.AttuneItem')} onchange={attune}>
               <option value="">{t('Character.AttuneItem')}</option>
               {#each unattuned as { item, path } (path)}
-                <option value={path}>{item.name}</option>
+                <option value={path}>{nameOf(item)}</option>
               {/each}
             </select>
           {:else}
@@ -286,6 +293,7 @@
   <div class="box-header">
     <h3>{t('Character.Equipment')}</h3>
     <button class="outline small" onclick={() => addFromLibrary(character, 'data.items', 'Item', copyKeys.Item)}>{t('Character.AddItem')}</button>
+    <button class="outline small" onclick={() => addBlank(character, 'data.items', { quantity: 1 })}>{t('Character.NewItem')}</button>
   </div>
   <p class="summary"><span class:over={carried > capacity} title={carried > capacity ? t('Character.OverCapacity') : undefined}>{tf('Character.TotalWeightOf', { weight: carried, capacity })}</span></p>
   {@render itemTable(loose, false)}
@@ -299,6 +307,7 @@
     <div class="box-header">
       <h3>{containerTitle(container.item)}</h3>
       <button class="outline small" onclick={() => addToContainer(character, container.item.id)}>{t('Character.AddItem')}</button>
+      <button class="outline small" onclick={() => addBlank(character, 'data.items', { quantity: 1, parentId: container.item.id })}>{t('Character.NewItem')}</button>
     </div>
     <p class="summary">
       <span class:over={capacity && weight > capacity}>{capacity ? tf('Character.ContainerWeightOf', { weight, capacity }) : tf('Character.ContainerWeight', { weight })}</span>{#if container.item.ignoreWeight}{' · '}{t('Character.IgnoresWeight')}{/if}

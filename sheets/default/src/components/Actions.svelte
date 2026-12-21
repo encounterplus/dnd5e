@@ -1,13 +1,19 @@
 <script lang="ts">
   import type { Character, CharacterSnapshot } from '../lib/character'
   import { set } from '../lib/change'
+  import { isEditing, rowKey } from '../lib/editing.svelte'
   import { label, properties, t, tf } from '../lib/labels'
+  import { addBlank } from '../lib/library'
   import { chargeCost, consumesItem, rollAttack, useAction, useSelfHealing, type Effect } from '../lib/rolls'
   import { attackBonus, d20, damageFormula, healingFormula, itemChargesLeft, itemQuantity, otherRoll, poolOf, rollFormula, saveDC, signed, testPenalty, usesLeft } from '../lib/rules'
+  import { openSection } from '../lib/section.svelte'
+  import EditButton from '../lib/EditButton.svelte'
   import Markdown from '../lib/Markdown.svelte'
   import Pips from '../lib/Pips.svelte'
   import Reference from '../lib/Reference.svelte'
+  import RemoveButton from '../lib/RemoveButton.svelte'
   import RollLink from '../lib/RollLink.svelte'
+  import ActionForm from './ActionForm.svelte'
 
   let { character, snapshot }: { character: Character, snapshot: CharacterSnapshot } = $props()
 
@@ -101,6 +107,11 @@
   }
 </script>
 
+<!-- adds an empty action, which costs an action until its form says otherwise -->
+{#snippet newAction()}
+  <button class="outline small" onclick={() => addBlank(character, 'data.actions', { activation: { time: 1, unit: 'action' } })}>{t('Character.NewAction')}</button>
+{/snippet}
+
 <!-- an action's uses: pips, or the number spent for a big pool (Lay on Hands, Focus Points), and
      when they come back -->
 {#snippet uses(source: any)}
@@ -136,9 +147,12 @@
 
 <!-- the actions by activation, as the 2024 sheet's Weapons & Damage Cantrips: name, range, the
      attack roll or save DC, the damage roll; the description under them -->
-{#each groups as group}
+{#each groups as group, at (group.title)}
   <section class="box">
-    <h3>{group.title}</h3>
+    <div class="box-header">
+      <h3>{group.title}</h3>
+      {#if at === 0}{@render newAction()}{/if}
+    </div>
     <div class="table-responsive">
       <table class="actions">
         <thead>
@@ -147,10 +161,12 @@
             <th>{t('Common.Range')}</th>
             <th>{t('Character.HitDC')}</th>
             <th>{t('Spell.Effect')}</th>
+            <th class="narrow"></th>
           </tr>
         </thead>
         <!-- an action per tbody: its row and its description row, striped together -->
-        {#each group.entries as { action, usable, pool, charges, consumes }}
+        {#each group.entries as { action, usable, pool, charges, consumes } (rowKey(action.path ?? action.name))}
+          {@const editing = isEditing(action.path)}
           {@const effect = effectOf(action)}
           {@const bonus = effect.attack}
           {@const damage = effect.damage}
@@ -233,10 +249,26 @@
                   <button class="outline small" title={tf('Character.UseName', { name: action.name ?? '' })} onclick={() => useAction(character, action, effect, pool)}>{t('Character.Use')}</button>
                 {/if}
               </td>
+              <!-- a weapon's attack is its item's, edited in the Inventory; the Unarmed Strike is no
+                   one's; what an item or a feature grants is removed there -->
+              <td class="narrow">
+                <div class="row-actions">
+                  {#if action.weapon && action.id}
+                    <EditButton name={action.name} path={`data.items[${action.id}]`} onopen={() => openSection('inventory')} />
+                  {:else if !action.weapon && action.path}
+                    <EditButton name={action.name} path={action.path} {editing} />
+                    {#if action.path.startsWith('data.actions[')}
+                      <RemoveButton name={action.name} onremove={() => character.remove(action.path)} />
+                    {/if}
+                  {/if}
+                </div>
+              </td>
             </tr>
-            {#if action.descrHTML || usable || pool}
+            {#if editing}
+              <tr class="detail"><td colspan="5"><ActionForm {character} path={action.path} pool={pools.has(action)} /></td></tr>
+            {:else if action.descrHTML || usable || pool}
               <tr class="detail">
-                <td colspan="4">
+                <td colspan="5">
                   <!-- an action that spends another's uses (Divine Spark) shows how many that pool has left -->
                   {#if pool}
                     {@render sharedUses(pool, action)}
@@ -254,6 +286,10 @@
   </section>
 {:else}
   <section class="box">
+    <div class="box-header">
+      <h3>{t('Monster.Actions')}</h3>
+      {@render newAction()}
+    </div>
     <p class="empty">{t('Character.NoActions')}</p>
   </section>
 {/each}

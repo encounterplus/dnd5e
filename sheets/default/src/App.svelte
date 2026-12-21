@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Character } from './lib/character'
   import { t } from './lib/labels'
+  import { followEdited } from './lib/editing.svelte'
   import { layout } from './lib/layout.svelte'
   import { section, openSection } from './lib/section.svelte'
   import Header from './components/Header.svelte'
@@ -42,6 +43,12 @@
 
   $effect(() => {
     document.title = $character.model.name || t('Entity.Character')
+  })
+
+  // the open entry form stays on its entry, and closes when the entry goes
+  $effect(() => {
+    void $character
+    followEdited()
   })
 </script>
 

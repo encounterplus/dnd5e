@@ -16,6 +16,11 @@ export function properties(...values: (string | number | undefined | null | fals
   return values.filter((value) => value !== undefined && value !== null && value !== false && value !== '').join(' · ')
 }
 
+/** An entry's name, or Unnamed for a new one that has none yet. */
+export function nameOf(entry: { name?: string } | undefined) {
+  return entry?.name?.trim() || t('Common.Unnamed')
+}
+
 /** 1st, 2nd, 3rd, 4th… for spell and class levels. */
 export function ordinal(value: number) {
   const tens = value % 100

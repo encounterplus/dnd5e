@@ -162,20 +162,15 @@
       "fields": [
         {
           "title": "Action.MaxUses",
-          "type": "number",
-          "attribute": "limitedUse.maxUses",
-        },
-        {
-          "title": "Action.MaxUsesFormula",
           "placeholder": "@data.proficiencyBonus",
-          "attribute": "limitedUse.maxUsesFormula",
+          "attribute": "limitedUse.maxUses"
         },
         {
           "title": "Action.ResetOn",
           "type": "picker",
           "attribute": "limitedUse.resetOn",
           "attributeType": "limitedUseResetType",
-          "visibleIf": "{% if limitedUse.maxUses or limitedUse.maxUsesFormula or limitedUse.maxUsesByLevel %}true{% endif %}",
+          "visibleIf": "{% if limitedUse.maxUses or limitedUse.maxUsesByLevel %}true{% endif %}",
         },
         // the uses a Short Rest gives back of those a Long Rest resets (Channel Divinity: 1)
         {

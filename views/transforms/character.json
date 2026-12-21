@@ -310,7 +310,7 @@
           "saveDC": "#{% if self.saveDC %}{{self.saveDC}}{% elif self.ability %}8 + {{data.abilities[self.ability].modifier|default: 0}} + {{data.proficiencyBonus|default: 2}}{% elif spellCasters.first %}{{spellCasters.first.spellDC}}{% else %}8 + {{data.proficiencyBonus|default: 2}}{% endif %}",
           "attackBonus": "#{% if self.attackBonus %}{{self.attackBonus}}{% elif self.ability %}{{data.abilities[self.ability].modifier|default: 0}} + {{data.proficiencyBonus|default: 2}}{% elif spellCasters.first %}{{spellCasters.first.spellAttack}}{% else %}{{data.proficiencyBonus|default: 2}}{% endif %}",
           "abilityModifier": "#{% if self.ability %}{{data.abilities[self.ability].modifier|default: 0}}{% elif spellCasters.first %}{{spellCasters.first.abilityModifier|default: 0}}{% else %}0{% endif %}",
-          "limitedUse.maxUses": "{% if self.limitedUse.maxUsesFormula %}{% set uses %}{% for part in self.limitedUse.maxUsesFormula|split:'@classLevel' %}{{part}}{% if not forloop.last %}{% if self.classLevel %}{{self.classLevel}}{% else %}{{data.level|default: 1}}{% endif %}{% endif %}{% endfor %}{% endset %}#{{uses|formula}}{% elif self.limitedUse.maxUsesByLevel %}#max(0, 0{% for step in self.limitedUse.maxUsesByLevel %}{% if self.classLevel %}{% if step.level <= self.classLevel %}, {{step.uses|default: 0}}{% endif %}{% elif step.level <= data.level %}, {{step.uses|default: 0}}{% endif %}{% endfor %}){% endif %}"
+          "limitedUse.maxUses": "{% if self.limitedUse.maxUsesByLevel %}#max(0, 0{% for step in self.limitedUse.maxUsesByLevel %}{% if self.classLevel %}{% if step.level <= self.classLevel %}, {{step.uses|default: 0}}{% endif %}{% elif step.level <= data.level %}, {{step.uses|default: 0}}{% endif %}{% endfor %}){% elif self.limitedUse.maxUses %}{% set stored %}{{self.limitedUse.maxUses}}{% endset %}{% set uses %}{% for part in stored|split:'@classLevel' %}{{part}}{% if not forloop.last %}{% if self.classLevel %}{{self.classLevel}}{% else %}{{data.level|default: 1}}{% endif %}{% endif %}{% endfor %}{% endset %}#{{uses|formula}}{% endif %}"
         }
       }
     },
@@ -600,6 +600,19 @@
         "map": { "source": "{{self.parent.parent.name}} ({{self.parent.name}})" },
         "filter": "parent.chosen == true and (minLevel == nil or minLevel <= $data.level)"
       },
+      // the character's own (parents is for lists inside lists: with it, a list of data's own comes
+      // back empty)
+      "ownActions": {
+        "attribute": "data.actions"
+      },
+    },
+    {
+      // their paths by id where they have one, as parents gives the others. A step of its own: the
+      // one above ends by giving each its place as its path, over what a map there says
+      "ownActions": {
+        "attribute": "ownActions",
+        "map": { "path": "{% if self.id %}data.actions[{{self.id}}]{% else %}{{self.path}}{% endif %}" }
+      }
     },
     {
       // the weapons' attacks, the granted actions, then the character's own (the form's)
@@ -614,7 +627,7 @@
           "traitOptionActions",
           "featActions",
           "featOptionActions",
-          "data.actions",
+          "ownActions",
         ]
       }
     },
@@ -636,7 +649,7 @@
           // @scale: the last step of scaleByLevel reached, by the same level as the uses below
           // (Divine Spark's @{scale}d8); steps are taken to grow, so the largest value reached
           "scale": "{% if self.scaleByLevel %}#max(0, 0{% for step in self.scaleByLevel %}{% if self.classLevel %}{% if step.level <= self.classLevel %}, {{step.value|default: 0}}{% endif %}{% elif step.level <= data.level %}, {{step.value|default: 0}}{% endif %}{% endfor %}){% endif %}",
-          "limitedUse.maxUses": "{% if self.limitedUse.maxUsesFormula %}{% set uses %}{% for part in self.limitedUse.maxUsesFormula|split:'@classLevel' %}{{part}}{% if not forloop.last %}{% if self.classLevel %}{{self.classLevel}}{% else %}{{data.level|default: 1}}{% endif %}{% endif %}{% endfor %}{% endset %}#{{uses|formula}}{% elif self.limitedUse.maxUsesByLevel %}#max(0, 0{% for step in self.limitedUse.maxUsesByLevel %}{% if self.classLevel %}{% if step.level <= self.classLevel %}, {{step.uses|default: 0}}{% endif %}{% elif step.level <= data.level %}, {{step.uses|default: 0}}{% endif %}{% endfor %}){% endif %}",
+          "limitedUse.maxUses": "{% if self.limitedUse.maxUsesByLevel %}#max(0, 0{% for step in self.limitedUse.maxUsesByLevel %}{% if self.classLevel %}{% if step.level <= self.classLevel %}, {{step.uses|default: 0}}{% endif %}{% elif step.level <= data.level %}, {{step.uses|default: 0}}{% endif %}{% endfor %}){% elif self.limitedUse.maxUses %}{% set stored %}{{self.limitedUse.maxUses}}{% endset %}{% set uses %}{% for part in stored|split:'@classLevel' %}{{part}}{% if not forloop.last %}{% if self.classLevel %}{{self.classLevel}}{% else %}{{data.level|default: 1}}{% endif %}{% endif %}{% endfor %}{% endset %}#{{uses|formula}}{% endif %}",
         }
       }
     },
@@ -671,7 +684,7 @@
     {
       // with the uses a formula gives (a spell's own uses, as a granted spell's) and its duration
       // as the spell page and the forms phrase it (spell-duration.md)
-      "sheet.spells": { "attribute": "data.spells", "html": ["descr"], "map": { "limitedUse.maxUses": "{% if self.limitedUse.maxUsesFormula %}#{{self.limitedUse.maxUsesFormula|formula}}{% endif %}", "durationText": "{% include 'spell-duration.md' self %}" } },
+      "sheet.spells": { "attribute": "data.spells", "html": ["descr"], "map": { "limitedUse.maxUses": "{% if self.limitedUse.maxUses %}{% set stored %}{{self.limitedUse.maxUses}}{% endset %}{% set uses %}{% for part in stored|split:'@classLevel' %}{{part}}{% if not forloop.last %}{{data.level|default: 1}}{% endif %}{% endfor %}{% endset %}#{{uses|formula}}{% endif %}", "durationText": "{% include 'spell-duration.md' self %}" } },
       // the class's hit die, as its copy holds it
       "sheet.classes": { "attribute": "data.classes", "map": { "hitDie": "#{{self.hd|default: 8}}", "features": null } },
       // every class's features in one list, class by class: the sheet splits it by the counts
@@ -704,6 +717,7 @@
       "traitOptionActions": {},
       "featActions": {},
       "featOptionActions": {},
+      "ownActions": {},
       "itemSpells": {},
       "traitSpells": {},
       "traitOptionSpells": {},

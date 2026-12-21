@@ -1,19 +1,22 @@
 <script lang="ts">
   import { ownSpells, type Character, type CharacterSnapshot } from '../lib/character'
   import { set } from '../lib/change'
+  import { isEditing, rowKey } from '../lib/editing.svelte'
   import { label, ordinal, properties, t, tf } from '../lib/labels'
-  import { addFromLibrary, copyKeys } from '../lib/library'
+  import { addBlank, addFromLibrary, copyKeys } from '../lib/library'
   import { openedRows } from '../lib/opened.svelte'
   import { cast, grantedCastOptions, ownCastOptions, spellEffect, type CastOption } from '../lib/casting'
   import { rollAttack, type Effect } from '../lib/rolls'
   import { d20, itemQuantity, signed, testPenalty } from '../lib/rules'
   import CastButton from '../lib/CastButton.svelte'
+  import EditButton from '../lib/EditButton.svelte'
   import ExpandToggle from '../lib/ExpandToggle.svelte'
   import Markdown from '../lib/Markdown.svelte'
   import Pips from '../lib/Pips.svelte'
   import Reference from '../lib/Reference.svelte'
   import RemoveButton from '../lib/RemoveButton.svelte'
   import RollLink from '../lib/RollLink.svelte'
+  import SpellForm from './SpellForm.svelte'
 
   let { character, snapshot }: { character: Character, snapshot: CharacterSnapshot } = $props()
 
@@ -131,12 +134,12 @@
   // the character's own spells, with their description as HTML and their uses (lib/character)
   const spells = $derived(ownSpells(snapshot))
 
-  /** The spells by level, cantrips first; each with the index it is stored at. */
+  /** The spells by level, cantrips first; each with the path it is stored at. */
   const groups = $derived.by(() => {
-    const byLevel = new Map<number, { spell: any, index: number }[]>()
-    for (const { spell, index } of spells) {
+    const byLevel = new Map<number, { spell: any, path: string }[]>()
+    for (const { spell, path } of spells) {
       const level = Number(spell.level ?? 0) || 0
-      byLevel.set(level, [...(byLevel.get(level) ?? []), { spell, index }])
+      byLevel.set(level, [...(byLevel.get(level) ?? []), { spell, path }])
     }
     return [...byLevel.entries()].sort(([a], [b]) => a - b)
   })
@@ -295,6 +298,7 @@
   <div class="box-header">
     <h3>{t('Entity.Spell.many')}</h3>
     <button class="outline small" onclick={() => addFromLibrary(character, 'data.spells', 'Spell', copyKeys.Spell)}>{t('Character.AddSpell')}</button>
+    <button class="outline small" onclick={() => addBlank(character, 'data.spells', { level: 0 })}>{t('Character.NewSpell')}</button>
   </div>
   <!-- every level in one table, a heading row each, so the columns line up; a spell per tbody,
        its description in a row under it when opened, striped by spell within its level -->
@@ -317,8 +321,8 @@
           <tbody class="heading">
             <tr><th colspan="8">{levelTitle(level)}</th></tr>
           </tbody>
-          {#each entries as { spell, index }, row (index)}
-            {@const path = `data.spells[${index}]`}
+          {#each entries as { spell, path }, row (rowKey(path))}
+            {@const form = isEditing(path)}
             {@const details = facts(spell)}
             {@const expandable = !!spell.descrHTML?.trim() || details.length > 0}
             {@const open = expandable && opened.has(path)}
@@ -377,9 +381,16 @@
                       oncast={(option: CastOption) => cast(character, option, ownEffect(spell, option.level))} />
                   {/if}
                 </td>
-                <td class="narrow"><RemoveButton name={spell.name} onremove={() => character.remove(path)} /></td>
+                <td class="narrow">
+                  <div class="row-actions">
+                    <EditButton name={spell.name} {path} editing={form} />
+                    <RemoveButton name={spell.name} onremove={() => character.remove(path)} />
+                  </div>
+                </td>
               </tr>
-              {#if open}
+              {#if form}
+                <tr class="detail"><td colspan="8"><SpellForm {character} {path} /></td></tr>
+              {:else if open}
                 <tr class="detail">
                   <td></td>
                   <td colspan="7">{@render detail(spell, details)}</td>

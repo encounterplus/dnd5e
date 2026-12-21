@@ -2,6 +2,7 @@ import { mount } from 'svelte'
 import App from './App.svelte'
 import { character } from './lib/character'
 import { linkTheme } from './lib/environment'
+import { addressById } from './lib/ids'
 
 // `npm run dev` serves the sheet from Vite: the SDK's web socket goes to the app's server
 if (import.meta.env.DEV) {
@@ -23,6 +24,7 @@ if (character) {
   character.connect().then(
     (store) => {
       linkTheme(store)
+      addressById(store)
       mount(App, { target, props: { character: store } })
     },
     (error) => explain(`No character: ${error.message}`)

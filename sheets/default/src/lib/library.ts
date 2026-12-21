@@ -1,4 +1,5 @@
 import type { Character } from './character'
+import { edit } from './editing.svelte'
 
 /**
  * Lets the user pick entries of an entity from the library and adds a copy of each to a list.
@@ -32,6 +33,15 @@ export async function addToContainer(character: Character, containerId: string) 
 }
 
 /**
+ * Adds an empty entry of the player's own to a list, at its end or at `index`, `value` what it starts
+ * with, and opens its form. The app has answered once `insert` resolves, so the entry has its id.
+ */
+export async function addBlank(character: Character, list: string, value: Record<string, unknown> = {}, index?: number) {
+  const added = await character.insert(list, { name: '', ...value }, index).then(() => true, () => false)
+  if (added) edit(`${list}[${index ?? (character.get(list)?.length ?? 1) - 1}]`)
+}
+
+/**
  * Lets the user pick spells from the library and gives a species trait, a feat or a class feature
  * a copy of each, as a spell it grants (Magic Initiate's and Mystic Arcanum's picks), at `path`
  * (`data.feats[0]`), with `extra`'s keys (a Mystic Arcanum's `castWith: 'uses'`). What is sent is a
@@ -49,7 +59,7 @@ export async function addGrantedSpell(character: Character, path: string, extra?
     const spell = found.find((each) => each.id === entry.id)
     if (!spell) continue
     const link: Record<string, unknown> = { name: entry.name, reference: entry.reference }
-    if (Number((spell.data as Record<string, any> | undefined)?.level ?? 0) > 0) link.limitedUse = { maxUses: 1, resetOn: 'longRest' }
+    if (Number((spell.data as Record<string, any> | undefined)?.level ?? 0) > 0) link.limitedUse = { maxUses: '1', resetOn: 'longRest' }
     // one at a time: a refused one reports through the store's error event, the others still go
     await character.insert(`${path}.spells`, { ...link, ...extra }).catch(() => {})
   }
@@ -129,11 +139,21 @@ export function sameFeature(a: { name?: string, level?: number }, b: { name?: st
  * chosen), placed among the class's features by level.
  */
 export async function addClassFeature(character: Character, classIndex: number, feature: Record<string, any>) {
-  const stored: any[] = (character.model.data as any).classes?.[classIndex]?.features ?? []
-  const level = Number(feature.level) || 1
-  const index = stored.findIndex((each) => (Number(each.level) || 1) > level)
   const copy = JSON.parse(JSON.stringify(feature))
-  await character.insert(`data.classes[${classIndex}].features`, copy, index < 0 ? undefined : index).catch(() => {})
+  await character.insert(`data.classes[${classIndex}].features`, copy, featurePlace(character, classIndex, Number(feature.level) || 1)).catch(() => {})
+}
+
+/** Where a feature of a level goes among a class's, which are by level: after its level's; undefined for the end. */
+function featurePlace(character: Character, classIndex: number, level: number) {
+  const stored: any[] = (character.model.data as any).classes?.[classIndex]?.features ?? []
+  const index = stored.findIndex((each) => (Number(each.level) || 1) > level)
+  return index < 0 ? undefined : index
+}
+
+/** Adds an empty feature of the player's own to a class, at the level the class has, and opens its form. */
+export async function addBlankFeature(character: Character, classIndex: number) {
+  const level = Number((character.model.data as any).classes?.[classIndex]?.level) || 1
+  await addBlank(character, `data.classes[${classIndex}].features`, { level }, featurePlace(character, classIndex, level))
 }
 
 /** Takes a feature off a class copy, found by name and level when it's asked (the list may have moved). */

@@ -239,20 +239,15 @@
       "fields": [
         {
           "title": "Action.MaxUses",
-          "type": "number",
-          "attribute": "limitedUse.maxUses"
-        },
-        {
-          "title": "Action.MaxUsesFormula",
           "placeholder": "@data.proficiencyBonus",
-          "attribute": "limitedUse.maxUsesFormula"
+          "attribute": "limitedUse.maxUses"
         },
         {
           "title": "Action.ResetOn",
           "type": "picker",
           "attribute": "limitedUse.resetOn",
           "attributeType": "limitedUseResetType",
-          "visibleIf": "{% if limitedUse.maxUses or limitedUse.maxUsesFormula %}true{% endif %}"
+          "visibleIf": "{% if limitedUse.maxUses %}true{% endif %}"
         }
       ]
     },
