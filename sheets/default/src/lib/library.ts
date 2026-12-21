@@ -34,30 +34,24 @@ export async function addToContainer(character: Character, containerId: string) 
 /**
  * Lets the user pick spells from the library and gives a species trait, a feat or a class feature
  * a copy of each, as a spell it grants (Magic Initiate's and Mystic Arcanum's picks), at `path`
- * (`data.feats[0]`), with `extra`'s keys (a Mystic Arcanum's `castWith: 'uses'`). A granted spell is a
- * plain copy (schemas/partials/common.json GrantedSpell), not a reference `embed` could add, so
- * the copy is built here from the entry's data, with the keys the forms' spell `custom.map` copies.
- * A leveled spell can be cast once without a slot per Long Rest, as every SRD trait and feat that
- * grants one has it; the form changes that.
+ * (`data.feats[0]`), with `extra`'s keys (a Mystic Arcanum's `castWith: 'uses'`). What is sent is a
+ * link: the app fills in the spell's values, since the list declares `copyFrom`
+ * (schemas/partials/common.json GrantedSpell). A leveled spell can be cast once without a slot per
+ * Long Rest, as every SRD trait and feat that grants one has it; the form changes that.
  */
 export async function addGrantedSpell(character: Character, path: string, extra?: Record<string, unknown>) {
   const picked = await EP.pick({ entity: 'Spell', multiple: true })
   if (!picked.length) return
-  const keys = copyKeys.Spell.filter((key) => key !== 'descr')
-  const found = await EP.query({ entity: 'Spell', ids: picked.map((entry) => entry.id), keys: keys.map((key) => `data.${key}`), limit: 200 })
+  const found = await EP.query({ entity: 'Spell', ids: picked.map((entry) => entry.id), keys: ['data.level'], limit: 200 })
     .then((result) => result.entries, () => [] as EPEntry[])
   for (const entry of picked) {
-    // without its values (the query failed) a spell would be a cantrip without a school: left out
-    const data = found.find((each) => each.id === entry.id)?.data as Record<string, any> | undefined
-    if (!data) continue
-    const copy: Record<string, unknown> = { name: entry.name, reference: entry.reference }
-    for (const key of keys) {
-      if (data[key] !== undefined && data[key] !== null) copy[key] = data[key]
-    }
-    if (Number(copy.level ?? 0) > 0) copy.limitedUse = { maxUses: 1, resetOn: 'longRest' }
-    Object.assign(copy, extra)
-    // one at a time: a refused copy reports through the store's error event, the others still go
-    await character.insert(`${path}.spells`, copy).catch(() => {})
+    // without its level (the query failed) there's no telling a cantrip, cast at will: left out
+    const spell = found.find((each) => each.id === entry.id)
+    if (!spell) continue
+    const link: Record<string, unknown> = { name: entry.name, reference: entry.reference }
+    if (Number((spell.data as Record<string, any> | undefined)?.level ?? 0) > 0) link.limitedUse = { maxUses: 1, resetOn: 'longRest' }
+    // one at a time: a refused one reports through the store's error event, the others still go
+    await character.insert(`${path}.spells`, { ...link, ...extra }).catch(() => {})
   }
 }
 

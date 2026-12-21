@@ -64,7 +64,7 @@
           "extraDamageType": "data.extraDamageType",
           "higherLevelExtraDamage": "data.higherLevelExtraDamage"
         },
-        "itemDetail": "{% if level > 0 %}{{'Common.Level'|l}} {{level}}{% else %}{{'SpellLevel.Cantrip'|l}}{% endif %}{% if charges %} • {{charges}} {{'GrantedSpell.Charges'|l}}{% endif %}"
+        "itemDetail": "{% if level > 0 %}{{'Common.Level'|l}} {{level}}{% elif level == 0 %}{{'SpellLevel.Cantrip'|l}}{% endif %}{% if charges %}{% if level > 0 or level == 0 %} • {% endif %}{{charges}} {{'GrantedSpell.Charges'|l}}{% endif %}"
       },
       "form": {
         "title": "Entity.Spell",

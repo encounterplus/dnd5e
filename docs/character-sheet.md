@@ -38,7 +38,7 @@ The transform is the single place where rules turn stored data into numbers. The
 - The card's sections replace `data.items` and `data.spells` there.
 - The view can't render Markdown.
 
-So the transform's last group, `SHEET`, adds `sheet.items`, `sheet.spells`, `sheet.classes`, `sheet.classFeatures` and the `*Options` lists, with rendered HTML (`descrHTML`, `textHTML`). A map inside a map doesn't apply in the transform, so nested lists are flattened, for example every class's features in one list. The sheet splits them again by count (`sheetList()` in `lib/character.ts`).
+So the transform's last group, `SHEET`, adds `sheet.items`, `sheet.spells`, `sheet.classes`, `sheet.classFeatures` and the `*Options` lists, with rendered HTML (`descrHTML`, `textHTML`). The `html` option makes it (`"html": ["descr"]`) and leaves out the Markdown it comes from: the sheet has that in the model, and long texts sent twice make a big character's messages much larger. A map inside a map doesn't apply in the transform, so nested lists are flattened, for example every class's features in one list. The sheet splits them again by count (`sheetList()` in `lib/character.ts`).
 
 **Writing.** Components write through the store:
 
@@ -52,7 +52,7 @@ The app rejects writes that don't fit the schema. Its errors reach the status li
 
 ## Design decisions
 
-1. **Copies, not references.** Items, spells, classes and the like are copied into the character from the library and never read back. `lib/library.ts` holds `copyKeys`, which must match the form's `custom.map` and the copy's `properties` in the schema. `addFromLibrary` uses `character.embed()`. Granted spells aren't entity references, so `addGrantedSpell` queries the spell data (`EP.query`) and inserts the copy it builds.
+1. **Copies, not references.** Items, spells, classes and the like are copied into the character from the library and never read back. `lib/library.ts` holds `copyKeys`, which must match the form's `custom.map` and the copy's `properties` in the schema. `addFromLibrary` uses `character.embed()`. Spells that an entry grants can be links in the library: the app fills them in from the spell when it copies the entry, because their lists declare `copyFrom` in the schemas. `addGrantedSpell` inserts such a link too.
 2. **No content names in code.** Behavior hangs on keys (`selfHealing`, `usesFrom`, `consumes`, `castWith`, `restAction`…), never on names like "Elf" or "Second Wind". Homebrew with the same keys must behave like the SRD. To support a new mechanic, add a key to the schema and the form, then handle the key.
 3. **Nothing locked.** Limits such as prepared spell counts, attunement slots, armor training or carrying capacity are shown and marked, never enforced. The quick controls write only what the form can write. Choices are stored as data (`TraitOption.chosen`) so they can be reviewed later.
 4. **Light automation.** Only effects that are clear and easy to model are automated: spending uses, slots and charges, rests, death saves, Exhaustion, concentration. Situational bonuses stay as text. When in doubt, show the information and let the player apply it.

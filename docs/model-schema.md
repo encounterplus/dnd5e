@@ -119,7 +119,7 @@ Formulas use variables that the transform and the sheet fill in: `@abilityModifi
 
 ### GrantedSpell
 
-`GrantedSpell` is a spell that an item, species trait, feat or class feature lets the character cast. It is a copy of the spell's values plus what casting it costs:
+`GrantedSpell` is a spell that an item, species trait, feat or class feature lets the character cast. On a character it is a copy of the spell's values plus what casting it costs. In a library entry it can be a link: `name`, `reference`, and only what differs from the spell. The lists declare `copyFrom: "Spell"`, so the app fills in the rest when the entry is copied to a character. A `descr` of its own stays; an empty one becomes the spell's. What casting costs:
 
 - `charges`, `upcastCharges` and `maxLevel` are the item's charges (Wand of Fireballs).
 - `limitedUse` gives the spell uses of its own (1 per Long Rest).

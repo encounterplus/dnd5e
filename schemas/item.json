@@ -48,7 +48,7 @@
     // the actions and spells it grants while in use (a Bag of Tricks' Magic action, a Wand of
     // Fireballs' Fireball)
     "actions": ["Action"],
-    "spells": ["GrantedSpell"],
+    "spells": { "type": ["GrantedSpell"], "copyFrom": "Spell" },
     "container": "boolean",
     // lb
     "capacity": { "type": "integer", "min": 0 },

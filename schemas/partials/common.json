@@ -24,7 +24,7 @@
     "name": "string",
     "text": "text",
     "actions": ["Action"],
-    "spells": ["GrantedSpell"],
+    "spells": { "type": ["GrantedSpell"], "copyFrom": "Spell" },
     "options": ["TraitOption"],
     // more than one option can be chosen (Metamagic); else one at a time
     "multipleChoice": "boolean",
@@ -41,7 +41,7 @@
     "text": "text",
     "chosen": "boolean",
     "actions": ["Action"],
-    "spells": ["GrantedSpell"],
+    "spells": { "type": ["GrantedSpell"], "copyFrom": "Spell" },
     "modifiers": ["Modifier"]
   },
 
@@ -56,7 +56,10 @@
   // upcastCharges: the item's charges each level above the spell's costs (Wand of Fireballs: 1),
   // up to maxLevel (Staff of Healing: 4). consumes: casting it uses up one of the item (a Spell
   // Scroll), which is then listed wherever it's carried. healing and the higher-level dice as a
-  // spell's
+  // spell's.
+  // The lists of these declare copyFrom: a library entry's can be a link (name, reference, and
+  // what differs), which the app fills in from the spell when the entry is copied to a character.
+  // A descr of its own stays (a note such as "The level 5 version."), an empty one is the spell's
   "GrantedSpell": {
     "name": "string",
     "reference": "url",
@@ -209,7 +212,7 @@
     // the actions it grants (a Fighter's Second Wind)
     "actions": ["Action"],
     // the spells it grants (Favored Enemy's Hunter's Mark), cast with the class's ability
-    "spells": ["GrantedSpell"],
+    "spells": { "type": ["GrantedSpell"], "copyFrom": "Spell" },
     // the level of the spell the player picks for it (Mystic Arcanum: 6): the sheet's Add Spell
     // adds it to spells, castable only with its own use
     "spellChoice": "SpellLevel",

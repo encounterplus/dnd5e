@@ -181,6 +181,17 @@
   }
 </script>
 
+<!-- an opened spell, the character's or a granted one: what the columns leave out, then its
+     description -->
+{#snippet detail(spell: any, details: { label: string, text: string }[])}
+  {#if details.length}
+    <p class="spell-facts">
+      {#each details as fact}<span><strong>{fact.label}:</strong> {fact.text}</span>{/each}
+    </p>
+  {/if}
+  {#if spell.descrHTML?.trim()}<Markdown html={spell.descrHTML} />{/if}
+{/snippet}
+
 <!-- a spell's attack roll (its card offers the damage after it) or save DC, at its own level -->
 {#snippet hit(effect: Effect)}
   {#if effect.attack !== null && effect.attack !== undefined}
@@ -371,15 +382,7 @@
               {#if open}
                 <tr class="detail">
                   <td></td>
-                  <td colspan="7">
-                    <!-- what the columns leave out, then the description -->
-                    {#if details.length}
-                      <p class="spell-facts">
-                        {#each details as fact}<span><strong>{fact.label}:</strong> {fact.text}</span>{/each}
-                      </p>
-                    {/if}
-                    {#if spell.descrHTML?.trim()}<Markdown html={spell.descrHTML} />{/if}
-                  </td>
+                  <td colspan="7">{@render detail(spell, details)}</td>
                 </tr>
               {/if}
             </tbody>
@@ -419,11 +422,22 @@
           </tbody>
           {#each spells as spell, row (spell.path)}
             {@const base = grantedEffect(spell)}
+            {@const details = facts(spell)}
+            {@const expandable = !!spell.path && (!!spell.descrHTML?.trim() || details.length > 0)}
+            {@const open = expandable && opened.has(spell.path)}
             <tbody class:odd={row % 2 === 0}>
-              <tr>
-                <td>
-                  <strong><Reference entry={spell} /></strong>
-                  <small>{properties(spell.level ? tf('Character.LevelN', { level: spell.level }) : t('SpellLevel.Cantrip'), spell.school ? label('SpellSchool', spell.school) : '')}</small>
+              <tr class:open>
+                <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+                <td class="name" class:expandable onclick={expandable ? (event) => opened.fromClick(event, spell.path) : undefined}>
+                  <div class="name-line">
+                    <div>
+                      <strong><Reference entry={spell} /></strong>
+                      <small>{properties(spell.level ? tf('Character.LevelN', { level: spell.level }) : t('SpellLevel.Cantrip'), spell.school ? label('SpellSchool', spell.school) : '', spell.durationType === 'concentration' ? t('SpellDuration.Concentration') : '')}</small>
+                    </div>
+                    {#if expandable}
+                      <ExpandToggle {open} name={spell.name} ontoggle={() => opened.toggle(spell.path)} />
+                    {/if}
+                  </div>
                 </td>
                 <td>{castingTime(spell)}</td>
                 <td>{range(spell)}</td>
@@ -458,6 +472,9 @@
                   {/if}
                 </td>
               </tr>
+              {#if open}
+                <tr class="detail"><td colspan="8">{@render detail(spell, details)}</td></tr>
+              {/if}
             </tbody>
           {/each}
         {/each}

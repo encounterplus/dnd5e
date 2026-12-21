@@ -31,6 +31,19 @@
         }
       ]
     },
+    // the spell's text, for the sheet to show. The app copies it when a spell is picked because
+    // this field is here, so the lists' custom.map don't name it
+    {
+      "title": "Common.Description",
+      "type": "group",
+      "fields": [
+        {
+          "title": "Common.Description",
+          "type": "textArea",
+          "attribute": "descr"
+        }
+      ]
+    },
     {
       "type": "group",
       "title": "GrantedSpell.Cost",
