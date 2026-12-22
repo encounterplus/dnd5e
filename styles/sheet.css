@@ -1401,15 +1401,29 @@
 /******** 8. Spellcasting, Currency, Features, Story ********/
 
 #character.sheet .spellcasting {
-  .caster {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.1rem 1rem;
-    font-size: 1rem;
-  }
+  /* the classes: plain rows on the box's edge, as the slots under them, no stripes. A heading of two
+     words wraps on a phone, so all are set on the last line */
+  .casters {
+    tbody tr:nth-child(odd) {
+      background-color: transparent;
+    }
 
-  .caster + .caster {
-    margin-top: 0.4rem;
+    th {
+      vertical-align: bottom;
+    }
+
+    th,
+    td {
+      padding-block: 0.2rem;
+    }
+
+    :is(th, td):first-child {
+      padding-left: 0;
+    }
+
+    :is(th, td):last-child {
+      padding-right: 0;
+    }
   }
 
   .slots,

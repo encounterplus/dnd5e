@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { layout } from '../lib/layout.svelte'
   import { ownSpells, type Character, type CharacterSnapshot } from '../lib/character'
   import { set } from '../lib/change'
   import { isEditing, rowKey } from '../lib/editing.svelte'
@@ -129,6 +130,17 @@
     }
   }
 
+  // the Spellcasting box's table: a row per casting class
+  const casterRows = $derived((casters as any[]).map((caster, at) => ({ caster, counts: countsOf(caster, at) })))
+  const showCantrips = $derived(casterRows.some(({ counts }) => counts?.cantripsMax !== undefined))
+  const showPrepared = $derived(casterRows.some(({ counts }) => counts?.preparedMax !== undefined))
+  /** The last column's heading: the classes prepare their spells, know them, or some of each. */
+  const preparedTitle = $derived.by(() => {
+    const counted = casterRows.filter(({ counts }) => counts?.preparedMax !== undefined)
+    if (counted.every(({ caster }) => caster.prepareSpells)) return 'Character.Prepared'
+    return counted.some(({ caster }) => caster.prepareSpells) ? 'Entity.Spell.many' : 'Class.SpellsKnown'
+  })
+
   /** Sets the class a spell is cast with (its source, as the form's), or none: the first class. */
   function setClass(path: string, event: Event) {
     const value = (event.currentTarget as HTMLSelectElement).value
@@ -240,24 +252,42 @@
     <h3>{t('Character.Spellcasting')}</h3>
     <HeaderButton icon="edit" title={t('Character.EditSlots')} pressed={editing} onclick={() => (editing = !editing)} />
   </div>
-  {#each casters as caster, at}
-    {@const counts = countsOf(caster, at)}
-    <div class="caster">
-      <strong>{caster.name}</strong>
-      {#if caster.spellcastingAbility}<span>{label('Ability', caster.spellcastingAbility)}</span>{/if}
-      <span>{t('Character.SpellAttack')} <RollLink formula={d20(caster.spellAttack, penalty)} label={t('Character.SpellAttack')} type="attack">{signed(caster.spellAttack)}</RollLink></span>
-      <span>{t('Character.SpellSaveDC')} <strong>{caster.spellDC ?? 10}</strong></span>
-      <!-- how many it has of what its table allows at its level, marked when over -->
-      {#if counts?.cantripsMax !== undefined}
-        <span>{t('Character.Cantrips')} <strong class:over={counts.cantrips > counts.cantripsMax}>{counts.cantrips}/{counts.cantripsMax}</strong></span>
-      {/if}
-      {#if counts?.preparedMax !== undefined}
-        <span>{t(caster.prepareSpells ? 'Character.Prepared' : 'Class.SpellsKnown')} <strong class:over={counts.prepared > counts.preparedMax}>{counts.prepared}/{counts.preparedMax}</strong></span>
-      {/if}
+  {#if casterRows.length}
+    <!-- a row per class, so their numbers line up; the counts' columns only when a class has them -->
+    <div class="table-responsive">
+      <table class="casters">
+        <thead>
+          <tr>
+            <th>{t('Entity.Class')}</th>
+            <th>{t('Common.Ability')}</th>
+            <th>{t('Character.SpellAttack')}</th>
+            <th title={t('Character.SpellSaveDC')}>{t('Character.SaveDC')}</th>
+            {#if showCantrips}<th>{t('Character.Cantrips')}</th>{/if}
+            {#if showPrepared}<th>{t(preparedTitle)}</th>{/if}
+          </tr>
+        </thead>
+        <tbody>
+          {#each casterRows as { caster, counts }}
+            <tr>
+              <td><strong>{caster.name}</strong></td>
+              <td>{caster.spellcastingAbility ? label(layout.narrow ? 'AbilityAbbr' : 'Ability', caster.spellcastingAbility) : '—'}</td>
+              <td><RollLink formula={d20(caster.spellAttack, penalty)} label={t('Character.SpellAttack')} type="attack">{signed(caster.spellAttack)}</RollLink></td>
+              <td><strong>{caster.spellDC ?? 10}</strong></td>
+              <!-- how many it has of what its table allows at its level, marked when over -->
+              {#if showCantrips}
+                <td>{#if counts?.cantripsMax !== undefined}<strong class:over={counts.cantrips > counts.cantripsMax}>{counts.cantrips}/{counts.cantripsMax}</strong>{:else}—{/if}</td>
+              {/if}
+              {#if showPrepared}
+                <td>{#if counts?.preparedMax !== undefined}<strong class:over={counts.prepared > counts.preparedMax}>{counts.prepared}/{counts.preparedMax}</strong>{:else}—{/if}</td>
+              {/if}
+            </tr>
+          {/each}
+        </tbody>
+      </table>
     </div>
   {:else}
     <p class="empty">{t('Character.NoSpellcasting')}</p>
-  {/each}
+  {/if}
 
   {#if editing}
     <!-- the form's Spell Slots: a number replaces what the classes give, shown when left empty -->
