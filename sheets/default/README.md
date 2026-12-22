@@ -64,4 +64,4 @@ senses, proficiencies, items, actions, spells, features and feats in either. The
 applies some rules itself (`lib/rules.ts`): the 2024 Exhaustion penalty on every d20 it rolls,
 death saves written from their roll, the critical range on weapon attacks, the carrying capacity
 and the armor hints, an item's Recharge, how a granted spell may be cast (`castWith`, in
-`casting.ts`). The styles are the system's, `styles/default.css` (11).
+`casting.ts`). The styles are the system's, `styles/default.css`, and the sheet's own `styles/sheet.css`.

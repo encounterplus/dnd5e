@@ -11,6 +11,7 @@
   import CastButton from '../lib/CastButton.svelte'
   import EditButton from '../lib/EditButton.svelte'
   import ExpandToggle from '../lib/ExpandToggle.svelte'
+  import HeaderButton from '../lib/HeaderButton.svelte'
   import Markdown from '../lib/Markdown.svelte'
   import Pips from '../lib/Pips.svelte'
   import Reference from '../lib/Reference.svelte'
@@ -237,7 +238,7 @@
 <section class="box spellcasting">
   <div class="box-header">
     <h3>{t('Character.Spellcasting')}</h3>
-    <button class="outline small" aria-pressed={editing} onclick={() => (editing = !editing)}>{t(editing ? 'Common.Done' : 'Character.EditSlots')}</button>
+    <HeaderButton icon="edit" title={t('Character.EditSlots')} pressed={editing} onclick={() => (editing = !editing)} />
   </div>
   {#each casters as caster, at}
     {@const counts = countsOf(caster, at)}
@@ -301,8 +302,8 @@
 <section class="box">
   <div class="box-header">
     <h3>{t('Entity.Spell.many')}</h3>
-    <button class="outline small" onclick={() => addFromLibrary(character, 'data.spells', 'Spell', copyKeys.Spell)}>{t('Character.AddSpell')}</button>
-    <button class="outline small" onclick={() => addBlank(character, 'data.spells', { level: 0 })}>{t('Character.NewSpell')}</button>
+    <HeaderButton icon="library" title={t('Character.AddSpell')} onclick={() => addFromLibrary(character, 'data.spells', 'Spell', copyKeys.Spell)} />
+    <HeaderButton icon="new" title={t('Character.NewSpell')} onclick={() => addBlank(character, 'data.spells', { level: 0 })} />
   </div>
   <!-- every level in one table, a heading row each, so the columns line up; a spell per tbody,
        its description in a row under it when opened, striped by spell within its level -->

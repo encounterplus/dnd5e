@@ -74,7 +74,7 @@ The app rejects writes that don't fit the schema. Its errors reach the status li
 | Entry forms | `lib/editing.svelte.ts` (which form is open), `lib/EditButton.svelte`, `lib/EntryForm.svelte` (the frame), the fields `lib/Field.svelte`, `lib/EnumField.svelte` and `lib/EnumSet.svelte`, the menus' keys in `lib/enums.ts`, `components/ItemForm.svelte`, `ActionForm.svelte`, `SpellForm.svelte`, `FeatureForm.svelte` (class features, species traits, feats) |
 | Panels | `lib/Panel.svelte`, `lib/dialogs.svelte.ts`, used by `components/Rest.svelte`, `components/ClassFeatures.svelte`, the header pencil's form `components/StatsForm.svelte` (ability scores and overrides) and the side boxes' forms: `components/ChecksForm.svelte` (saving throws, skills), `SensesForm.svelte`, `ProficienciesForm.svelte`, opened by `lib/BoxHeader.svelte` |
 | Labels | `lib/labels.ts`: the SDK's `t` and `label` (the system's `lang/*.json`, delivered with the first state), and `tf` for placeholders |
-| Styles | `styles/default.css` section 11, shared with the GM card. The sheet has no styles of its own |
+| Styles | `styles/sheet.css`, on top of `styles/default.css`, whose pieces it shares with the GM card |
 
 ## Key mechanisms
 

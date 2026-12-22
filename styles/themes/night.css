@@ -2,7 +2,8 @@
   night view theme: the native look turned for the dark app interface. The page canvas follows the
   interface (it colors the navigation bar), so in the light interface the theme steps aside and the
   paper of default.css applies. Only variables, main's paper and the parchment stat block change;
-  default.css draws everything else.
+  default.css draws everything else. The character sheet has the same dark colors without the theme
+  (sheet.css, its last section): change both.
 */
 @media (prefers-color-scheme: dark) {
 
@@ -35,9 +36,8 @@
     --pico-color: var(--text-color);
     --pico-muted-color: var(--muted-color);
 
-    /* the dark canvas shows through instead of the paper; the character sheet has it on the page */
-    main,
-    &.character-sheet {
+    /* the dark canvas shows through instead of the paper */
+    main {
       background: none;
     }
 

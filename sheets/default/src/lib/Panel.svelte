@@ -4,7 +4,7 @@
   import { dialogs, type DialogName } from './dialogs.svelte'
   import { t } from './labels'
 
-  // A panel from the right (default.css 11.10), open while `dialogs.open` names it: a rest, a
+  // A panel from the right (sheet.css, section 10), open while `dialogs.open` names it: a rest, a
   // class's features. Escape, the close button and a tap outside close it. As Pirate Borg's and
   // Dračí Hlídka's sheets have it.
   let { name, title, children }: { name: DialogName, title: string, children: Snippet } = $props()

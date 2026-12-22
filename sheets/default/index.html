@@ -4,8 +4,9 @@
   The D&D 5E character sheet, rendered by Svelte: /sheets/default/?id=<character-id>, the same in the app
   and in a browser. The app serves the build, dist/ (see sheet.json); this is its source.
 
-  The SDK comes from the app and the system's styles from the system, never from the bundle. As views/partials/base.html,
-  no color scheme is forced; the SDK adds the view theme and the app's extra styles from the view's
+  The SDK comes from the app and the system's styles from the system, never from the bundle. As
+  views/partials/base.html, no color scheme is forced: the sheet follows the interface, light or
+  dark (styles/sheet.css). The SDK adds the view theme and the app's extra styles from the view's
   environment, and src/lib/environment.ts the theme's stylesheet.
 -->
 <head>
@@ -14,6 +15,7 @@
   <title>Character</title>
   <link href="/systems/dnd5e/styles/pico.min.css" rel="stylesheet" type="text/css">
   <link href="/systems/dnd5e/styles/default.css" rel="stylesheet" type="text/css">
+  <link href="/systems/dnd5e/styles/sheet.css" rel="stylesheet" type="text/css">
 </head>
 
 <body>

@@ -56,7 +56,7 @@
   })
 </script>
 
-<!-- `sheet` tells it from the GM card (views/character.html), which shares `#character` (default.css) -->
+<!-- `sheet` tells it from the GM card (views/character.html), which shares `#character` (sheet.css) -->
 <main id="character" class="container-fluid sheet" class:narrow={layout.narrow}>
   <fieldset class="contents" disabled={locked}>
     <Header {character} snapshot={$character} />
@@ -65,7 +65,7 @@
   </fieldset>
 
   <!-- saves, senses and skills in a column beside the tabs; on a phone one column, where they are
-       the Abilities tab (default.css 11) -->
+       the Abilities tab (sheet.css) -->
   <div class="sheet-body">
     {#if !layout.narrow}
       <fieldset class="contents" disabled={locked}>
@@ -80,7 +80,7 @@
     {/if}
 
     <div class="sheet-main">
-      <!-- the tabs; on a phone a menu that the round button in the corner opens (default.css) -->
+      <!-- the tabs; on a phone a menu that the round button in the corner opens (sheet.css) -->
       <button class="sections-button" popovertarget="sections" aria-label={t('Character.Sections')} title={t('Character.Sections')}>
         <!-- the icon: Lucide's layout-grid (ISC) -->
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

@@ -10,6 +10,7 @@
   import Charges from '../lib/Charges.svelte'
   import EditButton from '../lib/EditButton.svelte'
   import ExpandToggle from '../lib/ExpandToggle.svelte'
+  import HeaderButton from '../lib/HeaderButton.svelte'
   import Markdown from '../lib/Markdown.svelte'
   import Reference from '../lib/Reference.svelte'
   import RemoveButton from '../lib/RemoveButton.svelte'
@@ -292,8 +293,8 @@
 <section class="box">
   <div class="box-header">
     <h3>{t('Character.Equipment')}</h3>
-    <button class="outline small" onclick={() => addFromLibrary(character, 'data.items', 'Item', copyKeys.Item)}>{t('Character.AddItem')}</button>
-    <button class="outline small" onclick={() => addBlank(character, 'data.items', { quantity: 1 })}>{t('Character.NewItem')}</button>
+    <HeaderButton icon="library" title={t('Character.AddItem')} onclick={() => addFromLibrary(character, 'data.items', 'Item', copyKeys.Item)} />
+    <HeaderButton icon="new" title={t('Character.NewItem')} onclick={() => addBlank(character, 'data.items', { quantity: 1 })} />
   </div>
   <p class="summary"><span class:over={carried > capacity} title={carried > capacity ? t('Character.OverCapacity') : undefined}>{tf('Character.TotalWeightOf', { weight: carried, capacity })}</span></p>
   {@render itemTable(loose, false)}
@@ -306,8 +307,8 @@
   <section class="box container">
     <div class="box-header">
       <h3>{containerTitle(container.item)}</h3>
-      <button class="outline small" onclick={() => addToContainer(character, container.item.id)}>{t('Character.AddItem')}</button>
-      <button class="outline small" onclick={() => addBlank(character, 'data.items', { quantity: 1, parentId: container.item.id })}>{t('Character.NewItem')}</button>
+      <HeaderButton icon="library" title={t('Character.AddItem')} onclick={() => addToContainer(character, container.item.id)} />
+      <HeaderButton icon="new" title={t('Character.NewItem')} onclick={() => addBlank(character, 'data.items', { quantity: 1, parentId: container.item.id })} />
     </div>
     <p class="summary">
       <span class:over={capacity && weight > capacity}>{capacity ? tf('Character.ContainerWeightOf', { weight, capacity }) : tf('Character.ContainerWeight', { weight })}</span>{#if container.item.ignoreWeight}{' · '}{t('Character.IgnoresWeight')}{/if}

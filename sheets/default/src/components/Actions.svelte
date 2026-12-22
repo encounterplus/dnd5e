@@ -8,6 +8,7 @@
   import { attackBonus, d20, damageFormula, healingFormula, itemChargesLeft, itemQuantity, otherRoll, poolOf, rollFormula, saveDC, signed, testPenalty, usesLeft } from '../lib/rules'
   import { openSection } from '../lib/section.svelte'
   import EditButton from '../lib/EditButton.svelte'
+  import HeaderButton from '../lib/HeaderButton.svelte'
   import Markdown from '../lib/Markdown.svelte'
   import Pips from '../lib/Pips.svelte'
   import Reference from '../lib/Reference.svelte'
@@ -109,7 +110,7 @@
 
 <!-- adds an empty action, which costs an action until its form says otherwise -->
 {#snippet newAction()}
-  <button class="outline small" onclick={() => addBlank(character, 'data.actions', { activation: { time: 1, unit: 'action' } })}>{t('Character.NewAction')}</button>
+  <HeaderButton icon="new" title={t('Character.NewAction')} onclick={() => addBlank(character, 'data.actions', { activation: { time: 1, unit: 'action' } })} />
 {/snippet}
 
 <!-- an action's uses: pips, or the number spent for a big pool (Lay on Hands, Focus Points), and

@@ -8,6 +8,7 @@
   import { dialogs } from '../lib/dialogs.svelte'
   import { abilities } from '../lib/rules'
   import EditButton from '../lib/EditButton.svelte'
+  import HeaderButton from '../lib/HeaderButton.svelte'
   import Markdown from '../lib/Markdown.svelte'
   import Reference from '../lib/Reference.svelte'
   import RemoveButton from '../lib/RemoveButton.svelte'
@@ -272,8 +273,8 @@
           <option value={name}>{name}</option>
         {/each}
       </select>
-      <button class="outline small" title={tf('Character.FeaturesOf', { name: entry.name ?? '' })} onclick={() => { dialogs.classIndex = classIndex; dialogs.open = 'features' }}>{t('Character.Features')}</button>
-      <button class="outline small" onclick={() => addBlankFeature(character, classIndex)}>{t('Character.NewFeature')}</button>
+      <HeaderButton icon="pick" title={tf('Character.FeaturesOf', { name: entry.name ?? '' })} opens="dialog" onclick={() => { dialogs.classIndex = classIndex; dialogs.open = 'features' }} />
+      <HeaderButton icon="new" title={t('Character.NewFeature')} onclick={() => addBlankFeature(character, classIndex)} />
     </div>
     {#each features as { feature: item, index, path, options } (rowKey(path))}
       {@const choice = options.length || item.spellChoice != null || item.spells?.length ? choiceOf(item, options, path, (draft) => draft.classes?.[classIndex]?.features?.[index] as any, 'feature') : undefined}
@@ -291,7 +292,7 @@
     {#if view.species?.name}
       <div class="box-header">
         <h3><Reference entry={species} /></h3>
-        <button class="outline small" onclick={() => addBlank(character, 'data.species.traits')}>{t('Character.NewTrait')}</button>
+        <HeaderButton icon="new" title={t('Character.NewTrait')} onclick={() => addBlank(character, 'data.species.traits')} />
       </div>
       {#each data.species?.traits ?? [] as item, index (rowKey(traitPaths[index]))}
         {@const options = traitOptions[index] ?? []}
@@ -325,8 +326,8 @@
 <section class="box">
   <div class="box-header">
     <h3>{t('Character.Feats')}</h3>
-    <button class="outline small" onclick={() => addFromLibrary(character, 'data.feats', 'Feat', copyKeys.Feat)}>{t('Character.AddFeat')}</button>
-    <button class="outline small" onclick={() => addBlank(character, 'data.feats')}>{t('Character.NewFeat')}</button>
+    <HeaderButton icon="library" title={t('Character.AddFeat')} onclick={() => addFromLibrary(character, 'data.feats', 'Feat', copyKeys.Feat)} />
+    <HeaderButton icon="new" title={t('Character.NewFeat')} onclick={() => addBlank(character, 'data.feats')} />
   </div>
   {#each data.feats ?? [] as feat, index (rowKey(featPaths[index]))}
     {@const options = featOptions[index] ?? []}
