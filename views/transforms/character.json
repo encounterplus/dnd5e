@@ -41,25 +41,12 @@
     {
       // OVERRIDES the form and the sheet store: kept here before anything is worked out. Each is the
       // final value: laid back over what's worked out for it, after the last modifiers that reach
-      // it (no item, feature or other bonus changes it). Tested with != nil: `if` alone is false
-      // for 0 and negative numbers. Every overridable value needs a modifiers group before its
-      // override: a modifier no group takes is applied after all of them, on top of the override
-      "overrides.abilities": { "attribute": "data.abilities" },
-      "overrides.skills": { "attribute": "data.skills" },
-      "overrides.initiativeBonus": { "attribute": "data.initiativeBonus" },
-      "overrides.ac": { "attribute": "data.ac" },
-      "overrides.unarmoredAC": { "attribute": "data.unarmoredAC" },
-      "overrides.proficiencyBonus": { "attribute": "data.proficiencyBonus" },
-      "overrides.passivePerception": { "attribute": "data.passivePerception" },
-      "overrides.passiveInvestigation": { "attribute": "data.passiveInvestigation" },
-      "overrides.passiveInsight": { "attribute": "data.passiveInsight" },
-      "overrides.hpMaximum": { "attribute": "data.hp.maximum" },
-      "overrides.spellSlots": { "attribute": "data.spellSlots" },
-      "overrides.pactMagic": { "attribute": "data.pactMagic" }
+      // it (no item, feature or other bonus changes it). Read with `default`, which only fills in a
+      // missing value: `if` is false for 0 and negative numbers. Every overridable value needs its
+      // modifiers in the group of its override, or before it: a modifier no group takes is applied after all of them, on top of the override
+      "overrides": { "attribute": "data" }
     },
     {
-      // for development purposes
-      "ui.tabs.mainTab.selectedTab": "skills",
       // total level as sum from all classes
       "data.level": {
         "attribute": "data.classes.level",
@@ -97,13 +84,11 @@
       "modifiers": [
         "r/data.abilities.*.value"
       ],
-    },
-    {
       // the overridden scores
       "data.abilities": {
         "attribute": "data.abilities",
         "map": {
-          "value": "#{% if overrides.abilities[self.key].value != nil %}{{overrides.abilities[self.key].value}}{% else %}{{self.value.value}}{% endif %}",
+          "value": "#{{overrides.abilities[self.key].value|default: self.value.value}}",
         }
       },
     },
@@ -123,7 +108,7 @@
         "map": {
           "modifier": "#{{self.value.value|modifier}}",
           "checkBonus": "#{{self.value.value|modifier|default: 0}} + {{data.abilityCheckBonus|default: 0}}",
-          "savingThrow.bonus": "#{{self.value.value|modifier|default: 0}} + {{self.value.savingThrow.otherBonus|default: 0}} + {{data.savingThrowBonus|default: 0}} {% if self.value.savingThrow.proficiency == 'proficient' %} + {{data.proficiencyBonus}} {% endif %} {% if self.value.savingThrow.proficiency == 'half' %} + floor({{data.proficiencyBonus}} / 2) {% endif %} {% if self.value.savingThrow.proficiency == 'expertise' %} + ({{data.proficiencyBonus}} * 2) {% endif %}",
+          "savingThrow.bonus": "#{{self.value.value|modifier|default: 0}} + {{self.value.savingThrow.otherBonus|default: 0}} + {{data.savingThrowBonus|default: 0}} + floor({{data.proficiencyBonus}} * {{self.value.savingThrow.proficiency|valueMap: 'ProficiencyMultiplier'|default: 0}})",
         }
       },
     },
@@ -131,14 +116,12 @@
       // apply ability saving throws modifiers
       "modifiers": [
         "r/data.abilities.*.savingThrow"
-      ]
-    },
-    {
+      ],
       // the overridden saving throws
       "data.abilities": {
         "attribute": "data.abilities",
         "map": {
-          "savingThrow.bonus": "#{% if overrides.abilities[self.key].savingThrow.bonus != nil %}{{overrides.abilities[self.key].savingThrow.bonus}}{% else %}{{self.value.savingThrow.bonus}}{% endif %}",
+          "savingThrow.bonus": "#{{overrides.abilities[self.key].savingThrow.bonus|default: self.value.savingThrow.bonus}}",
         }
       },
     },
@@ -147,22 +130,18 @@
       // proficiency levels, so a higher one stays)
       "modifiers": [
         "r/^data\\.initiativeProficiency$"
-      ]
-    },
-    {
+      ],
       // Dexterity modifier, the bonus to every ability check and the initiative proficiency, as a
       // skill's (half rounded down)
-      "data.initiativeBonus": "#{{data.abilities.dex.value|modifier|default: 0}} + {{data.abilityCheckBonus|default: 0}}{% if data.initiativeProficiency == 'proficient' %} + {{data.proficiencyBonus}}{% elif data.initiativeProficiency == 'half' %} + floor({{data.proficiencyBonus}} / 2){% elif data.initiativeProficiency == 'expertise' %} + ({{data.proficiencyBonus}} * 2){% endif %}"
+      "data.initiativeBonus": "#{{data.abilities.dex.value|modifier|default: 0}} + {{data.abilityCheckBonus|default: 0}} + floor({{data.proficiencyBonus}} * {{data.initiativeProficiency|valueMap: 'ProficiencyMultiplier'|default: 0}})"
     },
     {
       // flat initiative bonuses, on top of the worked-out one
       "modifiers": [
         "r/^data\\.initiativeBonus$"
-      ]
-    },
-    {
+      ],
       // the overridden initiative
-      "data.initiativeBonus": "#{% if overrides.initiativeBonus != nil %}{{overrides.initiativeBonus}}{% else %}{{data.initiativeBonus}}{% endif %}"
+      "data.initiativeBonus": "#{{overrides.initiativeBonus|default: data.initiativeBonus}}"
     },
     // SKILLS
     {
@@ -181,14 +160,12 @@
       // stored stays)
       "modifiers": [
         "r/data.skills.*.proficiency"
-      ]
-    },
-    {
+      ],
       // compute final value for each skill
       "data.skills": {
         "attribute": "data.skills",
         "map": {
-          "bonus": "#{{self.value.otherBonus|default: 0}} + {{data.abilities[self.value.ability].modifier|default: 0}} + {{data.abilityCheckBonus|default: 0}} {% if self.value.proficiency == 'proficient' %} + {{data.proficiencyBonus}} {% endif %} {% if self.value.proficiency == 'half' %} + floor({{data.proficiencyBonus}} / 2) {% endif %} {% if self.value.proficiency == 'expertise' %} + ({{data.proficiencyBonus}} * 2) {% endif %}",
+          "bonus": "#{{self.value.otherBonus|default: 0}} + {{data.abilities[self.value.ability].modifier|default: 0}} + {{data.abilityCheckBonus|default: 0}} + floor({{data.proficiencyBonus}} * {{self.value.proficiency|valueMap: 'ProficiencyMultiplier'|default: 0}})",
         }
       },
     },
@@ -197,13 +174,11 @@
       "modifiers": [
         "data.skills."
       ],
-    },
-    {
       // the overridden skills
       "data.skills": {
         "attribute": "data.skills",
         "map": {
-          "bonus": "#{% if overrides.skills[self.key].bonus != nil %}{{overrides.skills[self.key].bonus}}{% else %}{{self.value.bonus}}{% endif %}",
+          "bonus": "#{{overrides.skills[self.key].bonus|default: self.value.bonus}}",
         }
       },
     },
@@ -216,9 +191,7 @@
       "modifiers": [
         "r/^data\\.hpBonusPerLevel$",
         "r/^data\\.hpBonus$"
-      ]
-    },
-    {
+      ],
       "hpAverage": "#max(1, 0{% for class in data.classes %}{% if forloop.first %} + {{class.hd|default: 8}} + ({{class.level|default: 1}} - 1) * ({{class.hd|default: 8}} / 2 + 1){% else %} + {{class.level|default: 1}} * ({{class.hd|default: 8}} / 2 + 1){% endif %}{% endfor %} + {{data.level|default: 1}} * ({{data.abilities.con.modifier|default: 0}} + {{data.hpBonusPerLevel|default: 0}}) + {{data.hpBonus|default: 0}})"
     },
     {
@@ -229,7 +202,7 @@
       "modifiers": [
         "r/^data\\.hp\\.maximum$"
       ],
-      "data.hp.maximum": "#{{overrides.hpMaximum|default: data.hp.maximum}}"
+      "data.hp.maximum": "#{{overrides.hp.maximum|default: data.hp.maximum}}"
     },
     // SENSES
     {
@@ -246,31 +219,21 @@
       "data.passiveInvestigation": "#{{overrides.passiveInvestigation|default: data.passiveInvestigation}}",
       "data.passiveInsight": "#{{overrides.passiveInsight|default: data.passiveInsight}}"
     },
-    {
-      // speed and senses modifiers (a Wood Elf's Speed 35, a Drow's Darkvision 120, mode upgrade):
-      // the species' speed, which the sheet and the card show, and the character's senses
-      "modifiers": [
-        "data.species.speed.",
-        "data.senses."
-      ],
-    },
-    {
-      // what modifiers add to the defenses and languages (a Dwarf's poison resistance: add
-      // "poison" to data.damageResistances), each entry once, after the ones the form stores
-      "modifiers": [
-        "r/^data\\.(damageResistances|damageImmunities|damageVulnerabilities|conditionImmunities|languages)$"
-      ]
-    },
     // SPELLCASTING & SPELLS
     {
-      // bonuses to every class's spell attack and save DC, from modifiers only (a Wand of the War
-      // Mage adds 1 to data.spellAttackBonus)
       "modifiers": [
+        // speed and senses (a Wood Elf's Speed 35, a Drow's Darkvision 120, mode upgrade): the
+        // species' speed, which the sheet and the card show, and the character's senses
+        "data.species.speed.",
+        "data.senses.",
+        // what modifiers add to the defenses and languages (a Dwarf's poison resistance: add
+        // "poison" to data.damageResistances), each entry once, after the ones the form stores
+        "r/^data\\.(damageResistances|damageImmunities|damageVulnerabilities|conditionImmunities|languages)$",
+        // bonuses to every class's spell attack and save DC, from modifiers only (a Wand of the
+        // War Mage adds 1 to data.spellAttackBonus)
         "data.spellAttackBonus",
         "data.spellDCBonus"
       ],
-    },
-    {
       // compute class spell attack and DC: a class casts once it has a spellcasting ability (the
       // library's classes have one), unless the form turns Cast Spells off; or when it's on
       "spellCasters": {
@@ -296,7 +259,7 @@
       // spellcastingAbility (an Elf's lineage: Intelligence, Wisdom or Charisma). source names
       // the item, trait or feat (with the chosen option); sourceKind what it is (item, species,
       // feat), which the sheet shows beside it
-      "itemSpells": {
+      "temp.itemSpells": {
         "attribute": "data.items.spells",
         "parents": true,
         "map": {
@@ -313,7 +276,7 @@
       // sections (merged into data.actions under ACTIONS): items in use, as the modifiers' filter
       // above (an action that consumes its item counts wherever the item is carried, until none
       // is left), with the item's path, charges and quantity, which Use spends
-      "itemActions": {
+      "temp.itemActions": {
         "attribute": "data.items.actions",
         "parents": true,
         "map": {
@@ -325,7 +288,7 @@
         },
         "filter": "(parent.attunement != true or parent.attuned == true) and (consumes != true or parent.quantity == nil or parent.quantity > 0) and ((parent.parentId == nil and parent.equipped != false) or consumes == true)"
       },
-      "traitSpells": {
+      "temp.traitSpells": {
         "attribute": "data.species.traits.spells",
         "parents": true,
         "map": {
@@ -335,7 +298,7 @@
         },
         "filter": "minLevel == nil or minLevel <= $data.level"
       },
-      "featSpells": {
+      "temp.featSpells": {
         "attribute": "data.feats.spells",
         "parents": true,
         "map": {
@@ -345,7 +308,7 @@
         },
         "filter": "minLevel == nil or minLevel <= $data.level"
       },
-      "traitOptionSpells": {
+      "temp.traitOptionSpells": {
         "attribute": "data.species.traits.options.spells",
         "parents": true,
         "map": {
@@ -358,7 +321,7 @@
       // a class feature's (Favored Enemy's Hunter's Mark, a Mystic Arcanum picked) and its chosen
       // option's, once the class has reached the feature: cast with the class's ability, its
       // minLevel and its uses by level going by the class level (classLevel)
-      "classFeatureSpells": {
+      "temp.classFeatureSpells": {
         "attribute": "data.classes.features.spells",
         "parents": true,
         "map": {
@@ -369,7 +332,7 @@
         },
         "filter": "(parent.level == nil or parent.level <= parent.parent.level or (parent.parent.level == nil and parent.level <= 1)) and (minLevel == nil or minLevel <= parent.parent.level)"
       },
-      "classFeatureOptionSpells": {
+      "temp.classFeatureOptionSpells": {
         "attribute": "data.classes.features.options.spells",
         "parents": true,
         "map": {
@@ -378,9 +341,9 @@
           "classLevel": "#{{self.parent.parent.parent.level|default: 1}}",
           "ability": "{% if self.ability %}{{self.ability}}{% else %}{{self.parent.parent.parent.spellcastingAbility}}{% endif %}"
         },
-        "filter": "parent.chosen == true and (parent.parent.level == nil or parent.parent.level <= parent.parent.parent.level) and (minLevel == nil or minLevel <= parent.parent.parent.level)"
+        "filter": "parent.chosen == true and (parent.parent.level == nil or parent.parent.level <= parent.parent.parent.level or (parent.parent.parent.level == nil and parent.parent.level <= 1)) and (minLevel == nil or minLevel <= parent.parent.parent.level)"
       },
-      "featOptionSpells": {
+      "temp.featOptionSpells": {
         "attribute": "data.feats.options.spells",
         "parents": true,
         "map": {
@@ -394,13 +357,13 @@
     {
       "grantedSpells": {
         "merge": [
-          "itemSpells",
-          "traitSpells",
-          "traitOptionSpells",
-          "featSpells",
-          "featOptionSpells",
-          "classFeatureSpells",
-          "classFeatureOptionSpells",
+          "temp.itemSpells",
+          "temp.traitSpells",
+          "temp.traitOptionSpells",
+          "temp.featSpells",
+          "temp.featOptionSpells",
+          "temp.classFeatureSpells",
+          "temp.classFeatureOptionSpells",
         ]
       }
     },
@@ -417,7 +380,7 @@
           "saveDC": "#{% if self.saveDC %}{{self.saveDC}}{% elif self.ability %}8 + {{data.abilities[self.ability].modifier|default: 0}} + {{data.proficiencyBonus|default: 2}} + {{data.spellDCBonus|default: 0}}{% elif spellCasters.first %}{{spellCasters.first.spellDC}}{% else %}8 + {{data.proficiencyBonus|default: 2}} + {{data.spellDCBonus|default: 0}}{% endif %}",
           "attackBonus": "#{% if self.attackBonus %}{{self.attackBonus}}{% elif self.ability %}{{data.abilities[self.ability].modifier|default: 0}} + {{data.proficiencyBonus|default: 2}} + {{data.spellAttackBonus|default: 0}}{% elif spellCasters.first %}{{spellCasters.first.spellAttack}}{% else %}{{data.proficiencyBonus|default: 2}} + {{data.spellAttackBonus|default: 0}}{% endif %}",
           "abilityModifier": "#{% if self.ability %}{{data.abilities[self.ability].modifier|default: 0}}{% elif spellCasters.first %}{{spellCasters.first.abilityModifier|default: 0}}{% else %}0{% endif %}",
-          "limitedUse.maxUses": "{% if self.limitedUse.maxUsesByLevel %}#max(0, 0{% for step in self.limitedUse.maxUsesByLevel %}{% if self.classLevel %}{% if step.level <= self.classLevel %}, {{step.uses|default: 0}}{% endif %}{% elif step.level <= data.level %}, {{step.uses|default: 0}}{% endif %}{% endfor %}){% elif self.limitedUse.maxUses %}{% set stored %}{{self.limitedUse.maxUses}}{% endset %}{% set uses %}{% for part in stored|split:'@classLevel' %}{{part}}{% if not forloop.last %}{% if self.classLevel %}{{self.classLevel}}{% else %}{{data.level|default: 1}}{% endif %}{% endif %}{% endfor %}{% endset %}#{{uses|formula}}{% endif %}"
+          "limitedUse.maxUses": "{% include 'limited-uses.md' %}"
         }
       }
     },
@@ -429,25 +392,16 @@
     // table counts by its multiclass key alone. Pact Magic is apart: a pact class's row holds one
     // slot level and its count. What the form stores replaces the worked-out values, level by level, 0 included
     {
-      "slotCasters": {
+      "temp.slotCasters": {
         "attribute": "data.classes",
         "filter": "(castSpells == true or (castSpells == nil and spellcastingAbility != nil)) and spellcastingMulticlass != 'pact'",
         "map": {
           "hasTable": "{% if self.spellcastingLevels %}yes{% endif %}",
           "rowTotal": "#0{% for row in self.spellcastingLevels %}{% if forloop.counter == self.level %}{% for key, value in row.spellSlots %} + {{value|default: 0}}{% endfor %}{% endif %}{% endfor %}",
-          "row1": "#0{% for row in self.spellcastingLevels %}{% if forloop.counter == self.level %} + {{row.spellSlots.1|default: 0}}{% endif %}{% endfor %}",
-          "row2": "#0{% for row in self.spellcastingLevels %}{% if forloop.counter == self.level %} + {{row.spellSlots.2|default: 0}}{% endif %}{% endfor %}",
-          "row3": "#0{% for row in self.spellcastingLevels %}{% if forloop.counter == self.level %} + {{row.spellSlots.3|default: 0}}{% endif %}{% endfor %}",
-          "row4": "#0{% for row in self.spellcastingLevels %}{% if forloop.counter == self.level %} + {{row.spellSlots.4|default: 0}}{% endif %}{% endfor %}",
-          "row5": "#0{% for row in self.spellcastingLevels %}{% if forloop.counter == self.level %} + {{row.spellSlots.5|default: 0}}{% endif %}{% endfor %}",
-          "row6": "#0{% for row in self.spellcastingLevels %}{% if forloop.counter == self.level %} + {{row.spellSlots.6|default: 0}}{% endif %}{% endfor %}",
-          "row7": "#0{% for row in self.spellcastingLevels %}{% if forloop.counter == self.level %} + {{row.spellSlots.7|default: 0}}{% endif %}{% endfor %}",
-          "row8": "#0{% for row in self.spellcastingLevels %}{% if forloop.counter == self.level %} + {{row.spellSlots.8|default: 0}}{% endif %}{% endfor %}",
-          "row9": "#0{% for row in self.spellcastingLevels %}{% if forloop.counter == self.level %} + {{row.spellSlots.9|default: 0}}{% endif %}{% endfor %}",
           "multiclassLevel": "#{% if self.spellcastingMulticlass == 'full' %}{{self.level|default: 1}}{% elif self.spellcastingMulticlass == 'half' %}floor({{self.level|default: 1}} / 2){% elif self.spellcastingMulticlass == 'halfUp' %}floor(({{self.level|default: 1}} + 1) / 2){% elif self.spellcastingMulticlass == 'third' %}floor({{self.level|default: 1}} / 3){% else %}0{% endif %}"
         }
       },
-      "pactCasters": {
+      "temp.pactCasters": {
         "attribute": "data.classes",
         "filter": "(castSpells == true or (castSpells == nil and spellcastingAbility != nil)) and spellcastingMulticlass == 'pact'",
         "map": {
@@ -459,36 +413,30 @@
     {
       // the classes that have slots at their level (a 2014 Paladin has none at level 1), those of
       // them with a table of their own, and the level the multiclass table is read at
-      "spellSlotTable.casters": "#0{% for caster in slotCasters %} + {% if caster.hasTable %}min(1, {{caster.rowTotal}}){% else %}min(1, {{caster.multiclassLevel}}){% endif %}{% endfor %}",
-      "spellSlotTable.tableCasters": "#0{% for caster in slotCasters %}{% if caster.hasTable %} + min(1, {{caster.rowTotal}}){% endif %}{% endfor %}",
-      "spellSlotTable.level": "#min(20, 0{% for caster in slotCasters %} + {{caster.multiclassLevel}}{% endfor %})",
-      "spellSlotTable.pact": "#0{% for caster in pactCasters %} + {{caster.slots}}{% endfor %}",
-      "spellSlotTable.pactLevel": "#max(0, 0{% for caster in pactCasters %}, {{caster.slotLevel}}{% endfor %})"
+      "spellSlotTable.casters": "#0{% for caster in temp.slotCasters %} + {% if caster.hasTable %}min(1, {{caster.rowTotal}}){% else %}min(1, {{caster.multiclassLevel}}){% endif %}{% endfor %}",
+      "spellSlotTable.tableCasters": "#0{% for caster in temp.slotCasters %}{% if caster.hasTable %} + min(1, {{caster.rowTotal}}){% endif %}{% endfor %}",
+      "spellSlotTable.level": "#min(20, 0{% for caster in temp.slotCasters %} + {{caster.multiclassLevel}}{% endfor %})",
+      "spellSlotTable.pact": "#0{% for caster in temp.pactCasters %} + {{caster.slots}}{% endfor %}",
+      "spellSlotTable.pactLevel": "#max(0, 0{% for caster in temp.pactCasters %}, {{caster.slotLevel}}{% endfor %})"
     },
     {
-      // one caster with a table of its own: its row (the others' rows are empty); else the table,
-      // whose keys are all numbers, so valueMap looks them up by the level as a number (never text)
-      "spellSlotTable.1": "#{% if spellSlotTable.casters == 1 and spellSlotTable.tableCasters == 1 %}0{% for caster in slotCasters %} + {{caster.row1}}{% endfor %}{% elif spellSlotTable.casters > 0 %}{{spellSlotTable.level|valueMap: 'MulticlassSpellSlots1'|default: 0}}{% else %}0{% endif %}",
-      "spellSlotTable.2": "#{% if spellSlotTable.casters == 1 and spellSlotTable.tableCasters == 1 %}0{% for caster in slotCasters %} + {{caster.row2}}{% endfor %}{% elif spellSlotTable.casters > 0 %}{{spellSlotTable.level|valueMap: 'MulticlassSpellSlots2'|default: 0}}{% else %}0{% endif %}",
-      "spellSlotTable.3": "#{% if spellSlotTable.casters == 1 and spellSlotTable.tableCasters == 1 %}0{% for caster in slotCasters %} + {{caster.row3}}{% endfor %}{% elif spellSlotTable.casters > 0 %}{{spellSlotTable.level|valueMap: 'MulticlassSpellSlots3'|default: 0}}{% else %}0{% endif %}",
-      "spellSlotTable.4": "#{% if spellSlotTable.casters == 1 and spellSlotTable.tableCasters == 1 %}0{% for caster in slotCasters %} + {{caster.row4}}{% endfor %}{% elif spellSlotTable.casters > 0 %}{{spellSlotTable.level|valueMap: 'MulticlassSpellSlots4'|default: 0}}{% else %}0{% endif %}",
-      "spellSlotTable.5": "#{% if spellSlotTable.casters == 1 and spellSlotTable.tableCasters == 1 %}0{% for caster in slotCasters %} + {{caster.row5}}{% endfor %}{% elif spellSlotTable.casters > 0 %}{{spellSlotTable.level|valueMap: 'MulticlassSpellSlots5'|default: 0}}{% else %}0{% endif %}",
-      "spellSlotTable.6": "#{% if spellSlotTable.casters == 1 and spellSlotTable.tableCasters == 1 %}0{% for caster in slotCasters %} + {{caster.row6}}{% endfor %}{% elif spellSlotTable.casters > 0 %}{{spellSlotTable.level|valueMap: 'MulticlassSpellSlots6'|default: 0}}{% else %}0{% endif %}",
-      "spellSlotTable.7": "#{% if spellSlotTable.casters == 1 and spellSlotTable.tableCasters == 1 %}0{% for caster in slotCasters %} + {{caster.row7}}{% endfor %}{% elif spellSlotTable.casters > 0 %}{{spellSlotTable.level|valueMap: 'MulticlassSpellSlots7'|default: 0}}{% else %}0{% endif %}",
-      "spellSlotTable.8": "#{% if spellSlotTable.casters == 1 and spellSlotTable.tableCasters == 1 %}0{% for caster in slotCasters %} + {{caster.row8}}{% endfor %}{% elif spellSlotTable.casters > 0 %}{{spellSlotTable.level|valueMap: 'MulticlassSpellSlots8'|default: 0}}{% else %}0{% endif %}",
-      "spellSlotTable.9": "#{% if spellSlotTable.casters == 1 and spellSlotTable.tableCasters == 1 %}0{% for caster in slotCasters %} + {{caster.row9}}{% endfor %}{% elif spellSlotTable.casters > 0 %}{{spellSlotTable.level|valueMap: 'MulticlassSpellSlots9'|default: 0}}{% else %}0{% endif %}"
+      // each slot level's worked-out number (worked: the sheet's placeholder). One caster with a
+      // table of its own: its row (the others' rows are empty); else the multiclass table, whose
+      // keys are all numbers, so valueMap looks them up by the level as a number (never text)
+      "data.spellSlots": {
+        "attribute": "data.spellSlots",
+        "attributeType": "SlotLevel",
+        "map": {
+          "worked": "#0{% if spellSlotTable.casters == 1 and spellSlotTable.tableCasters == 1 %}{% for caster in temp.slotCasters %}{% for row in caster.spellcastingLevels %}{% if forloop.counter == caster.level %} + {{row.spellSlots[self.key]|default: 0}}{% endif %}{% endfor %}{% endfor %}{% elif spellSlotTable.casters > 0 %}{% set table %}MulticlassSpellSlots{{self.key}}{% endset %} + {{spellSlotTable.level|valueMap: table|default: 0}}{% endif %}"
+        }
+      }
     },
     {
       // the slots the classes give
-      "data.spellSlots.1.available": "#{{spellSlotTable.1}}",
-      "data.spellSlots.2.available": "#{{spellSlotTable.2}}",
-      "data.spellSlots.3.available": "#{{spellSlotTable.3}}",
-      "data.spellSlots.4.available": "#{{spellSlotTable.4}}",
-      "data.spellSlots.5.available": "#{{spellSlotTable.5}}",
-      "data.spellSlots.6.available": "#{{spellSlotTable.6}}",
-      "data.spellSlots.7.available": "#{{spellSlotTable.7}}",
-      "data.spellSlots.8.available": "#{{spellSlotTable.8}}",
-      "data.spellSlots.9.available": "#{{spellSlotTable.9}}",
+      "data.spellSlots": {
+        "attribute": "data.spellSlots",
+        "map": { "available": "#{{self.value.worked}}" }
+      },
       "data.pactMagic.available": "#{{spellSlotTable.pact}}",
       "data.pactMagic.level": "#{{spellSlotTable.pactLevel}}"
     },
@@ -499,15 +447,10 @@
         "data.spellSlots.",
         "data.pactMagic."
       ],
-      "data.spellSlots.1.available": "#{{overrides.spellSlots.1.available|default: data.spellSlots.1.available}}",
-      "data.spellSlots.2.available": "#{{overrides.spellSlots.2.available|default: data.spellSlots.2.available}}",
-      "data.spellSlots.3.available": "#{{overrides.spellSlots.3.available|default: data.spellSlots.3.available}}",
-      "data.spellSlots.4.available": "#{{overrides.spellSlots.4.available|default: data.spellSlots.4.available}}",
-      "data.spellSlots.5.available": "#{{overrides.spellSlots.5.available|default: data.spellSlots.5.available}}",
-      "data.spellSlots.6.available": "#{{overrides.spellSlots.6.available|default: data.spellSlots.6.available}}",
-      "data.spellSlots.7.available": "#{{overrides.spellSlots.7.available|default: data.spellSlots.7.available}}",
-      "data.spellSlots.8.available": "#{{overrides.spellSlots.8.available|default: data.spellSlots.8.available}}",
-      "data.spellSlots.9.available": "#{{overrides.spellSlots.9.available|default: data.spellSlots.9.available}}",
+      "data.spellSlots": {
+        "attribute": "data.spellSlots",
+        "map": { "available": "#{{overrides.spellSlots[self.key].available|default: self.value.available}}" }
+      },
       "data.pactMagic.available": "#{{overrides.pactMagic.available|default: data.pactMagic.available}}",
       "data.pactMagic.level": "#{{overrides.pactMagic.level|default: data.pactMagic.level}}"
     },
@@ -538,7 +481,7 @@
         "r/^data\\.hideUnarmedStrike$"
       ],
       // the overridden unarmored AC
-      "data.unarmoredAC": "#{% if overrides.unarmoredAC != nil %}{{overrides.unarmoredAC}}{% else %}{{data.unarmoredAC}}{% endif %}"
+      "data.unarmoredAC": "#{{overrides.unarmoredAC|default: data.unarmoredAC}}"
     },
     // ITEMS
     {
@@ -558,7 +501,7 @@
       },
       // equipped weapons whose attack is listed (hideAttack: the weapon's attack is one of its own
       // actions, or it's never attacked with; its modifiers still count while it's equipped)
-      "activeWeapons": {
+      "temp.activeWeapons": {
         "attribute": "data.items",
         "filter": "parentId == nil and equipped == true and (hideAttack == nil or hideAttack == false) and (type == 'weapon' or type == 'meleeWeapon' or type == 'rangedWeapon')",
       },
@@ -597,10 +540,6 @@
         "transform": "items"
       },
     },
-    // COIN WEIGHT
-    {
-      "data.items.weight": "#{{data.items.weight}} + ({{data.currency.total}} * 0.02)"
-    },
     // ARMOR
     {
       // a magic armor's and shield's own bonus, counted once attuned when it needs attunement
@@ -616,15 +555,13 @@
       "modifiers": [
         "r/^data\\.ac$"
       ],
-    },
-    {
       // the overridden AC
-      "data.ac": "#{% if overrides.ac != nil %}{{overrides.ac|integer}}{% else %}{{data.ac}}{% endif %}"
+      "data.ac": "#{{overrides.ac|default: data.ac|integer}}"
     },
     // ACTIONS
     {
-      "weaponActions": {
-        "attribute": "activeWeapons",
+      "temp.weaponActions": {
+        "attribute": "temp.activeWeapons",
         "map": {
           // the weapon's own magic bonus (a +1 weapon's), once attuned when it needs attunement
           // with the global bonus of its kind (data.rangedAttackBonus, data.meleeDamageBonus…)
@@ -657,24 +594,24 @@
       // the Unarmed Strike every character has (2024: damage 1 + Strength, or a Grapple or a
       // Shove), unless hideUnarmedStrike (a Monk's Martial Arts has its own): one object here,
       // turned into a list below so it can be merged
-      "unarmedStrike.strike.hidden": "{% if data.hideUnarmedStrike %}yes{% endif %}",
-      "unarmedStrike.strike.name": "{{'Character.UnarmedStrike'|l}}",
-      "unarmedStrike.strike.attackType": "melee",
-      "unarmedStrike.strike.ability": "str",
-      "unarmedStrike.strike.weaponAttackBonus": "#{{data.meleeAttackBonus|default: 0}}",
-      "unarmedStrike.strike.weaponDamageBonus": "#{{data.meleeDamageBonus|default: 0}}",
-      "unarmedStrike.strike.attack": "@abilityModifier + @proficiency + @weaponAttackBonus",
-      "unarmedStrike.strike.damage": "1 + @abilityModifier + @weaponDamageBonus",
-      "unarmedStrike.strike.damageType": "bludgeoning",
-      "unarmedStrike.strike.activation.time": "#1",
-      "unarmedStrike.strike.activation.unit": "action",
-      "unarmedStrike.strike.range": "5",
-      "unarmedStrike.strike.weapon": "#1",
-      "unarmedStrike.strike.descr": "{% set dc %}{% eval %}8 + {{data.abilities.str.modifier|default: 0}} + {{data.proficiencyBonus|default: 2}}{% endeval %}{% endset %}{% for part in 'Character.UnarmedStrikeText'|l|split:'@dc' %}{{part}}{% if not forloop.last %}{{dc}}{% endif %}{% endfor %}"
+      "temp.unarmedStrike.strike.hidden": "{% if data.hideUnarmedStrike %}yes{% endif %}",
+      "temp.unarmedStrike.strike.name": "{{'Character.UnarmedStrike'|l}}",
+      "temp.unarmedStrike.strike.attackType": "melee",
+      "temp.unarmedStrike.strike.ability": "str",
+      "temp.unarmedStrike.strike.weaponAttackBonus": "#{{data.meleeAttackBonus|default: 0}}",
+      "temp.unarmedStrike.strike.weaponDamageBonus": "#{{data.meleeDamageBonus|default: 0}}",
+      "temp.unarmedStrike.strike.attack": "@abilityModifier + @proficiency + @weaponAttackBonus",
+      "temp.unarmedStrike.strike.damage": "1 + @abilityModifier + @weaponDamageBonus",
+      "temp.unarmedStrike.strike.damageType": "bludgeoning",
+      "temp.unarmedStrike.strike.activation.time": "#1",
+      "temp.unarmedStrike.strike.activation.unit": "action",
+      "temp.unarmedStrike.strike.range": "5",
+      "temp.unarmedStrike.strike.weapon": "#1",
+      "temp.unarmedStrike.strike.descr": "{% set dc %}{% eval %}8 + {{data.abilities.str.modifier|default: 0}} + {{data.proficiencyBonus|default: 2}}{% endeval %}{% endset %}{% for part in 'Character.UnarmedStrikeText'|l|split:'@dc' %}{{part}}{% if not forloop.last %}{{dc}}{% endif %}{% endfor %}"
     },
     {
-      "unarmedActions": {
-        "attribute": "unarmedStrike",
+      "temp.unarmedActions": {
+        "attribute": "temp.unarmedStrike",
         "transform": "array",
         "filter": "hidden == nil"
       }
@@ -682,11 +619,11 @@
     {
       // the actions the character's things grant, each with its source's name and its own path
       // (parents: the app gives each its real path and, for the map and filter, its parent):
-      // items' (itemActions, gathered under the spells above, since data.items is sections by
+      // items' (temp.itemActions, gathered under the spells above, since data.items is sections by
       // now), class features the class has reached,
       // species traits, feats. A class feature's actions also get the class level (@classLevel)
       // and the class's name (className: an action's usesFrom is looked for in its class first)
-      "classFeatureActions": {
+      "temp.classFeatureActions": {
         "attribute": "data.classes.features.actions",
         "parents": true,
         "map": {
@@ -697,7 +634,7 @@
         "filter": "parent.level == nil or parent.level <= parent.parent.level or (parent.parent.level == nil and parent.level <= 1)"
       },
       // the chosen option of a class feature the class has reached (Blessed Strikes: Divine Strike)
-      "classFeatureOptionActions": {
+      "temp.classFeatureOptionActions": {
         "attribute": "data.classes.features.options.actions",
         "parents": true,
         "map": {
@@ -709,26 +646,26 @@
       },
       // a species trait's and a feat's once the character's level reaches the action's minLevel,
       // as their spells (Draconic Flight: 5)
-      "traitActions": {
+      "temp.traitActions": {
         "attribute": "data.species.traits.actions",
         "parents": true,
         "map": { "source": "{{self.parent.name}}" },
         "filter": "minLevel == nil or minLevel <= $data.level"
       },
-      "featActions": {
+      "temp.featActions": {
         "attribute": "data.feats.actions",
         "parents": true,
         "map": { "source": "{{self.parent.name}}" },
         "filter": "minLevel == nil or minLevel <= $data.level"
       },
       // the chosen option's actions (a Goliath's Fire's Burn), named after the trait and the option
-      "traitOptionActions": {
+      "temp.traitOptionActions": {
         "attribute": "data.species.traits.options.actions",
         "parents": true,
         "map": { "source": "{{self.parent.parent.name}} ({{self.parent.name}})" },
         "filter": "parent.chosen == true and (minLevel == nil or minLevel <= $data.level)"
       },
-      "featOptionActions": {
+      "temp.featOptionActions": {
         "attribute": "data.feats.options.actions",
         "parents": true,
         "map": { "source": "{{self.parent.parent.name}} ({{self.parent.name}})" },
@@ -736,15 +673,15 @@
       },
       // the character's own (parents is for lists inside lists: with it, a list of data's own comes
       // back empty)
-      "ownActions": {
+      "temp.ownActions": {
         "attribute": "data.actions"
       },
     },
     {
       // their paths by id where they have one, as parents gives the others. A step of its own: the
       // one above ends by giving each its place as its path, over what a map there says
-      "ownActions": {
-        "attribute": "ownActions",
+      "temp.ownActions": {
+        "attribute": "temp.ownActions",
         "map": { "path": "{% if self.id %}data.actions[{{self.id}}]{% else %}{{self.path}}{% endif %}" }
       }
     },
@@ -752,16 +689,16 @@
       // the weapons' attacks, the granted actions, then the character's own (the form's)
       "data.actions": {
         "merge": [
-          "weaponActions",
-          "unarmedActions",
-          "itemActions",
-          "classFeatureActions",
-          "classFeatureOptionActions",
-          "traitActions",
-          "traitOptionActions",
-          "featActions",
-          "featOptionActions",
-          "ownActions",
+          "temp.weaponActions",
+          "temp.unarmedActions",
+          "temp.itemActions",
+          "temp.classFeatureActions",
+          "temp.classFeatureOptionActions",
+          "temp.traitActions",
+          "temp.traitOptionActions",
+          "temp.featActions",
+          "temp.featOptionActions",
+          "temp.ownActions",
         ]
       }
     },
@@ -770,7 +707,6 @@
         "attribute": "data.actions",
         "map": {
           "proficiency": "#{{data.proficiencyBonus}}",
-          "proficiencyHalf": "#floor({{data.proficiencyBonus}} / 2)",
           // the modifier of the action's ability; 0 without one (a lookup by a missing ability is a
           // template error)
           "abilityModifier": "#{% if self.ability %}{{data.abilities[self.ability].modifier|default: 0}}{% else %}0{% endif %}",
@@ -783,7 +719,7 @@
           // @scale: the last step of scaleByLevel reached, by the same level as the uses below
           // (Divine Spark's @{scale}d8); steps are taken to grow, so the largest value reached
           "scale": "{% if self.scaleByLevel %}#max(0, 0{% for step in self.scaleByLevel %}{% if self.classLevel %}{% if step.level <= self.classLevel %}, {{step.value|default: 0}}{% endif %}{% elif step.level <= data.level %}, {{step.value|default: 0}}{% endif %}{% endfor %}){% endif %}",
-          "limitedUse.maxUses": "{% if self.limitedUse.maxUsesByLevel %}#max(0, 0{% for step in self.limitedUse.maxUsesByLevel %}{% if self.classLevel %}{% if step.level <= self.classLevel %}, {{step.uses|default: 0}}{% endif %}{% elif step.level <= data.level %}, {{step.uses|default: 0}}{% endif %}{% endfor %}){% elif self.limitedUse.maxUses %}{% set stored %}{{self.limitedUse.maxUses}}{% endset %}{% set uses %}{% for part in stored|split:'@classLevel' %}{{part}}{% if not forloop.last %}{% if self.classLevel %}{{self.classLevel}}{% else %}{{data.level|default: 1}}{% endif %}{% endif %}{% endfor %}{% endset %}#{{uses|formula}}{% endif %}",
+          "limitedUse.maxUses": "{% include 'limited-uses.md' %}",
         }
       }
     },
@@ -818,7 +754,7 @@
     {
       // with the uses a formula gives (a spell's own uses, as a granted spell's) and its duration
       // as the spell page and the forms phrase it (spell-duration.md)
-      "sheet.spells": { "attribute": "data.spells", "html": ["descr"], "map": { "limitedUse.maxUses": "{% if self.limitedUse.maxUses %}{% set stored %}{{self.limitedUse.maxUses}}{% endset %}{% set uses %}{% for part in stored|split:'@classLevel' %}{{part}}{% if not forloop.last %}{{data.level|default: 1}}{% endif %}{% endfor %}{% endset %}#{{uses|formula}}{% endif %}", "durationText": "{% include 'spell-duration.md' self %}" } },
+      "sheet.spells": { "attribute": "data.spells", "html": ["descr"], "map": { "limitedUse.maxUses": "{% include 'limited-uses.md' %}", "durationText": "{% include 'spell-duration.md' self %}" } },
       // the class's hit die, as its copy holds it
       "sheet.classes": { "attribute": "data.classes", "map": { "hitDie": "#{{self.hd|default: 8}}", "features": null } },
       // every class's features in one list, class by class: the sheet splits it by the counts
@@ -833,39 +769,14 @@
       "data.background.entries": { "attribute": "data.background.entries", "map": { "textHTML": "{{self.text|md}}" } },
       "data.feats": { "attribute": "data.feats", "map": { "descrHTML": "{{self.descr|md}}" } },
       "data.actions": { "attribute": "data.actions", "map": { "descrHTML": "{{self.descr|md}}" } },
-      "data.backgroundHTML": "{{data.background.descr|md}}",
-      "notesHTML": "{{notes|md}}"
+      "data.backgroundHTML": "{{data.background.descr|md}}"
     },
-    // CLEANUP
+    // CLEANUP: temp holds the lists worked out on the way; the sheet and the card read data.actions,
+    // grantedSpells and data.spellbook instead
     {
+      "temp": {},
       "overrides": {},
-      "activeWeapons": {},
-      // "activeArmor": {},
-      // "activeShield": {},
-      "weaponActions": {},
-      "unarmedStrike": {},
-      "unarmedActions": {},
-      "itemActions": {},
-      "classFeatureActions": {},
-      "classFeatureOptionActions": {},
-      "traitActions": {},
-      "traitOptionActions": {},
-      "featActions": {},
-      "featOptionActions": {},
-      "ownActions": {},
-      "itemSpells": {},
-      "traitSpells": {},
-      "traitOptionSpells": {},
-      "featSpells": {},
-      "featOptionSpells": {},
-      "classFeatureSpells": {},
-      "classFeatureOptionSpells": {},
-      "slotCasters": {},
-      "pactCasters": {},
-      "data.spells": {},
-      // "data.items": {},
-      // "data.actions": {},
-      // "data.spellbook": {},
+      "data.spells": {}
     }
   ],
 }

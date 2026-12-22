@@ -338,6 +338,11 @@
     "proficient": "ProficiencyLevel.Proficient",
     "expertise": "ProficiencyLevel.Expertise"
   },
+  "ProficiencyMultiplier": {
+    "half": 0.5,
+    "proficient": 1,
+    "expertise": 2
+  },
   "ProficiencyLevelIcon": {
     "half": "circle.righthalf.filled",
     "proficient": "circle.fill",
@@ -512,6 +517,18 @@
     "halfUp": "SpellcastingMulticlass.HalfUp",
     "third": "SpellcastingMulticlass.Third",
     "pact": "SpellcastingMulticlass.Pact"
+  },
+  // the levels a spell slot can have, which the transform fills data.spellSlots with
+  "SlotLevel": {
+    "1": "SpellLevel.1st-Level",
+    "2": "SpellLevel.2nd-Level",
+    "3": "SpellLevel.3rd-Level",
+    "4": "SpellLevel.4th-Level",
+    "5": "SpellLevel.5th-Level",
+    "6": "SpellLevel.6th-Level",
+    "7": "SpellLevel.7th-Level",
+    "8": "SpellLevel.8th-Level",
+    "9": "SpellLevel.9th-Level"
   },
   // the Multiclass Spellcaster table, one type per slot level, by the caster level the
   // transform works out (views/transforms/character.json, SPELL SLOTS); levels without a slot

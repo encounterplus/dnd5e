@@ -1869,6 +1869,12 @@ main:is(#class, #subclass) {
 
 /* ---- 11.4 Pips ---- */
 
+/* a tick shows whole at once: Pico fades the fill over 0.2s but not the mark, and in the app the
+   fade stops half way while the app works the change out */
+#character.sheet input[type="checkbox"] {
+  transition: none;
+}
+
 /* checkboxes in a row: spell slots, death saves, exhaustion, uses */
 #character.sheet .pips {
   display: inline-flex;

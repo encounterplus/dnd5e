@@ -88,7 +88,11 @@
 
   // the slots: how many from the view (the transform works them out from the classes, a number
   // the form stores replaces one), how many are spent from the model, which the pips write
-  const worked = $derived<Record<string, number>>((snapshot.view.spellSlotTable as any) ?? {})
+  const worked = $derived.by<Record<string, number>>(() => {
+    const slots = (snapshot.view.data as any)?.spellSlots ?? {}
+    const table = (snapshot.view.spellSlotTable as any) ?? {}
+    return { ...Object.fromEntries(levels.map((level) => [level, slots[level]?.worked])), pact: table.pact, pactLevel: table.pactLevel }
+  })
   const slotData = $derived.by(() => {
     const view = snapshot.view.data as any
     const spellSlots: Record<string, { available: number, used: number }> = {}
