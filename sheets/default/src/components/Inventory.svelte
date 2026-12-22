@@ -137,7 +137,7 @@
       <thead>
         <tr>
           {#if !inContainer}
-            <th class="narrow" title={t('Character.Equipped')}>{t('Character.EquippedShort')}</th>
+            <th class="check" title={t('Character.Equipped')}>{t('Character.EquippedShort')}</th>
           {/if}
           <th>{t('Common.Name')}</th>
           <th class="narrow">{t('Character.QuantityShort')}</th>
@@ -157,7 +157,7 @@
         <tbody class:editing>
           <tr class:equipped={!inContainer && item.equipped} class:open>
             {#if !inContainer}
-              <td class="narrow">
+              <td class="check">
                 <input type="checkbox" aria-label={t('Character.Equipped')} use:EP.field={{ store: character, path: `${entry.path}.equipped` }}>
               </td>
             {/if}

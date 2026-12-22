@@ -312,7 +312,7 @@
       <table class="spells">
         <thead>
           <tr>
-            <th class="narrow" title={t('Character.Prepared')}>{t('Character.PreparedShort')}</th>
+            <th class="check" title={t('Character.Prepared')}>{t('Character.PreparedShort')}</th>
             <th>{t('Common.Name')}</th>
             <th>{t('Common.Time')}</th>
             <th>{t('Common.Range')}</th>
@@ -334,7 +334,7 @@
             {@const base = ownEffect(spell)}
             <tbody class:odd={row % 2 === 0}>
               <tr class:open>
-                <td class="narrow">
+                <td class="check">
                   {#if !level}
                     <!-- cantrips are always ready -->
                   {:else if spell.alwaysPrepared}

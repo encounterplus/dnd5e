@@ -956,6 +956,31 @@
     text-align: center;
   }
 
+  /* Equipped and Prepared: one width for both, whatever the heading and the other columns. The box
+     is centred between the row's edge and the name: 0.9rem on both sides, the right one with the
+     name cell's 0.4rem. The box fills the cell, so a crowded table on a phone can't squeeze it */
+  .check {
+    width: 2.8rem;
+    padding-inline: 0.9rem 0.5rem;
+    white-space: nowrap;
+    text-align: center;
+
+    input[type="checkbox"] {
+      margin-inline: 0;
+    }
+  }
+
+  /* centred over the box; it may run to the cell's edge, so it never widens the column */
+  th.check {
+    padding-inline: 0.4rem 0;
+  }
+
+  /* always prepared: a dot in place of the box, as wide */
+  .check .always {
+    display: inline-block;
+    width: 1.4rem;
+  }
+
   /* a row's details under it, without a rule between */
   tr.detail td {
     padding-top: 0;
