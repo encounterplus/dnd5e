@@ -2,17 +2,18 @@
    views/transforms/character.json: ability, value, modifier, checkBonus, savingThrow), as the
    2024 sheet's: the name, the modifier over the score (the check rolls checkBonus, which adds the
    bonus to every ability check), then the saving throw and the ability's skills, each
-   with its proficiency mark (none, half, proficient, expertise) #}
+   with its proficiency mark (none, half, proficient, expertise); testDice: the dice every save or
+   check adds (Bless, Guidance) #}
 <section class="ability-box">
-  <h4><a href="/roll/d20{{checkBonus|default: 0|signed}}/{{ability|map: 'Ability'}}/check">{{ability|map: 'Ability'}}</a></h4>
+  <h4><a href="/roll/d20{{checkBonus|default: 0|signed}}{{testDice.check}}/{{ability|map: 'Ability'}}/check">{{ability|map: 'Ability'}}</a></h4>
   <div class="score">
-    <a class="modifier" href="/roll/d20{{checkBonus|default: 0|signed}}/{{ability|map: 'Ability'}}/check">{{modifier|default: 0|signed}}</a>
+    <a class="modifier" href="/roll/d20{{checkBonus|default: 0|signed}}{{testDice.check}}/{{ability|map: 'Ability'}}/check">{{modifier|default: 0|signed}}</a>
     <span class="value">{{value|default: 8}}</span>
   </div>
   <ul class="checks">
-    <li class="save {{savingThrow.proficiency}}"><i class="mark"></i><a href="/roll/d20{{savingThrow.bonus|default: 0|signed}}/{{ability|map: 'Ability'}}/save">{{savingThrow.bonus|default: 0|signed}}</a> {{'Character.SavingThrow'|l}}</li>
+    <li class="save {{savingThrow.proficiency}}"><i class="mark"></i><a href="/roll/d20{{savingThrow.bonus|default: 0|signed}}{{testDice.save}}/{{ability|map: 'Ability'}}/save">{{savingThrow.bonus|default: 0|signed}}{{testDice.save}}</a> {{'Character.SavingThrow'|l}}</li>
     {% for key, skill in data.skills %}{% if skill.ability == ability %}
-    <li class="{{skill.proficiency}}"><i class="mark"></i><a href="/roll/d20{{skill.bonus|default: 0|signed}}/{{key|map: 'Skill'}}/check">{{skill.bonus|default: 0|signed}}</a> {{key|map: 'Skill'}}</li>
+    <li class="{{skill.proficiency}}"><i class="mark"></i><a href="/roll/d20{{skill.bonus|default: 0|signed}}{{testDice.check}}/{{key|map: 'Skill'}}/check">{{skill.bonus|default: 0|signed}}{{testDice.check}}</a> {{key|map: 'Skill'}}</li>
     {% endif %}{% endfor %}
   </ul>
 </section>

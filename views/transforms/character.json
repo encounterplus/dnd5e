@@ -47,6 +47,37 @@
       "overrides": { "attribute": "data" }
     },
     {
+      // the totals that come from modifiers only start at 0: the app adds text to a missing value as
+      // the first entry of a list, so dice added to one (Bless typed as 1d4) would leave every
+      // formula that reads it without a result. To a number it adds numbers only, and skips the text. Text
+      // an override writes is read as 0 by the formulas (integer)
+      "data.savingThrowBonus": "#0",
+      "data.abilityCheckBonus": "#0",
+      "data.hpBonusPerLevel": "#0",
+      "data.hpBonus": "#0",
+      "data.spellAttackBonus": "#0",
+      "data.spellDCBonus": "#0",
+      "data.meleeAttackBonus": "#0",
+      "data.rangedAttackBonus": "#0",
+      "data.meleeDamageBonus": "#0",
+      "data.rangedDamageBonus": "#0"
+    },
+    {
+      // dice added to every roll of a kind, from modifiers only (Bless: add 1d4 to
+      // data.savingThrowDice and data.attackDice; Bane: -1d4; Guidance: data.abilityCheckDice).
+      // Left missing until one adds to them, so they're lists, one entry for each
+      "modifiers": [
+        "r/^data\\.(savingThrow|abilityCheck|attack)Dice$"
+      ]
+    },
+    {
+      // as the rolls add them, "+1d4-1d6", or empty; death saves are saving throws, initiative and
+      // tools ability checks
+      "testDice.save": "{% for dice in data.savingThrowDice %}{% include 'test-dice.md' %}{% endfor %}",
+      "testDice.check": "{% for dice in data.abilityCheckDice %}{% include 'test-dice.md' %}{% endfor %}",
+      "testDice.attack": "{% for dice in data.attackDice %}{% include 'test-dice.md' %}{% endfor %}"
+    },
+    {
       // total level as sum from all classes
       "data.level": {
         "attribute": "data.classes.level",
@@ -117,8 +148,8 @@
       "data.abilities": {
         "attribute": "data.abilities",
         "map": {
-          "checkBonus": "#{{self.value.value|modifier|default: 0}} + {{data.abilityCheckBonus|default: 0}}",
-          "savingThrow.bonus": "#{{self.value.value|modifier|default: 0}} + {{self.value.savingThrow.otherBonus|default: 0}} + {{data.savingThrowBonus|default: 0}} + floor({{data.proficiencyBonus}} * {{self.value.savingThrow.proficiency|valueMap: 'ProficiencyMultiplier'|default: 0}})",
+          "checkBonus": "#{{self.value.value|modifier|default: 0}} + {{data.abilityCheckBonus|integer|default: 0}}",
+          "savingThrow.bonus": "#{{self.value.value|modifier|default: 0}} + {{self.value.savingThrow.otherBonus|default: 0}} + {{data.savingThrowBonus|integer|default: 0}} + floor({{data.proficiencyBonus}} * {{self.value.savingThrow.proficiency|valueMap: 'ProficiencyMultiplier'|default: 0}})",
         }
       },
     },
@@ -143,7 +174,7 @@
       ],
       // Dexterity modifier, the bonus to every ability check and the initiative proficiency, as a
       // skill's (half rounded down)
-      "data.initiativeBonus": "#{{data.abilities.dex.value|modifier|default: 0}} + {{data.abilityCheckBonus|default: 0}} + floor({{data.proficiencyBonus}} * {{data.initiativeProficiency|valueMap: 'ProficiencyMultiplier'|default: 0}})"
+      "data.initiativeBonus": "#{{data.abilities.dex.value|modifier|default: 0}} + {{data.abilityCheckBonus|integer|default: 0}} + floor({{data.proficiencyBonus}} * {{data.initiativeProficiency|valueMap: 'ProficiencyMultiplier'|default: 0}})"
     },
     {
       // flat initiative bonuses, on top of the worked-out one
@@ -175,7 +206,7 @@
       "data.skills": {
         "attribute": "data.skills",
         "map": {
-          "bonus": "#{{self.value.otherBonus|default: 0}} + {{data.abilities[self.value.ability].modifier|default: 0}} + {{data.abilityCheckBonus|default: 0}} + floor({{data.proficiencyBonus}} * {{self.value.proficiency|valueMap: 'ProficiencyMultiplier'|default: 0}})",
+          "bonus": "#{{self.value.otherBonus|default: 0}} + {{data.abilities[self.value.ability].modifier|default: 0}} + {{data.abilityCheckBonus|integer|default: 0}} + floor({{data.proficiencyBonus}} * {{self.value.proficiency|valueMap: 'ProficiencyMultiplier'|default: 0}})",
         }
       },
     },
@@ -202,7 +233,7 @@
         "r/^data\\.hpBonusPerLevel$",
         "r/^data\\.hpBonus$"
       ],
-      "hpAverage": "#max(1, 0{% for class in data.classes %}{% if forloop.first %} + {{class.hd|default: 8}} + ({{class.level|default: 1}} - 1) * ({{class.hd|default: 8}} / 2 + 1){% else %} + {{class.level|default: 1}} * ({{class.hd|default: 8}} / 2 + 1){% endif %}{% endfor %} + {{data.level|default: 1}} * ({{data.abilities.con.modifier|default: 0}} + {{data.hpBonusPerLevel|default: 0}}) + {{data.hpBonus|default: 0}})"
+      "hpAverage": "#max(1, 0{% for class in data.classes %}{% if forloop.first %} + {{class.hd|default: 8}} + ({{class.level|default: 1}} - 1) * ({{class.hd|default: 8}} / 2 + 1){% else %} + {{class.level|default: 1}} * ({{class.hd|default: 8}} / 2 + 1){% endif %}{% endfor %} + {{data.level|default: 1}} * ({{data.abilities.con.modifier|default: 0}} + {{data.hpBonusPerLevel|integer|default: 0}}) + {{data.hpBonus|integer|default: 0}})"
     },
     {
       "data.hp.maximum": "#{{hpAverage}}"
@@ -250,8 +281,8 @@
         "attribute": "data.classes",
         "filter": "castSpells == true or (castSpells == nil and spellcastingAbility != nil)",
         "map": {
-          "spellAttack": "#{{data.abilities[self.spellcastingAbility].modifier|default: 0}} + {{data.proficiencyBonus|default: 0}} + {{data.spellAttackBonus|default: 0}}",
-          "spellDC": "#8 + {{data.abilities[self.spellcastingAbility].modifier|default: 0}} + {{data.proficiencyBonus|default: 0}} + {{data.spellDCBonus|default: 0}}",
+          "spellAttack": "#{{data.abilities[self.spellcastingAbility].modifier|default: 0}} + {{data.proficiencyBonus|default: 0}} + {{data.spellAttackBonus|integer|default: 0}}",
+          "spellDC": "#8 + {{data.abilities[self.spellcastingAbility].modifier|default: 0}} + {{data.proficiencyBonus|default: 0}} + {{data.spellDCBonus|integer|default: 0}}",
           // the spellcasting ability's modifier: spell formulas read it as @abilityModifier
           "abilityModifier": "#{{data.abilities[self.spellcastingAbility].modifier|default: 0}}",
           // the class's features, long texts, are in data.classes: not copied here
@@ -387,8 +418,8 @@
         "html": ["descr"],
         "map": {
           "durationText": "{% include 'spell-duration.md' self %}",
-          "saveDC": "#{% if self.saveDC %}{{self.saveDC}}{% elif self.ability %}8 + {{data.abilities[self.ability].modifier|default: 0}} + {{data.proficiencyBonus|default: 2}} + {{data.spellDCBonus|default: 0}}{% elif spellCasters.first %}{{spellCasters.first.spellDC}}{% else %}8 + {{data.proficiencyBonus|default: 2}} + {{data.spellDCBonus|default: 0}}{% endif %}",
-          "attackBonus": "#{% if self.attackBonus %}{{self.attackBonus}}{% elif self.ability %}{{data.abilities[self.ability].modifier|default: 0}} + {{data.proficiencyBonus|default: 2}} + {{data.spellAttackBonus|default: 0}}{% elif spellCasters.first %}{{spellCasters.first.spellAttack}}{% else %}{{data.proficiencyBonus|default: 2}} + {{data.spellAttackBonus|default: 0}}{% endif %}",
+          "saveDC": "#{% if self.saveDC %}{{self.saveDC}}{% elif self.ability %}8 + {{data.abilities[self.ability].modifier|default: 0}} + {{data.proficiencyBonus|default: 2}} + {{data.spellDCBonus|integer|default: 0}}{% elif spellCasters.first %}{{spellCasters.first.spellDC}}{% else %}8 + {{data.proficiencyBonus|default: 2}} + {{data.spellDCBonus|integer|default: 0}}{% endif %}",
+          "attackBonus": "#{% if self.attackBonus %}{{self.attackBonus}}{% elif self.ability %}{{data.abilities[self.ability].modifier|default: 0}} + {{data.proficiencyBonus|default: 2}} + {{data.spellAttackBonus|integer|default: 0}}{% elif spellCasters.first %}{{spellCasters.first.spellAttack}}{% else %}{{data.proficiencyBonus|default: 2}} + {{data.spellAttackBonus|integer|default: 0}}{% endif %}",
           "abilityModifier": "#{% if self.ability %}{{data.abilities[self.ability].modifier|default: 0}}{% elif spellCasters.first %}{{spellCasters.first.abilityModifier|default: 0}}{% else %}0{% endif %}",
           "limitedUse.maxUses": "{% include 'limited-uses.md' %}"
         }
@@ -548,7 +579,7 @@
       "toolChecks": {
         "attribute": "toolChecks",
         "map": {
-          "bonus": "{% if self.toolAbility %}#{{data.abilities[self.toolAbility].modifier|default: 0}} + {{data.abilityCheckBonus|default: 0}}{% if self.proficient %} + {{data.proficiencyBonus|default: 2}}{% endif %}{% endif %}"
+          "bonus": "{% if self.toolAbility %}#{{data.abilities[self.toolAbility].modifier|default: 0}} + {{data.abilityCheckBonus|integer|default: 0}}{% if self.proficient %} + {{data.proficiencyBonus|default: 2}}{% endif %}{% endif %}"
         }
       }
     },
@@ -584,8 +615,8 @@
         "map": {
           // the weapon's own magic bonus (a +1 weapon's), once attuned when it needs attunement
           // with the global bonus of its kind (data.rangedAttackBonus, data.meleeDamageBonus…)
-          "weaponAttackBonus": "#{% if self.attuned or not self.attunement %}{{self.attackBonus|default: 0}}{% else %}0{% endif %} + {% if self.type == 'rangedWeapon' %}{{data.rangedAttackBonus|default: 0}}{% else %}{{data.meleeAttackBonus|default: 0}}{% endif %}",
-          "weaponDamageBonus": "#{% if self.attuned or not self.attunement %}{{self.damageBonus|default: 0}}{% else %}0{% endif %} + {% if self.type == 'rangedWeapon' %}{{data.rangedDamageBonus|default: 0}}{% else %}{{data.meleeDamageBonus|default: 0}}{% endif %}",
+          "weaponAttackBonus": "#{% if self.attuned or not self.attunement %}{{self.attackBonus|default: 0}}{% else %}0{% endif %} + {% if self.type == 'rangedWeapon' %}{{data.rangedAttackBonus|integer|default: 0}}{% else %}{{data.meleeAttackBonus|integer|default: 0}}{% endif %}",
+          "weaponDamageBonus": "#{% if self.attuned or not self.attunement %}{{self.damageBonus|default: 0}}{% else %}0{% endif %} + {% if self.type == 'rangedWeapon' %}{{data.rangedDamageBonus|integer|default: 0}}{% else %}{{data.meleeDamageBonus|integer|default: 0}}{% endif %}",
           "attackType": "{% if self.type == 'rangedWeapon' %}ranged{% else %}melee{% endif %}",
           "name": "{{self.name}}",
           // the copy's attackAbility (a Monk weapon's Dexterity, Shillelagh's spellcasting ability),
@@ -618,8 +649,8 @@
       "temp.unarmedStrike.strike.name": "{{'Character.UnarmedStrike'|l}}",
       "temp.unarmedStrike.strike.attackType": "melee",
       "temp.unarmedStrike.strike.ability": "str",
-      "temp.unarmedStrike.strike.weaponAttackBonus": "#{{data.meleeAttackBonus|default: 0}}",
-      "temp.unarmedStrike.strike.weaponDamageBonus": "#{{data.meleeDamageBonus|default: 0}}",
+      "temp.unarmedStrike.strike.weaponAttackBonus": "#{{data.meleeAttackBonus|integer|default: 0}}",
+      "temp.unarmedStrike.strike.weaponDamageBonus": "#{{data.meleeDamageBonus|integer|default: 0}}",
       "temp.unarmedStrike.strike.attack": "@abilityModifier + @proficiency + @weaponAttackBonus",
       "temp.unarmedStrike.strike.damage": "1 + @abilityModifier + @weaponDamageBonus",
       "temp.unarmedStrike.strike.damageType": "bludgeoning",

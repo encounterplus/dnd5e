@@ -841,7 +841,7 @@
   "Character.UnarmoredAC": "Unarmored AC",
   "Character.HideUnarmedStrike": "No Unarmed Strike",
   "Character.Bonuses": "Bonuses",
-  "Character.BonusesDetail": "Blessings, curses and other lasting effects.",
+  "Character.BonusesDetail": "Blessings, curses and other lasting effects. For dice on every roll, add 1d4 or -1d4 to data.savingThrowDice, data.abilityCheckDice or data.attackDice.",
   "Character.BonusNotGlobal": "Doesn't count: its scope isn't Global",
   "Character.WeaponsOther": "Other Weapons",
   "Character.LanguagesOther": "Other Languages",

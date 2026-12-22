@@ -812,6 +812,22 @@
   }
 }
 
+/* the dice a roll adds after its bonus (RollLink's dice: Bless's +1d4) */
+#character.sheet a.roll .dice {
+  font-size: 0.75em;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+/* beside the bonus, not under it: only a table's cells put small lines below */
+#character.sheet .track a.roll {
+  white-space: nowrap;
+
+  .dice {
+    display: inline;
+  }
+}
+
 /******** 6. Checks: Saving Throws & Skills ********/
 
 #character.sheet .checks {
@@ -846,6 +862,7 @@
     min-width: 2.2rem;
     font-weight: 700;
     text-align: right;
+    white-space: nowrap;
   }
 
   /* the proficiency mark (default.css, section 10) as a button: no padding or background of its own */

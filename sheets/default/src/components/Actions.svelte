@@ -5,7 +5,7 @@
   import { label, properties, t, tf } from '../lib/labels'
   import { addBlank } from '../lib/library'
   import { chargeCost, consumesItem, rollAttack, useAction, useSelfHealing, type Effect } from '../lib/rolls'
-  import { attackBonus, d20, damageFormula, healingFormula, itemChargesLeft, itemQuantity, otherRoll, poolOf, rollFormula, saveDC, signed, testPenalty, usesLeft } from '../lib/rules'
+  import { attackBonus, d20, damageFormula, healingFormula, itemChargesLeft, itemQuantity, otherRoll, poolOf, rollFormula, saveDC, signed, testDice, testPenalty, usesLeft } from '../lib/rules'
   import { openSection } from '../lib/section.svelte'
   import EditButton from '../lib/EditButton.svelte'
   import HeaderButton from '../lib/HeaderButton.svelte'
@@ -28,6 +28,8 @@
   // what every D20 Test loses to Exhaustion (2024), and the lowest natural roll that is a critical
   // hit with a weapon or an Unarmed Strike (the transform's, from modifiers: Improved Critical 19)
   const penalty = $derived(testPenalty(snapshot))
+  // the dice every attack roll adds (Bless)
+  const dice = $derived(testDice(snapshot, 'attack'))
   const criticalRange = $derived(Number(snapshot.view.data.criticalRange) || 20)
 
   // the pools other actions spend (Channel Divinity, Focus Points, Sorcery Points): Use is on the
@@ -86,7 +88,7 @@
       name: action.name ?? '', attack: attackBonus(action), damage: damageFormula(action), damageType: action.damageType, healing: healingFormula(action), roll: otherRoll(action),
       versatileDamage: rollFormula(action.versatileDamage, action), extraDamage: rollFormula(action.extraDamage, action), extraDamageType: action.extraDamageType,
       dc: action.savingThrow ? saveDC(action) : undefined, saveAbility: action.savingThrow ? action.saveAbility ?? action.ability : undefined,
-      penalty, criticalRange: action.attackType === 'melee' || action.attackType === 'ranged' ? criticalRange : 20
+      penalty, dice, criticalRange: action.attackType === 'melee' || action.attackType === 'ranged' ? criticalRange : 20
     }
   }
 
@@ -193,7 +195,7 @@
               <td>{action.range ? `${action.range} ft.` : '—'}</td>
               <td>
                 {#if bonus !== null}
-                  <RollLink formula={d20(bonus, penalty)} label={action.name} type="attack" run={() => rollAttack(effect)}>{signed(bonus)}</RollLink>
+                  <RollLink formula={d20(bonus, penalty, dice)} label={action.name} type="attack" {dice} run={() => rollAttack(effect)}>{signed(bonus)}</RollLink>
                 {:else if action.savingThrow}
                   {@const against = action.saveAbility ?? action.ability}
                   {t('Character.SaveDC')} {saveDC(action)}{against ? ` ${label('AbilityAbbr', against)}` : ''}

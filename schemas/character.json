@@ -71,8 +71,9 @@
     "unarmoredAC": "integer",
     // no Unarmed Strike among the actions (a Monk's Martial Arts has its own); also set by a
     // modifier (override). The transform's other bonuses (meleeAttackBonus, rangedAttackBonus,
-    // meleeDamageBonus, rangedDamageBonus, criticalRange, hpBonusPerLevel, hpBonus) come from
-    // modifiers only and are never stored
+    // meleeDamageBonus, rangedDamageBonus, criticalRange, hpBonusPerLevel, hpBonus) and
+    // the dice added to rolls (savingThrowDice, abilityCheckDice, attackDice) come from modifiers
+    // only and are never stored
     "hideUnarmedStrike": "boolean",
     "proficiencyBonus": "integer",
     "passivePerception": "integer",

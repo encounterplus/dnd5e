@@ -38,11 +38,28 @@ export function signed(value: number | undefined) {
 
 /**
  * A d20 roll with a bonus, `1d20+3`, less a `penalty` to every D20 Test (Exhaustion's,
- * `testPenalty`): the bonus shown stays as it is, the roll takes the penalty.
+ * `testPenalty`): the bonus shown stays as it is, the roll takes the penalty. `dice` are what every
+ * roll of its kind adds (`testDice`: Bless's `+1d4`).
  */
-export function d20(bonus: number | undefined, penalty = 0) {
+export function d20(bonus: number | undefined, penalty = 0, dice = '') {
   const number = (Number(bonus ?? 0) || 0) - (Number(penalty) || 0)
-  return number ? `1d20${number < 0 ? '-' : '+'}${Math.abs(number)}` : '1d20'
+  return `1d20${number ? `${number < 0 ? '-' : '+'}${Math.abs(number)}` : ''}${dice}`
+}
+
+/**
+ * The dice every save (death saves included), ability check (initiative, skills and tools included)
+ * or attack roll adds, `+1d4` or empty: the transform's testDice, from modifiers of
+ * data.savingThrowDice, abilityCheckDice and attackDice (Bless, Bane, Guidance). Anything but dice
+ * and numbers is left out, so a mistyped one can't stop the roll.
+ */
+export function testDice(snapshot: CharacterSnapshot, kind: 'save' | 'check' | 'attack') {
+  const dice = String((snapshot.view.testDice as Record<string, unknown> | undefined)?.[kind] ?? '')
+  return (dice.match(/[+-][^+-]+/g) ?? []).filter((term) => /^[+-](\d*d)?\d+$/i.test(term)).join('')
+}
+
+/** Dice added to a roll as they're shown after its bonus: `+1d4−1d6`. */
+export function signedDice(dice = '') {
+  return dice.replaceAll('-', '−')
 }
 
 // EXHAUSTION

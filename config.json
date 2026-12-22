@@ -84,8 +84,10 @@
   ],
   "dice": {
     "options": [
-      { "id": "advantage", "label": "Roll.Advantage", "when": { "faces": [20] }, "transform": "advantage" },
-      { "id": "disadvantage", "label": "Roll.Disadvantage", "when": { "faces": [20] }, "transform": "disadvantage" },
+      // faces must hold for every die of the roll, so they allow the dice added to a d20
+      // (1d20 + 3 + 1d4); a roll without a d20 isn't offered them, as they would change nothing
+      { "id": "advantage", "label": "Roll.Advantage", "when": { "faces": [4, 6, 8, 10, 12, 20] }, "transform": "advantage" },
+      { "id": "disadvantage", "label": "Roll.Disadvantage", "when": { "faces": [4, 6, 8, 10, 12, 20] }, "transform": "disadvantage" },
       { "id": "critical", "label": "Roll.Critical", "when": { "faces": [4, 6, 8, 10, 12] }, "transform": "critical" }
     ]
   },

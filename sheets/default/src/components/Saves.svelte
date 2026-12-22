@@ -2,7 +2,7 @@
   import type { Character, CharacterSnapshot } from '../lib/character'
   import { set } from '../lib/change'
   import { label, t, tf } from '../lib/labels'
-  import { abilities, d20, nextProficiency, signed, testPenalty } from '../lib/rules'
+  import { abilities, d20, nextProficiency, signed, testDice, testPenalty } from '../lib/rules'
   import BoxHeader from '../lib/BoxHeader.svelte'
   import RollLink from '../lib/RollLink.svelte'
 
@@ -12,6 +12,8 @@
   const view = $derived(snapshot.view.data)
   // what every D20 Test loses to Exhaustion (2024)
   const penalty = $derived(testPenalty(snapshot))
+  // the dice every save adds (Bless)
+  const dice = $derived(testDice(snapshot, 'save'))
 </script>
 
 <!-- the saving throws: the mark cycles the proficiency, the bonus rolls; the pencil opens
@@ -29,7 +31,7 @@
           title={proficiency ? label('ProficiencyLevel', proficiency) : t('Common.None')}
           onclick={() => set(character, `data.abilities.${key}.savingThrow.proficiency`, nextProficiency(proficiency))}></button>
         <span class="name">{name}</span>
-        <RollLink formula={d20(view.abilities?.[key]?.savingThrow?.bonus, penalty)} label={tf('Character.NameSave', { name })} type="save">{signed(view.abilities?.[key]?.savingThrow?.bonus)}</RollLink>
+        <RollLink formula={d20(view.abilities?.[key]?.savingThrow?.bonus, penalty, dice)} label={tf('Character.NameSave', { name })} type="save" {dice}>{signed(view.abilities?.[key]?.savingThrow?.bonus)}</RollLink>
       </li>
     {/each}
   </ul>

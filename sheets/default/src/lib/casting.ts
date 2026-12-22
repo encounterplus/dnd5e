@@ -121,9 +121,9 @@ export function grantedCastOptions(spell: Record<string, any>, data: CharacterDa
  * What a spell does when cast at `castLevel`: its damage (and its extra part of another type) and
  * healing with their variables filled in (@{cantripDice}, @abilityModifier: the spellcasting
  * ability's) and the dice of each level above the spell's added; the attack bonus for a spell
- * attack, the DC for a save; what the attack roll loses (`penalty`, Exhaustion's).
+ * attack, the DC for a save; what the attack roll loses (`penalty`, Exhaustion's) and the dice it adds (`dice`, Bless's).
  */
-export function spellEffect(spell: Record<string, any>, castLevel: number, values: { attack?: number, dc?: number | string, abilityModifier?: number, cantripDice?: number, penalty?: number }): Effect {
+export function spellEffect(spell: Record<string, any>, castLevel: number, values: { attack?: number, dc?: number | string, abilityModifier?: number, cantripDice?: number, penalty?: number, dice?: string }): Effect {
   const steps = Math.max(0, castLevel - (Number(spell.level ?? 0) || 0))
   const variables = { cantripDice: values.cantripDice ?? 1, abilityModifier: values.abilityModifier ?? 0 }
   return {
@@ -137,7 +137,8 @@ export function spellEffect(spell: Record<string, any>, castLevel: number, value
     extraDamageType: spell.extraDamageType,
     healing: atLevel(rollFormula(spell.healing, variables), spell.higherLevelHealing, steps),
     concentration: spell.durationType === 'concentration',
-    penalty: values.penalty
+    penalty: values.penalty,
+    dice: values.dice
   }
 }
 

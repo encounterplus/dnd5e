@@ -11,7 +11,7 @@ import { rollDice } from './dice'
 import { label, ordinal, t, tf } from './labels'
 import { during, report } from './notice.svelte'
 import { show, type OutcomeAction } from './outcome.svelte'
-import { criticalFormula, d20, deathSave, heal, healingFormula, itemChargesLeft, itemQuantity, naturalD20, signed, usesLeft } from './rules'
+import { criticalFormula, d20, deathSave, heal, healingFormula, itemChargesLeft, itemQuantity, naturalD20, signed, signedDice, usesLeft } from './rules'
 
 /** What an action or a spell does, its formulas filled in: the rolls a card offers. */
 export interface Effect {
@@ -35,6 +35,8 @@ export interface Effect {
   concentration?: boolean
   /** What the attack roll loses (Exhaustion: `testPenalty`). */
   penalty?: number
+  /** The dice the attack roll adds (`testDice`: Bless's `+1d4`). */
+  dice?: string
   /** The lowest natural roll that is a critical hit (Improved Critical: 19); 20 without one. */
   criticalRange?: number
 }
@@ -106,7 +108,7 @@ function effectRolls(effect: Effect, critical = false): OutcomeAction[] {
  * and a natural 1 (a miss) are read; the GM compares any other total.
  */
 export async function rollAttack(effect: Effect) {
-  const rolled = await roll(d20(effect.attack ?? 0, effect.penalty), effect.name, 'attack')
+  const rolled = await roll(d20(effect.attack ?? 0, effect.penalty, effect.dice), effect.name, 'attack')
   if (!rolled) return
   const natural = naturalD20(rolled)
   const critical = natural !== undefined && natural >= Math.min(20, Number(effect.criticalRange) || 20)
@@ -122,17 +124,17 @@ export async function rollAttack(effect: Effect) {
 }
 
 /**
- * Rolls a Death Saving Throw (a d20 less the Exhaustion `penalty`; a roll link's menu can give it
- * advantage), writes the result to the saves and shows the card: a natural 20 regains 1 Hit Point,
+ * Rolls a Death Saving Throw (a d20 less the Exhaustion `penalty`, plus the `dice` every save adds; a
+ * roll link's menu can give it advantage), writes the result to the saves and shows the card: a natural 20 regains 1 Hit Point,
  * three successes are Stable, three failures death. Three of either already: nothing is rolled.
  */
-export async function rollDeathSave(character: Character, penalty = 0) {
+export async function rollDeathSave(character: Character, penalty = 0, dice = '') {
   const saves = character.model.data.deathSaves
   if ((saves?.successes ?? 0) >= 3 || (saves?.failures ?? 0) >= 3) {
     return report(t((saves?.failures ?? 0) >= 3 ? 'Character.DeathSavesDead' : 'Character.DeathSavesStable'))
   }
   const name = t('Character.DeathSavingThrow')
-  const rolled = await roll(d20(0, penalty), name, 'save')
+  const rolled = await roll(d20(0, penalty, dice), name, 'save')
   if (!rolled) return
   const natural = naturalD20(rolled)
   const total = rolled.result ?? 0
@@ -188,7 +190,7 @@ export function showCast(effect: Effect, level: number, ended?: string, ritual =
   }
   const actions: OutcomeAction[] = []
   if (effect.attack !== undefined && effect.attack !== null) {
-    actions.push({ label: tf('Character.AttackButton', { bonus: signed(effect.attack) }), run: () => rollAttack(effect) })
+    actions.push({ label: tf('Character.AttackButton', { bonus: signed(effect.attack) + signedDice(effect.dice) }), run: () => rollAttack(effect) })
   }
   actions.push(...effectRolls(effect))
   show({ title: level ? tf('Character.CastAt', { name: effect.name, level: ordinal(level) }) : effect.name, lines, actions })
@@ -298,7 +300,7 @@ export async function useAction(character: Character, action: Record<string, any
   lines.push(...left)
   const actions: OutcomeAction[] = []
   if (effect.attack !== undefined && effect.attack !== null) {
-    actions.push({ label: tf('Character.AttackButton', { bonus: signed(effect.attack) }), run: () => rollAttack(effect) })
+    actions.push({ label: tf('Character.AttackButton', { bonus: signed(effect.attack) + signedDice(effect.dice) }), run: () => rollAttack(effect) })
   }
   actions.push(...effectRolls(effect))
   show({ title: effect.name, lines, actions })

@@ -8,7 +8,7 @@
   import { openedRows } from '../lib/opened.svelte'
   import { cast, grantedCastOptions, ownCastOptions, spellEffect, type CastOption } from '../lib/casting'
   import { rollAttack, type Effect } from '../lib/rolls'
-  import { d20, itemQuantity, signed, testPenalty } from '../lib/rules'
+  import { d20, itemQuantity, signed, testDice, testPenalty } from '../lib/rules'
   import CastButton from '../lib/CastButton.svelte'
   import EditButton from '../lib/EditButton.svelte'
   import ExpandToggle from '../lib/ExpandToggle.svelte'
@@ -55,6 +55,8 @@
   const cantripDice = $derived(Number(snapshot.view.data.cantripDice ?? 1) || 1)
   // what every D20 Test loses to Exhaustion (2024): spell attack rolls included
   const penalty = $derived(testPenalty(snapshot))
+  // the dice every attack roll adds (Bless)
+  const dice = $derived(testDice(snapshot, 'attack'))
 
   /** The casting class a spell of the character's is cast with: its source, else the first. */
   const casterOf = (spell: any) => casters.find((caster) => caster.name === spell.source) ?? casters[0]
@@ -66,11 +68,11 @@
    */
   function ownEffect(spell: any, level = Number(spell.level ?? 0) || 0): Effect {
     const caster = casterOf(spell)
-    return spellEffect(spell, level, { attack: caster?.spellAttack, dc: caster?.spellDC, abilityModifier: caster?.abilityModifier, cantripDice, penalty })
+    return spellEffect(spell, level, { attack: caster?.spellAttack, dc: caster?.spellDC, abilityModifier: caster?.abilityModifier, cantripDice, penalty, dice })
   }
 
   function grantedEffect(spell: any, level = Number(spell.level ?? 0) || 0): Effect {
-    return spellEffect(spell, level, { attack: spell.attackBonus, dc: spell.saveDC, abilityModifier: spell.abilityModifier, cantripDice, penalty })
+    return spellEffect(spell, level, { attack: spell.attackBonus, dc: spell.saveDC, abilityModifier: spell.abilityModifier, cantripDice, penalty, dice })
   }
 
   /**
@@ -215,7 +217,7 @@
 <!-- a spell's attack roll (its card offers the damage after it) or save DC, at its own level -->
 {#snippet hit(effect: Effect)}
   {#if effect.attack !== null && effect.attack !== undefined}
-    <RollLink formula={d20(effect.attack, penalty)} label={effect.name} type="attack" run={() => rollAttack(effect)}>{signed(effect.attack)}</RollLink>
+    <RollLink formula={d20(effect.attack, penalty, dice)} label={effect.name} type="attack" {dice} run={() => rollAttack(effect)}>{signed(effect.attack)}</RollLink>
   {:else if effect.saveAbility && effect.dc !== undefined && effect.dc !== null}
     {t('Character.SaveDC')} {effect.dc} {label('AbilityAbbr', effect.saveAbility)}
   {:else}—{/if}
@@ -271,7 +273,7 @@
             <tr>
               <td><strong>{caster.name}</strong></td>
               <td>{caster.spellcastingAbility ? label(layout.narrow ? 'AbilityAbbr' : 'Ability', caster.spellcastingAbility) : '—'}</td>
-              <td><RollLink formula={d20(caster.spellAttack, penalty)} label={t('Character.SpellAttack')} type="attack">{signed(caster.spellAttack)}</RollLink></td>
+              <td><RollLink formula={d20(caster.spellAttack, penalty, dice)} label={t('Character.SpellAttack')} type="attack" {dice}>{signed(caster.spellAttack)}</RollLink></td>
               <td><strong>{caster.spellDC ?? 10}</strong></td>
               <!-- how many it has of what its table allows at its level, marked when over -->
               {#if showCantrips}

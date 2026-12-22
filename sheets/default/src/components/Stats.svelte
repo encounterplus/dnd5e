@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Character, CharacterSnapshot } from '../lib/character'
   import { label, t, tf } from '../lib/labels'
-  import { abilities, d20, signed, speedPenalty, testPenalty } from '../lib/rules'
+  import { abilities, d20, signed, speedPenalty, testDice, testPenalty } from '../lib/rules'
   import RollLink from '../lib/RollLink.svelte'
 
   let { character, snapshot }: { character: Character, snapshot: CharacterSnapshot } = $props()
@@ -10,6 +10,8 @@
   const species = $derived(view.species?.name ? view.species : view.race)
   // what every D20 Test loses to Exhaustion (2024), and the Speed it costs
   const penalty = $derived(testPenalty(snapshot))
+  // the dice every ability check adds (Guidance), initiative included
+  const dice = $derived(testDice(snapshot, 'check'))
   const exhausted = $derived(speedPenalty(snapshot))
   // the equipped armor and shield (the transform's), for the hints below: display only
   const armor = $derived(snapshot.view.activeArmor as any)
@@ -41,7 +43,7 @@
       {@const ability = view.abilities?.[key] ?? {}}
       <div class="ability box">
         <span class="label" title={label('Ability', key)}>{label('AbilityAbbr', key)}</span>
-        <span class="modifier"><RollLink formula={d20(ability.checkBonus ?? ability.modifier, penalty)} label={label('Ability', key)} type="check">{signed(ability.modifier)}</RollLink></span>
+        <span class="modifier"><RollLink formula={d20(ability.checkBonus ?? ability.modifier, penalty, dice)} label={label('Ability', key)} type="check">{signed(ability.modifier)}</RollLink></span>
         <span class="score">{ability.value ?? 8}</span>
       </div>
     {/each}
@@ -54,7 +56,7 @@
     </div>
     <div class="stat box">
       <span class="label">{t('Common.Initiative')}</span>
-      <span class="value"><RollLink formula={d20(view.initiativeBonus, penalty)} label={t('Common.Initiative')} type="check">{signed(view.initiativeBonus)}</RollLink></span>
+      <span class="value"><RollLink formula={d20(view.initiativeBonus, penalty, dice)} label={t('Common.Initiative')} type="check" {dice}>{signed(view.initiativeBonus)}</RollLink></span>
     </div>
     <!-- the walking speed, less Exhaustion's and too heavy armor's; the other speeds under it -->
     <div class="stat box speed" class:reduced={exhausted || tooHeavy}>

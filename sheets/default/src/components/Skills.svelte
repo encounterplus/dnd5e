@@ -2,7 +2,7 @@
   import type { Character, CharacterSnapshot } from '../lib/character'
   import { set } from '../lib/change'
   import { label, t, tf } from '../lib/labels'
-  import { d20, nextProficiency, signed, skills, testPenalty } from '../lib/rules'
+  import { d20, nextProficiency, signed, skills, testDice, testPenalty } from '../lib/rules'
   import BoxHeader from '../lib/BoxHeader.svelte'
   import RollLink from '../lib/RollLink.svelte'
 
@@ -12,6 +12,8 @@
   const view = $derived(snapshot.view.data)
   // what every D20 Test loses to Exhaustion (2024)
   const penalty = $derived(testPenalty(snapshot))
+  // the dice every ability check adds (Guidance)
+  const dice = $derived(testDice(snapshot, 'check'))
   // equipped armor that gives Disadvantage on Stealth checks: shown beside the skill, not applied
   const stealthy = $derived(!(snapshot.view.activeArmor as any)?.stealth)
 
@@ -48,7 +50,7 @@
           onclick={() => set(character, `data.skills.${key}.proficiency`, nextProficiency(proficiency))}></button>
         <span class="ability">{label('AbilityAbbr', skill.ability)}</span>
         <span class="name">{name}{#if key === 'stealth' && !stealthy}{' '}<small class="disadvantage" title={t('Character.StealthDisadvantage')}>{t('Character.DisadvantageShort')}</small>{/if}</span>
-        <RollLink formula={d20(skill.bonus, penalty)} label={name} type="check">{signed(skill.bonus)}</RollLink>
+        <RollLink formula={d20(skill.bonus, penalty, dice)} label={name} type="check" {dice}>{signed(skill.bonus)}</RollLink>
       </li>
     {/each}
   </ul>
@@ -71,7 +73,7 @@
           <span class="ability">{tool.toolAbility ? label('AbilityAbbr', tool.toolAbility) : '—'}</span>
           <span class="name">{name}</span>
           {#if tool.toolAbility}
-            <RollLink formula={d20(tool.bonus, penalty)} label={name} type="check">{signed(tool.bonus)}</RollLink>
+            <RollLink formula={d20(tool.bonus, penalty, dice)} label={name} type="check" {dice}>{signed(tool.bonus)}</RollLink>
           {:else}
             <span class="value" title={t('Character.ToolNoAbility')}>—</span>
           {/if}

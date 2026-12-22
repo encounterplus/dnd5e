@@ -52,7 +52,7 @@
     {% endif %}{% endfor %}
     <div class="box">
       <span class="label">{{'Common.Initiative'|l}}</span>
-      <a class="value" href="/roll/d20{{data.initiativeBonus|default: 0|signed}}/{{'Common.Initiative'|l}}">{{data.initiativeBonus|default: 0|signed}}</a>
+      <a class="value" href="/roll/d20{{data.initiativeBonus|default: 0|signed}}{{testDice.check}}/{{'Common.Initiative'|l}}">{{data.initiativeBonus|default: 0|signed}}{{testDice.check}}</a>
     </div>
     <div class="box">
       <span class="label">{{'Common.Speed'|l}}</span>
@@ -114,7 +114,7 @@
   {% if spellCasters or slotsLine or data.spellbook or grantedSpells or data.concentrating %}
   <h3 class="stats-section">{{'Character.Spellcasting'|l}}</h3>
   {% for caster in spellCasters %}
-  <p class="list"><strong>{{caster.name}}</strong> {{'Character.SpellAttack'|l}} <a href="/roll/d20{{caster.spellAttack|default: 0|signed}}/{{'Character.SpellAttack'|l}}">{{caster.spellAttack|default: 0|signed}}</a>, {{'Character.SpellSaveDC'|l}} {{caster.spellDC}}{{caster.spellcastingAbility|map: 'Ability'|brackets|prefix: ' '}}</p>
+  <p class="list"><strong>{{caster.name}}</strong> {{'Character.SpellAttack'|l}} <a href="/roll/d20{{caster.spellAttack|default: 0|signed}}{{testDice.attack}}/{{'Character.SpellAttack'|l}}">{{caster.spellAttack|default: 0|signed}}{{testDice.attack}}</a>, {{'Character.SpellSaveDC'|l}} {{caster.spellDC}}{{caster.spellcastingAbility|map: 'Ability'|brackets|prefix: ' '}}</p>
   {% endfor %}
   {% if slotsLine %}<p class="list"><strong>{{'Class.SpellSlots'|l}}</strong> {{slotsLine}}</p>{% endif %}
   {% if data.concentrating %}<p class="list"><strong>{{'ActiveEffect.Concentration'|l}}</strong> {% if data.concentration %}{{data.concentration}}{% else %}{{'Character.Concentrating'|l}}{% endif %}</p>{% endif %}

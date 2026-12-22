@@ -1,0 +1,1 @@
+{% for part in dice|split:'-' %}{% if 'd' in part %}{% if forloop.first %}+{% else %}-{% endif %}{% for term in part|split:'+' %}{% if term|trim %}{{term|trim}}{% if not forloop.last %}+{% endif %}{% endif %}{% endfor %}{% endif %}{% endfor %}
