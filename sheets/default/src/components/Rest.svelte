@@ -104,7 +104,7 @@
       <label><input type="radio" name="rest-length" checked={long} onchange={() => (long = true)}> <strong>{t('Character.LongRest')}</strong> <small>{t('Character.LongRestHint')}</small></label>
     </fieldset>
 
-    <p class="rest-hp"><span class="label">{t('Common.HP')}</span> <strong>{data.hp?.current ?? 0}</strong>{#if view.hp?.maximum} / {view.hp.maximum}{/if}</p>
+    <p class="rest-hp"><span class="label">{t('Common.HP')}</span> <strong>{data.hp?.current ?? 0}</strong>{#if view.hp?.maximum}{' / '}{view.hp.maximum}{/if}</p>
 
     {#if !long}
       <!-- the Hit Point Dice, spent one by one during a Short Rest -->
