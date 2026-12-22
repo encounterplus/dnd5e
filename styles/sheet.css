@@ -6,10 +6,12 @@
  68rem wide as Daggerheart's; below 768px one column, where the side column becomes the Abilities
  tab (App.svelte).
 
- The page is the app's canvas, light or dark with the interface: the light colors are default.css's
- variables, the dark ones section 11. Everything is under #character.sheet or
- :root.character-sheet: `.sheet` tells it from the GM card, which shares #character and whose pieces
- (default.css, section 10) the sheet reuses.
+ Like the views, the sheet follows the app's interface: the light paper on the dark canvas, or with
+ the night view theme under a dark interface (themes/night.css, and section 11 here) light text on
+ the dark canvas. Colors are variables, so the theme only redefines them.
+
+ Everything is under #character.sheet or :root.character-sheet: `.sheet` tells it from the GM card,
+ which shares #character and whose pieces (default.css, section 10) the sheet reuses.
 
  contents
    1. page, boxes & form controls
@@ -22,7 +24,7 @@
    8. spellcasting, currency, features, story
    9. roll card
   10. panels: rest, features, the side boxes' forms
-  11. the dark interface
+  11. the night view theme
 
  rules are in cascade order: many share a specificity, so moving one can change which wins
  */
@@ -47,6 +49,16 @@
   --pico-primary-hover-border: var(--primary-color);
   --pico-primary-focus: color-mix(in srgb, var(--tint-color) 25%, transparent);
   --pico-primary-inverse: #fff;
+
+  /* what the browser draws itself (number arrows, scrollbars, a select's list) matches the paper it
+     is on, not the interface; the night theme turns it */
+  --sheet-color-scheme: light;
+}
+
+#character.sheet,
+:root.character-sheet dialog.panel-dialog > article,
+:root.character-sheet .outcome {
+  color-scheme: var(--sheet-color-scheme);
 }
 
 #character.sheet,
@@ -74,10 +86,10 @@
   display: flex;
   flex-direction: column;
   gap: var(--sheet-gap);
-  max-width: 68rem;
-  margin-inline: auto;
-  /* the canvas, not the views' paper (default.css, section 4) */
-  background: none;
+  /* the views' paper (default.css, section 4) across the window and down to its foot, the content
+     in the middle: 68rem with the padding */
+  min-height: 100dvh;
+  padding-inline: max(var(--pico-spacing), (100% - 66.5rem) / 2);
   line-height: 1.3;
 
   a {
@@ -2061,30 +2073,13 @@
 }
 
 
-/******** 11. The Dark Interface ********/
+/******** 11. The Night View Theme ********/
 
-/* the sheet is dark whenever the interface is, with the night view theme or without it: the colors
-   of themes/night.css. Only variables, so the rules above draw both. :root.character-sheet matches
-   the specificity of the scheme block in default.css */
+/* with the night view theme under a dark interface, beside the colors themes/night.css sets.
+   :root[…].character-sheet outranks section 1 */
 @media (prefers-color-scheme: dark) {
-  :root.character-sheet {
-    --tint-color: #E39C84;
-    --primary-color: #C25A47;
-    --text-color: #E6DFD1;
-    --muted-color: #A39A8C;
-    --subtitle2-color: #B8AE9F;
-    --bg-color: #24201C;
-
-    --table-row-color: #C25A4733;
-    --class-row-color: #84A5D62E;
-    --gold-color: #C99B2E;
-
-    --panel-color: #26211D;
-    --panel-border-color: #6E665D;
-    --panel-shadow-color: #00000066;
-    --ability-cell-color: #352E29;
-    --ability-mod-color: #433A33;
-    --blockquote-color: #E39C841A;
+  :root[data-view-theme="night"].character-sheet {
+    --sheet-color-scheme: dark;
 
     /* checked boxes and buttons: the stronger red, since their marks and text are white */
     --pico-primary-background: var(--primary-color);
