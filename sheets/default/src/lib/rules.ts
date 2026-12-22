@@ -278,10 +278,11 @@ type Draft = CharacterData
 /**
  * Healing up to the maximum: the stored one, else `average` (the transform's, worked out from the
  * classes), else no limit rather than none at all; any healing at 0 hit points clears the death saves.
+ * It starts from 0 when they are below it (damage can take the stored number there).
  */
 export function heal(data: Draft, amount: number, average?: number) {
   data.hp ??= {}
-  const current = (data.hp.current ?? 0) + amount
+  const current = Math.max(0, data.hp.current ?? 0) + amount
   const maximum = data.hp.maximum ?? average ?? 0
   data.hp.current = maximum > 0 ? Math.min(current, maximum) : current
   delete data.deathSaves

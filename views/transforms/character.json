@@ -93,10 +93,21 @@
       },
     },
     {
+      // the ability modifiers, in a group of their own before the saves' and checks' modifiers: a
+      // group applies its modifiers before it works out its values, so a formula there that reads
+      // one (Aura of Protection: max(1, @data.abilities.cha.modifier)) needs it worked out already
+      "data.abilities": {
+        "attribute": "data.abilities",
+        "map": {
+          "modifier": "#{{self.value.value|modifier}}"
+        }
+      },
+    },
+    {
       // saving throw proficiency from modifiers (Slippery Mind: proficient, mode upgrade), and the
       // bonuses to every save and every ability check, from modifiers only (a Ring of Protection's
-      // +1 to saves: data.savingThrowBonus; a Stone of Good Luck's to both); then the ability
-      // modifier, the check bonus (what the ability's check rolls: initiative, skills and tools
+      // +1 to saves: data.savingThrowBonus; a Stone of Good Luck's to both); then the check
+      // bonus (what the ability's check rolls: initiative, skills and tools
       // add data.abilityCheckBonus too) and the saving throw bonus
       "modifiers": [
         "r/^data\\.abilities\\..+\\.savingThrow\\.proficiency$",
@@ -106,7 +117,6 @@
       "data.abilities": {
         "attribute": "data.abilities",
         "map": {
-          "modifier": "#{{self.value.value|modifier}}",
           "checkBonus": "#{{self.value.value|modifier|default: 0}} + {{data.abilityCheckBonus|default: 0}}",
           "savingThrow.bonus": "#{{self.value.value|modifier|default: 0}} + {{self.value.savingThrow.otherBonus|default: 0}} + {{data.savingThrowBonus|default: 0}} + floor({{data.proficiencyBonus}} * {{self.value.savingThrow.proficiency|valueMap: 'ProficiencyMultiplier'|default: 0}})",
         }
@@ -389,7 +399,9 @@
     // Spellcaster table (spellcastingMulticlass: full, half rounded down, halfUp, third, pact).
     // With one class that has slots at its level, its own row; with more, the multiclass table
     // (types.json MulticlassSpellSlots1–9) at the sum of their counted levels. A class without a
-    // table counts by its multiclass key alone. Pact Magic is apart: a pact class's row holds one
+    // table counts by its multiclass key alone: with others rounded as the multiclass rules round
+    // it, on its own rounded up (singleLevel), which is what a half or a third caster's own table
+    // comes to (an Eldritch Knight 7: 4 first-level and 2 second-level slots). Pact Magic is apart: a pact class's row holds one
     // slot level and its count. What the form stores replaces the worked-out values, level by level, 0 included
     {
       "temp.slotCasters": {
@@ -398,7 +410,9 @@
         "map": {
           "hasTable": "{% if self.spellcastingLevels %}yes{% endif %}",
           "rowTotal": "#0{% for row in self.spellcastingLevels %}{% if forloop.counter == self.level %}{% for key, value in row.spellSlots %} + {{value|default: 0}}{% endfor %}{% endif %}{% endfor %}",
-          "multiclassLevel": "#{% if self.spellcastingMulticlass == 'full' %}{{self.level|default: 1}}{% elif self.spellcastingMulticlass == 'half' %}floor({{self.level|default: 1}} / 2){% elif self.spellcastingMulticlass == 'halfUp' %}floor(({{self.level|default: 1}} + 1) / 2){% elif self.spellcastingMulticlass == 'third' %}floor({{self.level|default: 1}} / 3){% else %}0{% endif %}"
+          "multiclassLevel": "#{% if self.spellcastingMulticlass == 'full' %}{{self.level|default: 1}}{% elif self.spellcastingMulticlass == 'half' %}floor({{self.level|default: 1}} / 2){% elif self.spellcastingMulticlass == 'halfUp' %}floor(({{self.level|default: 1}} + 1) / 2){% elif self.spellcastingMulticlass == 'third' %}floor({{self.level|default: 1}} / 3){% else %}0{% endif %}",
+          // 0 while multiclassLevel is: no slots before level 2 (half) or 3 (third)
+          "singleLevel": "#{% if self.spellcastingMulticlass == 'full' %}{{self.level|default: 1}}{% elif self.spellcastingMulticlass == 'half' %}min(1, floor({{self.level|default: 1}} / 2)) * floor(({{self.level|default: 1}} + 1) / 2){% elif self.spellcastingMulticlass == 'halfUp' %}floor(({{self.level|default: 1}} + 1) / 2){% elif self.spellcastingMulticlass == 'third' %}min(1, floor({{self.level|default: 1}} / 3)) * floor(({{self.level|default: 1}} + 2) / 3){% else %}0{% endif %}"
         }
       },
       "temp.pactCasters": {
@@ -412,12 +426,15 @@
     },
     {
       // the classes that have slots at their level (a 2014 Paladin has none at level 1), those of
-      // them with a table of their own, and the level the multiclass table is read at
+      // them with a table of their own, and Pact Magic's slots
       "spellSlotTable.casters": "#0{% for caster in temp.slotCasters %} + {% if caster.hasTable %}min(1, {{caster.rowTotal}}){% else %}min(1, {{caster.multiclassLevel}}){% endif %}{% endfor %}",
       "spellSlotTable.tableCasters": "#0{% for caster in temp.slotCasters %}{% if caster.hasTable %} + min(1, {{caster.rowTotal}}){% endif %}{% endfor %}",
-      "spellSlotTable.level": "#min(20, 0{% for caster in temp.slotCasters %} + {{caster.multiclassLevel}}{% endfor %})",
       "spellSlotTable.pact": "#0{% for caster in temp.pactCasters %} + {{caster.slots}}{% endfor %}",
       "spellSlotTable.pactLevel": "#max(0, 0{% for caster in temp.pactCasters %}, {{caster.slotLevel}}{% endfor %})"
+    },
+    {
+      // the level the multiclass table is read at: the counted levels' sum, or a single caster's own
+      "spellSlotTable.level": "#min(20, 0{% for caster in temp.slotCasters %} + {% if spellSlotTable.casters == 1 %}{{caster.singleLevel}}{% else %}{{caster.multiclassLevel}}{% endif %}{% endfor %})"
     },
     {
       // each slot level's worked-out number (worked: the sheet's placeholder). One caster with a
@@ -487,10 +504,12 @@
     {
       // total gold
       "data.currency.total": "#({{data.currency.cp|default: 0}} / 100) + ({{data.currency.sp|default: 0}} / 10) + ({{data.currency.ep|default: 0}} / 2) + {{data.currency.gp|default: 0}} + ({{data.currency.pp|default: 0}} * 10)",
-      // equipped armor; a container's contents (parentId) are never in use
+      // equipped armor; a container's contents (parentId) are never in use. One without an Armor
+      // Class (the generic +1 Armor, whose base the player has yet to choose) isn't worn for it: the
+      // unarmored AC stays, and its modifiers still count
       "activeArmor": {
         "attribute": "data.items",
-        "filter": "parentId == nil and equipped == true and (type == 'armor' or type == 'lightArmor' or type == 'mediumArmor' or type == 'heavyArmor')",
+        "filter": "parentId == nil and equipped == true and ac > 0 and (type == 'armor' or type == 'lightArmor' or type == 'mediumArmor' or type == 'heavyArmor')",
         "transform": "first"
       },
       // equipped shield
@@ -576,7 +595,8 @@
           // training entered (as before it was), a weapon without a category (homebrew), or one of a
           // category trained
           "attack": "@abilityModifier{% if self.proficiency == 'proficient' %} + @proficiency{% elif self.proficiency == 'notProficient' %}{% elif not data.weaponProficiencies %} + @proficiency{% elif not self.weaponCategory %} + @proficiency{% elif self.weaponCategory in data.weaponProficiencies %} + @proficiency{% endif %} + @weaponAttackBonus",
-          "damage": "{{self.dmg1}} + @abilityModifier + @weaponDamageBonus",
+          // none for a weapon without damage dice (a net, the generic +1 Weapon)
+          "damage": "{% if self.dmg1 %}{{self.dmg1}} + @abilityModifier + @weaponDamageBonus{% endif %}",
           "damageType": "{{self.dmgType}}",
           // a versatile weapon's two-handed damage, and damage of another type each hit adds
           "versatileDamage": "{% if self.dmg2 %}{{self.dmg2}} + @abilityModifier + @weaponDamageBonus{% endif %}",

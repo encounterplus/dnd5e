@@ -14,7 +14,7 @@ The fifth edition game system for Encounter+. It supports both the 2014 ruleset 
 
 ## Installation
 
-Requires Encounter+ 5.3.0 or later. Install the system from within Encounter+ using the manifest URL:
+Requires Encounter+ 5.3.2 or later. Install the system from within Encounter+ using the manifest URL:
 
 ```
 https://github.com/encounterplus/dnd5e/releases/latest/download/manifest.json

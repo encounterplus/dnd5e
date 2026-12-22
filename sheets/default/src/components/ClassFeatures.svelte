@@ -47,12 +47,12 @@
 
   const has = (feature: any) => stored.some((each) => sameFeature(each, feature))
 
-  async function toggle(feature: any, event: Event) {
+  async function toggle(item: LibraryFeature, event: Event) {
     const checked = (event.currentTarget as HTMLInputElement).checked
     busy = true
     try {
-      if (checked) await addClassFeature(character, classIndex, feature)
-      else await removeClassFeature(character, classIndex, feature)
+      if (checked) await addClassFeature(character, classIndex, item)
+      else await removeClassFeature(character, classIndex, item.feature)
     } finally {
       busy = false
     }
@@ -73,7 +73,7 @@
         <span class="label">{tf('Character.LevelN', { level })}</span>
         {#each items as { feature, subclass }}
           <label>
-            <input type="checkbox" checked={has(feature)} onchange={(event) => toggle(feature, event)}>
+            <input type="checkbox" checked={has(feature)} onchange={(event) => toggle({ feature, subclass }, event)}>
             <span>{feature.name}{#if subclass}<small>{subclass}</small>{/if}</span>
           </label>
         {/each}
@@ -84,7 +84,7 @@
         <span class="label">{t('Character.OtherFeatures')}</span>
         {#each others as feature}
           <label>
-            <input type="checkbox" checked onchange={(event) => toggle(feature, event)}>
+            <input type="checkbox" checked onchange={(event) => toggle({ feature }, event)}>
             <span>{feature.name ?? ''}<small>{tf('Character.LevelN', { level: feature.level ?? 1 })}</small></span>
           </label>
         {/each}

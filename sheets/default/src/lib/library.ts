@@ -136,10 +136,12 @@ export function sameFeature(a: { name?: string, level?: number }, b: { name?: st
 
 /**
  * Gives a class copy a copy of a library feature (its actions and options with it, none of them
- * chosen), placed among the class's features by level.
+ * chosen), placed among the class's features by level. A subclass's feature keeps the subclass's
+ * name in its `subclass`, as the form's picker writes it.
  */
-export async function addClassFeature(character: Character, classIndex: number, feature: Record<string, any>) {
+export async function addClassFeature(character: Character, classIndex: number, { feature, subclass }: LibraryFeature) {
   const copy = JSON.parse(JSON.stringify(feature))
+  if (subclass) copy.subclass = subclass
   await character.insert(`data.classes[${classIndex}].features`, copy, featurePlace(character, classIndex, Number(feature.level) || 1)).catch(() => {})
 }
 

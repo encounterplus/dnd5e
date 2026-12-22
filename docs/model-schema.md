@@ -131,7 +131,7 @@ Formulas use variables that the transform and the sheet fill in: `@abilityModifi
 ### Trait, TraitOption and ClassFeature
 
 - **`Trait`** is a species trait. It has text, and can grant `actions`, `spells` and `options`.
-- **`ClassFeature`** is a class or subclass feature. It has a `level`, `modifiers`, `actions`, `spells`, `options`, and optionally a `spellChoice`, which is the level of a spell the player picks (Mystic Arcanum).
+- **`ClassFeature`** is a class or subclass feature. It has a `level`, `modifiers`, `actions`, `spells`, `options`, and optionally a `spellChoice`, which is the level of a spell the player picks (Mystic Arcanum). On a character's copy, `subclass` names the subclass the feature comes from; the class's own features have none.
 - **`TraitOption`** is one option of a choice. Examples are an Elf's lineage, a Cleric's Divine Order, or Metamagic. Only options marked `chosen` count: their actions, spells and modifiers join the parent's. With `multipleChoice` on the parent, several options can be chosen.
 
 Feats have the same `actions`, `spells`, `options` and `multipleChoice` keys as traits.
@@ -218,7 +218,7 @@ A class entry's `spellcasting` holds:
 
 The copy on the character keeps these as `spellcastingAbility`, `prepareSpells`, `ritualCaster`, `spellcastingMulticlass` and `spellcastingLevels`. The transform works out the spell slots from them:
 
-- With one casting class, its own table applies.
+- With one casting class, its own table applies. A half or third caster without a table counts its levels rounded up, which gives the same slots.
 - With several, the Multiclass Spellcaster table applies.
 - Pact Magic is tracked separately.
 

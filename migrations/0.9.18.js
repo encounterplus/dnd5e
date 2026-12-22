@@ -25,7 +25,7 @@ var ITEM_KEYS = [
   "type", "typeDetail", "rarity", "attunement", "attunementDetail", "value", "weight",
   "ac", "acBonus", "stealth", "str",
   "properties", "mastery", "weaponCategory", "dmg1", "dmg2", "dmgType", "range",
-  "attackBonus", "damageBonus", "extraDamage", "extraDamageType", "toolAbility", "container",
+  "attackBonus", "damageBonus", "hideAttack", "extraDamage", "extraDamageType", "toolAbility", "container",
   "capacity",
   "charges", "recharge", "actions", "spells"
 ]
@@ -112,9 +112,43 @@ function fillGranted(copies, sources, key) {
   return changed
 }
 
+// the entry of the subclass a class copy names, or null: by name, since a copy keeps no reference
+// to it, and only when it's a subclass of that class ("Cleric" or "Cleric|SRD-521")
+function subclassEntryOf(cls) {
+  if (!cls || typeof cls !== "object" || !cls.subclass || !cls.name) return null
+  var entry = lookupEntity("/subclass/" + encodeURIComponent(cls.subclass))
+  if (!entry) return null
+  var parent = String((entry.data || {}).class || "")
+  return parent === cls.name || parent.indexOf(cls.name + "|") === 0 ? entry : null
+}
+
+function hasFeature(features, feature) {
+  return (features || []).some(function (each) {
+    return each && each.name === feature.name && (each.level || 1) === (feature.level || 1)
+  })
+}
+
+// a subclass's features: what they grant, as the class's own, and the subclass they come from,
+// which only the form's picker stored. One the class has too, by name and level, is the class's
+function fillSubclass(cls, classFeatures) {
+  var entry = subclassEntryOf(cls)
+  if (!entry || !Array.isArray(cls.features)) return false
+  var features = ((entry.data || {}).features || []).filter(function (feature) {
+    return feature && !hasFeature(classFeatures, feature)
+  })
+  var changed = false
+  for (var i = 0; i < cls.features.length; i++) {
+    var copy = cls.features[i]
+    if (copy && typeof copy === "object" && hasFeature(features, copy) && fillKey(copy, "subclass", cls.subclass)) changed = true
+  }
+  if (fillGranted(cls.features, features, "actions")) changed = true
+  if (fillGranted(cls.features, features, "options")) changed = true
+  return changed
+}
+
 function fillClass(cls) {
   var entry = entryOf(cls)
-  if (!entry) return false
+  if (!entry) return fillSubclass(cls, [])
   var source = entry.data || {}
   var changed = false
 
@@ -128,6 +162,7 @@ function fillClass(cls) {
   if (spellcasting.levels && spellcasting.levels.length && fillKey(cls, "spellcastingLevels", spellcasting.levels)) changed = true
   if (fillGranted(cls.features, source.features, "actions")) changed = true
   if (fillGranted(cls.features, source.features, "options")) changed = true
+  if (fillSubclass(cls, source.features)) changed = true
   return changed
 }
 

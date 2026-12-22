@@ -203,6 +203,10 @@
   // a class or subclass feature, as forms/partials/class-feature.json writes it
   "ClassFeature": {
     "name": "string",
+    // on a character's copy only: the name of the subclass it comes from, none for the class's own.
+    // Written by the form's and the sheet's features pickers, and by migrations/0.9.18.js on older
+    // copies, so a changed subclass or a new level can tell which features are whose
+    "subclass": "string",
     "level": { "type": "integer", "min": 1, "max": 20 },
     "prerequisite": "string",
     "optional": "boolean",
