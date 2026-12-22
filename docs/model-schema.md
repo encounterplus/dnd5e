@@ -91,6 +91,8 @@ Most game mechanics are expressed through a few shared types from `schemas/parti
 
 Formulas use variables that the transform and the sheet fill in: `@abilityModifier`, `@proficiency`, `@classLevel`, `@scale`, `@{cantripDice}`, and paths into the character's data such as `@data.abilities.wis.modifier`.
 
+They may do arithmetic and use `floor`, `ceil`, `round`, `min`, `max` and `abs`, on the numbers and on how many dice are rolled: `1d6 + floor(@classLevel / 2)`, `max(1, @abilityModifier)d8`. The result is rounded down. Write the dice first and the numbers after them. A function can't take dice (`max(1d6, 3)`), and a formula that can't be worked out is shown as written.
+
 ```jsonc
 // Fighter's Second Wind, as the SRD module stores it on the class feature
 {

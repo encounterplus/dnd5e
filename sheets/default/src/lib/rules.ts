@@ -116,20 +116,47 @@ export function fillFormula(formula: string | undefined, action: Record<string, 
   })
 }
 
-/** The value of `+ - * /` arithmetic over whole numbers, or `null` for anything else (dice). */
+/** The functions a formula may use, as the app's own arithmetic has them (the GM card's). */
+const functions: Record<string, (...values: number[]) => number> = {
+  floor: (value) => Math.floor(value), ceil: (value) => Math.ceil(value), round: (value) => Math.round(value),
+  abs: (value) => Math.abs(value), min: (...values) => Math.min(...values), max: (...values) => Math.max(...values)
+}
+
+/**
+ * The whole number `+ - * /` arithmetic with `functions` comes to, or `null` for anything else
+ * (dice, a name it doesn't know). A division rounds down, as the rules do; inside a function it's
+ * exact, so that `ceil(7 / 2)` is 4.
+ */
 export function evaluate(expression: string): number | null {
-  const tokens = expression.replace(/\s+/g, '').match(/\d+|[-+*/()]/g)
-  if (!tokens || tokens.join('') !== expression.replace(/\s+/g, '')) return null
+  const text = expression.replace(/\s+/g, '').toLowerCase()
+  const tokens = text.match(/\d+(?:\.\d+)?|[a-z]+|[-+*/(),]/g)
+  if (!tokens || tokens.join('') !== text) return null
   let position = 0
+  let depth = 0
   const peek = () => tokens[position]
+  function expect(token: string) {
+    if (tokens![position++] !== token) throw new Error()
+  }
   function factor(): number {
     const token = tokens![position++]
     if (token === '-') return -factor()
     if (token === '+') return factor()
     if (token === '(') {
       const value = sum()
-      position++
+      expect(')')
       return value
+    }
+    if (token && Object.hasOwn(functions, token)) {
+      expect('(')
+      depth++
+      const values = [sum()]
+      while (peek() === ',') {
+        position++
+        values.push(sum())
+      }
+      depth--
+      expect(')')
+      return functions[token](...values)
     }
     const value = Number(token)
     if (Number.isNaN(value)) throw new Error()
@@ -138,7 +165,11 @@ export function evaluate(expression: string): number | null {
   function product(): number {
     let value = factor()
     while (peek() === '*' || peek() === '/') {
-      value = tokens![position++] === '*' ? value * factor() : Math.floor(value / factor())
+      if (tokens![position++] === '*') value *= factor()
+      else {
+        value /= factor()
+        if (!depth) value = Math.floor(value)
+      }
     }
     return value
   }
@@ -150,7 +181,7 @@ export function evaluate(expression: string): number | null {
     return value
   }
   try {
-    const value = sum()
+    const value = Math.floor(sum())
     return position === tokens.length && Number.isFinite(value) ? value : null
   } catch {
     return null
@@ -165,7 +196,7 @@ export function attackBonus(action: Record<string, any>) {
 /** An action's save DC: a formula worked out (8 + @abilityModifier + @proficiency), or as written. */
 export function saveDC(action: Record<string, any>) {
   const dc = String(action.savingThrow ?? '')
-  return dc.includes('@') ? evaluate(fillFormula(dc, action)) : dc
+  return evaluate(fillFormula(dc, action)) ?? dc
 }
 
 /**
@@ -233,17 +264,45 @@ export function itemQuantity(entry: Record<string, any>) {
 
 interface Term { sign: 1 | -1, count?: number, faces?: number, value?: number, text: string }
 
-/** A formula's terms: `2d8 + 3 - 1d4` → dice and numbers with their signs; others kept as text. */
+/**
+ * A formula's terms: `2d8 + 3 - 1d4` → dice and numbers with their signs; others kept as text. A
+ * term is split off outside brackets only, and one without dice is worked out, as is the number of
+ * dice: `1d6 + floor(7 / 2)` → 1d6 and 3, `max(1, 2)d8` → 2d8. The app's roller knows no functions.
+ */
 function terms(formula: string): Term[] {
   const result: Term[] = []
-  for (const match of formula.replace(/\s+/g, '').matchAll(/([+-]?)([^+-]+)/g)) {
-    const sign = match[1] === '-' ? -1 : 1
-    const text = match[2]
-    const dice = text.match(/^(\d*)d(\d+)$/i)
-    if (dice) result.push({ sign, count: dice[1] === '' ? 1 : Number(dice[1]), faces: Number(dice[2]), text })
-    else if (/^\d+$/.test(text)) result.push({ sign, value: Number(text), text })
+  for (const { sign, text } of splitTerms(formula.replace(/\s+/g, ''))) {
+    const value = evaluate(text)
+    const dice = text.match(/^(.*)d(\d+)$/i)
+    const count = dice && (dice[1] === '' ? 1 : evaluate(dice[1]))
+    if (value !== null) result.push({ sign: value < 0 ? (sign < 0 ? 1 : -1) : sign, value: Math.abs(value), text })
+    else if (dice && count !== null) result.push({ sign, count: Math.max(0, count), faces: Number(dice[2]), text })
     else result.push({ sign, text })
   }
+  return result
+}
+
+/** The parts of a formula between its `+` and `-` outside brackets; a sign after `*` or `/` is its number's. */
+function splitTerms(formula: string) {
+  const result: { sign: 1 | -1, text: string }[] = []
+  let sign: 1 | -1 = 1
+  let text = ''
+  let depth = 0
+  for (const char of formula) {
+    if (depth === 0 && (char === '+' || char === '-') && !/[*/]$/.test(text)) {
+      if (text) {
+        result.push({ sign, text })
+        sign = 1
+        text = ''
+      }
+      if (char === '-') sign = sign < 0 ? 1 : -1
+      continue
+    }
+    if (char === '(') depth++
+    if (char === ')') depth--
+    text += char
+  }
+  if (text) result.push({ sign, text })
   return result
 }
 
