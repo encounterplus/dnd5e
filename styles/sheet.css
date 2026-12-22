@@ -29,6 +29,9 @@
 
 /******** 1. Page, Boxes & Form Controls ********/
 
+/* text sizes: what is read or entered is 1rem, the views' body size; the small lines beside it,
+   hints and small buttons 0.8571rem; labels and column headings 0.7143rem */
+
 /* the class is on <html> in the sheet's index.html: the scrollbar always shown, so tabs that fit
    and tabs that don't keep the same width */
 :root.character-sheet {
@@ -163,7 +166,7 @@
   select,
   textarea {
     margin: 0;
-    font-size: 0.9286rem;
+    font-size: 1rem;
   }
 
   textarea {
@@ -177,14 +180,15 @@
 
   button {
     margin: 0;
-    padding: 0.25rem 0.7rem;
-    font-size: 0.8571rem;
+    padding: 0.35rem 0.85rem;
+    font-size: 1rem;
     line-height: 1.2;
   }
 
+  /* Cast, Use, End */
   button.small {
-    padding: 0.15rem 0.5rem;
-    font-size: 0.7857rem;
+    padding: 0.3rem 0.7rem;
+    font-size: 0.8571rem;
   }
 
   details summary {
@@ -194,7 +198,7 @@
   details summary small,
   td small {
     display: block;
-    font-size: 0.7857rem;
+    font-size: 0.8571rem;
     color: var(--subtitle2-color);
   }
 
@@ -203,7 +207,7 @@
   }
 
   .markdown {
-    font-size: 0.9286rem;
+    font-size: 1rem;
 
     p {
       margin-bottom: 0.4rem;
@@ -254,7 +258,7 @@
   .subtitle {
     margin: 0.2rem 0 0;
     color: var(--subtitle2-color);
-    font-size: 0.9286rem;
+    font-size: 1rem;
 
     span + span::before {
       content: " · ";
@@ -436,7 +440,7 @@
     padding: 0 0.35rem;
     border: 1px solid var(--panel-border-color);
     border-radius: 999px;
-    font-size: 0.8571rem;
+    font-size: 1rem;
   }
 }
 
@@ -518,6 +522,15 @@
     margin-top: 0.2rem;
   }
 
+  /* the die, the dice left and the Constitution save are read as a skill's row is, not as labels */
+  .hit-dice .label,
+  .concentration .label,
+  .concentration .empty {
+    font-size: 1rem;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+
   .exhaustion small {
     display: block;
     margin-top: 0.3rem;
@@ -563,15 +576,32 @@
   transition: none;
 }
 
-/* checkboxes in a row: spell slots, death saves, exhaustion, uses */
-#character.sheet .pips {
+/* large enough for a finger, in the panels too; the tick grows with the box */
+#character.sheet,
+:root.character-sheet .panel-dialog {
+  input[type="checkbox"],
+  input[type="radio"] {
+    width: 1.4rem;
+    height: 1.4rem;
+  }
+
+  input[type="checkbox"]:checked {
+    background-size: 0.95rem auto;
+  }
+}
+
+/* checkboxes in a row: spell slots, death saves, exhaustion, uses. No larger: exhaustion's six have
+   to fit half a phone's width */
+#character.sheet .pips,
+:root.character-sheet .panel-dialog .pips {
   display: inline-flex;
   flex-wrap: wrap;
-  gap: 0.25rem;
+  gap: 0.35rem;
 
   input[type="checkbox"] {
-    width: 1rem;
-    height: 1rem;
+    flex: none;
+    width: 1.3rem;
+    height: 1.3rem;
     margin: 0;
     border-color: var(--primary-color);
     background-color: var(--panel-color);
@@ -644,6 +674,7 @@
 
   button {
     flex: none;
+    padding: 0.45rem 1rem;
     border: 1px solid var(--panel-border-color);
     border-radius: 999px;
     background-color: var(--panel-color);
@@ -671,8 +702,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 3rem;
-    height: 3rem;
+    width: 3.6rem;
+    height: 3.6rem;
     padding: 0;
     border-radius: 50%;
     background-color: var(--tint-color);
@@ -680,21 +711,26 @@
     box-shadow: 0 2px 6px var(--panel-shadow-color);
 
     svg {
-      width: 1.4rem;
-      height: 1.4rem;
+      width: 1.7rem;
+      height: 1.7rem;
     }
   }
 
   /* the menu over the page, above the button */
   #character.sheet .tab-bar:popover-open {
     position: fixed;
-    inset: auto 1rem 4.5rem auto;
+    inset: auto 1rem 5.1rem auto;
     flex-direction: column;
     padding: 0.5rem;
     border: 1px solid var(--panel-border-color);
     border-radius: var(--box-radius);
     background-color: var(--panel-color);
     box-shadow: 0 2px 8px var(--panel-shadow-color);
+
+    button {
+      padding: 0.7rem 1.5rem;
+      font-size: 1.1429rem;
+    }
   }
 
   /* closed, the menu is hidden: the round button is the way to the tabs */
@@ -716,7 +752,7 @@
     margin: 0;
     padding: 0.15rem 0;
     list-style: none;
-    font-size: 0.9286rem;
+    font-size: 1rem;
   }
 
   li + li {
@@ -729,8 +765,7 @@
   }
 
   .ability {
-    width: 2.2rem;
-    font-size: 0.7143rem;
+    width: 2.4rem;
     color: var(--muted-color);
   }
 
@@ -742,13 +777,21 @@
 
   /* the proficiency mark (default.css, section 10) as a button: no padding or background of its own */
   button.mark {
-    width: 0.8rem;
-    height: 0.8rem;
+    position: relative;
+    width: 1rem;
+    height: 1rem;
     padding: 0;
     border: 1px solid var(--primary-color);
     border-radius: 50%;
     background-color: transparent;
     cursor: pointer;
+
+    /* takes the taps around it, as tall as its row */
+    &::after {
+      content: "";
+      position: absolute;
+      inset: -0.3rem -0.5rem;
+    }
   }
 
   .proficient > button.mark,
@@ -773,7 +816,7 @@
     div {
       display: flex;
       justify-content: space-between;
-      font-size: 0.9286rem;
+      font-size: 1rem;
     }
 
     dt {
@@ -787,19 +830,19 @@
   }
 
   p {
-    font-size: 0.8571rem;
+    font-size: 1rem;
   }
 }
 
 #character.sheet .proficiencies p {
   margin: 0 0 0.25rem;
-  font-size: 0.8571rem;
+  font-size: 1rem;
 }
 
 /* resistances, immunities and vulnerabilities, as the training lines */
 #character.sheet .defenses-box p {
   margin: 0 0 0.25rem;
-  font-size: 0.8571rem;
+  font-size: 1rem;
 }
 
 /* Stealth's Disadvantage from the equipped armor, beside the skill */
@@ -813,7 +856,7 @@
 #character.sheet .sheet-main table {
   width: 100%;
   margin: 0;
-  font-size: 0.9286rem;
+  font-size: 1rem;
 
   th,
   td {
@@ -873,7 +916,7 @@
   /* a spell level's or a granted spell source's heading, inside the table so the columns line up */
   &.spells tbody.heading th {
     padding-top: 0.8rem;
-    font-size: 0.9286rem;
+    font-size: 1rem;
     font-weight: 700;
     letter-spacing: 0;
     text-transform: none;
@@ -928,7 +971,7 @@
     flex-wrap: wrap;
     gap: 0.2rem 1rem;
     margin: 0 0 0.5rem;
-    font-size: 0.9286rem;
+    font-size: 1rem;
   }
 
   /* a spell's uses of its own (Mystic Arcanum), under its name: the pips and how they come back */
@@ -949,7 +992,7 @@
     margin: 0.2rem 0 0;
     padding: 0.1rem 1.8rem 0.1rem 0.4rem;
     background-position: center right 0.4rem;
-    font-size: 0.7857rem;
+    font-size: 0.8571rem;
   }
 
 }
@@ -1006,7 +1049,7 @@
 }
 
 /* what's left of the most, a size above its label: the uses of the pool an action spends
-   (Divine Spark: 2/2), a class's Hit Point Dice (3/5) */
+   (Divine Spark: 2/2) */
 #character.sheet .uses-left {
   font-size: 0.8571rem;
 }
@@ -1037,7 +1080,7 @@
   align-items: center;
   gap: 0.4rem;
   margin-bottom: 0.3rem;
-  font-size: 0.8571rem;
+  font-size: 1rem;
 }
 
 /* a mastered weapon's property under its name */
@@ -1098,7 +1141,7 @@
     flex-direction: column;
     gap: 0.15rem;
     min-width: 0;
-    font-size: 0.8571rem;
+    font-size: 1rem;
 
     > input:not([type="checkbox"]),
     > select,
@@ -1171,7 +1214,7 @@
     margin: 0 0 0 0.3rem;
     padding: 0.1rem 1.8rem 0.1rem 0.4rem;
     background-position: center right 0.4rem;
-    font-size: 0.7857rem;
+    font-size: 0.8571rem;
   }
 
   button {
@@ -1213,7 +1256,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.3rem 1rem;
-    font-size: 0.9286rem;
+    font-size: 1rem;
   }
 
   .slots,
@@ -1462,7 +1505,7 @@
     align-items: center;
     gap: 0.2rem 0.6rem;
     margin: 0 0 0.3rem;
-    font-size: 0.9286rem;
+    font-size: 1rem;
   }
 
   label {
@@ -1500,7 +1543,7 @@
   background-color: var(--panel-color);
   box-shadow: 0 0.5rem 2rem var(--panel-shadow-color);
   color: var(--text-color);
-  font-size: 0.9286rem;
+  font-size: 1rem;
 
   header {
     display: flex;
@@ -1542,8 +1585,8 @@
 
   .actions button {
     margin: 0;
-    padding: 0.2rem 0.6rem;
-    font-size: 0.8571rem;
+    padding: 0.35rem 0.85rem;
+    font-size: 1rem;
   }
 
   /* a natural 20 in gold, a natural 1 muted */
@@ -1586,7 +1629,7 @@
     background-color: var(--panel-color);
     box-shadow: 0 0 2rem var(--panel-shadow-color);
     color: var(--text-color);
-    font-size: 0.9286rem;
+    font-size: 1rem;
     animation: panel-in 200ms ease-out;
   }
 
@@ -1671,8 +1714,8 @@
 
   button.small {
     margin: 0;
-    padding: 0.1rem 0.5rem;
-    font-size: 0.7857rem;
+    padding: 0.3rem 0.7rem;
+    font-size: 0.8571rem;
   }
 
   input[type="checkbox"],
@@ -1778,7 +1821,7 @@
   input:not([type="checkbox"]),
   select {
     margin: 0;
-    font-size: 0.9286rem;
+    font-size: 1rem;
   }
 
   .fields .hint {
