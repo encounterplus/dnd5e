@@ -108,16 +108,22 @@
       },
     },
     {
-      // saving throw proficiency from modifiers (Slippery Mind: proficient, mode upgrade), then
-      // the ability modifier and the saving throw bonus
+      // saving throw proficiency from modifiers (Slippery Mind: proficient, mode upgrade), and the
+      // bonuses to every save and every ability check, from modifiers only (a Ring of Protection's
+      // +1 to saves: data.savingThrowBonus; a Stone of Good Luck's to both); then the ability
+      // modifier, the check bonus (what the ability's check rolls: initiative, skills and tools
+      // add data.abilityCheckBonus too) and the saving throw bonus
       "modifiers": [
-        "r/^data\\.abilities\\..+\\.savingThrow\\.proficiency$"
+        "r/^data\\.abilities\\..+\\.savingThrow\\.proficiency$",
+        "r/^data\\.savingThrowBonus$",
+        "r/^data\\.abilityCheckBonus$"
       ],
       "data.abilities": {
         "attribute": "data.abilities",
         "map": {
           "modifier": "#{{self.value.value|modifier}}",
-          "savingThrow.bonus": "#{{self.value.value|modifier|default: 0}} + {{self.value.savingThrow.otherBonus|default: 0}} {% if self.value.savingThrow.proficiency == 'proficient' %} + {{data.proficiencyBonus}} {% endif %} {% if self.value.savingThrow.proficiency == 'half' %} + floor({{data.proficiencyBonus}} / 2) {% endif %} {% if self.value.savingThrow.proficiency == 'expertise' %} + ({{data.proficiencyBonus}} * 2) {% endif %}",
+          "checkBonus": "#{{self.value.value|modifier|default: 0}} + {{data.abilityCheckBonus|default: 0}}",
+          "savingThrow.bonus": "#{{self.value.value|modifier|default: 0}} + {{self.value.savingThrow.otherBonus|default: 0}} + {{data.savingThrowBonus|default: 0}} {% if self.value.savingThrow.proficiency == 'proficient' %} + {{data.proficiencyBonus}} {% endif %} {% if self.value.savingThrow.proficiency == 'half' %} + floor({{data.proficiencyBonus}} / 2) {% endif %} {% if self.value.savingThrow.proficiency == 'expertise' %} + ({{data.proficiencyBonus}} * 2) {% endif %}",
         }
       },
     },
@@ -144,8 +150,9 @@
       ]
     },
     {
-      // Dexterity modifier and the initiative proficiency, as a skill's (half rounded down)
-      "data.initiativeBonus": "#{{data.abilities.dex.value|modifier|default: 0}}{% if data.initiativeProficiency == 'proficient' %} + {{data.proficiencyBonus}}{% elif data.initiativeProficiency == 'half' %} + floor({{data.proficiencyBonus}} / 2){% elif data.initiativeProficiency == 'expertise' %} + ({{data.proficiencyBonus}} * 2){% endif %}"
+      // Dexterity modifier, the bonus to every ability check and the initiative proficiency, as a
+      // skill's (half rounded down)
+      "data.initiativeBonus": "#{{data.abilities.dex.value|modifier|default: 0}} + {{data.abilityCheckBonus|default: 0}}{% if data.initiativeProficiency == 'proficient' %} + {{data.proficiencyBonus}}{% elif data.initiativeProficiency == 'half' %} + floor({{data.proficiencyBonus}} / 2){% elif data.initiativeProficiency == 'expertise' %} + ({{data.proficiencyBonus}} * 2){% endif %}"
     },
     {
       // flat initiative bonuses, on top of the worked-out one
@@ -181,7 +188,7 @@
       "data.skills": {
         "attribute": "data.skills",
         "map": {
-          "bonus": "#{{self.value.otherBonus|default: 0}} + {{data.abilities[self.value.ability].modifier|default: 0}} {% if self.value.proficiency == 'proficient' %} + {{data.proficiencyBonus}} {% endif %} {% if self.value.proficiency == 'half' %} + floor({{data.proficiencyBonus}} / 2) {% endif %} {% if self.value.proficiency == 'expertise' %} + ({{data.proficiencyBonus}} * 2) {% endif %}",
+          "bonus": "#{{self.value.otherBonus|default: 0}} + {{data.abilities[self.value.ability].modifier|default: 0}} + {{data.abilityCheckBonus|default: 0}} {% if self.value.proficiency == 'proficient' %} + {{data.proficiencyBonus}} {% endif %} {% if self.value.proficiency == 'half' %} + floor({{data.proficiencyBonus}} / 2) {% endif %} {% if self.value.proficiency == 'expertise' %} + ({{data.proficiencyBonus}} * 2) {% endif %}",
         }
       },
     },
@@ -246,6 +253,13 @@
         "data.species.speed.",
         "data.senses."
       ],
+    },
+    {
+      // what modifiers add to the defenses and languages (a Dwarf's poison resistance: add
+      // "poison" to data.damageResistances), each entry once, after the ones the form stores
+      "modifiers": [
+        "r/^data\\.(damageResistances|damageImmunities|damageVulnerabilities|conditionImmunities|languages)$"
+      ]
     },
     // SPELLCASTING & SPELLS
     {
@@ -566,12 +580,13 @@
       }
     },
     {
-      // a tool check's bonus: the tool's ability modifier, and the Proficiency Bonus when
-      // proficient (none without an ability: a group of tools whose copy names none)
+      // a tool check's bonus: the tool's ability modifier, the bonus to every ability check, and
+      // the Proficiency Bonus when proficient (none without an ability: a group of tools whose copy
+      // names none)
       "toolChecks": {
         "attribute": "toolChecks",
         "map": {
-          "bonus": "{% if self.toolAbility %}#{{data.abilities[self.toolAbility].modifier|default: 0}}{% if self.proficient %} + {{data.proficiencyBonus|default: 2}}{% endif %}{% endif %}"
+          "bonus": "{% if self.toolAbility %}#{{data.abilities[self.toolAbility].modifier|default: 0}} + {{data.abilityCheckBonus|default: 0}}{% if self.proficient %} + {{data.proficiencyBonus|default: 2}}{% endif %}{% endif %}"
         }
       }
     },

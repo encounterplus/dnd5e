@@ -1,11 +1,12 @@
 {# one ability box of the GM card, included with the computed ability (data.abilities.<key> after
-   views/transforms/character.json: ability, value, modifier, savingThrow), as the 2024 sheet's:
-   the name, the modifier over the score, then the saving throw and the ability's skills, each
+   views/transforms/character.json: ability, value, modifier, checkBonus, savingThrow), as the
+   2024 sheet's: the name, the modifier over the score (the check rolls checkBonus, which adds the
+   bonus to every ability check), then the saving throw and the ability's skills, each
    with its proficiency mark (none, half, proficient, expertise) #}
 <section class="ability-box">
-  <h4><a href="/roll/d20{{modifier|default: 0|signed}}/{{ability|map: 'Ability'}}/check">{{ability|map: 'Ability'}}</a></h4>
+  <h4><a href="/roll/d20{{checkBonus|default: 0|signed}}/{{ability|map: 'Ability'}}/check">{{ability|map: 'Ability'}}</a></h4>
   <div class="score">
-    <a class="modifier" href="/roll/d20{{modifier|default: 0|signed}}/{{ability|map: 'Ability'}}/check">{{modifier|default: 0|signed}}</a>
+    <a class="modifier" href="/roll/d20{{checkBonus|default: 0|signed}}/{{ability|map: 'Ability'}}/check">{{modifier|default: 0|signed}}</a>
     <span class="value">{{value|default: 8}}</span>
   </div>
   <ul class="checks">

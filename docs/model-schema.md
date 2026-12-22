@@ -167,9 +167,10 @@ So a Belt of Giant Strength (`upgrade` 21) and a boon's +1 (`add`) give a Streng
 - "Your Strength is 19 unless it is already higher", "you gain proficiency": `upgrade`.
 - "Your base Armor Class is 13 plus your Dexterity modifier": `upgrade` on `data.unarmoredAC` with the whole formula. The best one counts.
 - "Your Speed is 0 and can't increase": `override`.
-- "To a maximum of 20" isn't `downgrade`, which would lower a score already above 20. Such an increase stays in the text.
-
-Modifiers can't add entries to a list, so defenses (resistances, immunities) are entered by hand.
+- "+1 to all saving throws": `add` on `data.savingThrowBonus`. "+1 to ability checks": `add` on `data.abilityCheckBonus`, which skills, initiative, tools and the plain checks add.
+- "To a maximum of 20" isn't `downgrade`, which would lower a score already above 20. Write the cap into the value, which reads the score as it stands with the bonuses before it: "+1, to a maximum of 30" is `add` with `min(1, max(0, 30 - @data.abilities.str.value))`.
+- "You have resistance to poison damage", "you know Draconic": `add` with the key as text, `poison` on `data.damageResistances`, `draconic` on `data.languages`. It joins the list once, beside the entries typed in the form, and the form can't remove it.
+- "While you aren't wearing armor": modifiers have no conditions yet. Use a plain modifier for the usual case and keep the condition in the text; the player corrects the exception with an override or a bonus of their own.
 
 ## The character
 
@@ -201,7 +202,7 @@ Modifiers can't add entries to a list, so defenses (resistances, immunities) are
 An item can carry two kinds of bonus:
 
 - **A bonus to the item itself is data on the item.** A +1 weapon has `attackBonus: 1` and `damageBonus: 1`. A +1 armor has `acBonus: 1`, while `ac` stays the armor table's value.
-- **A bonus to the character is a modifier on the item.** A Ring of Protection has modifiers to `data.ac` and to each saving throw.
+- **A bonus to the character is a modifier on the item.** A Ring of Protection has modifiers to `data.ac` and `data.savingThrowBonus`.
 
 Both count only while the item is in use: not inside a container, equipped (no `equipped` value counts as equipped), and attuned if it needs attunement. The exception is an item's actions and spells that consume it, such as a potion. Those count wherever the item is carried.
 

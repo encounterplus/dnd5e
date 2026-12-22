@@ -129,6 +129,6 @@
 <ChecksForm kind="saves" {character} snapshot={$character} {locked} />
 <ChecksForm kind="skills" {character} snapshot={$character} {locked} />
 <SensesForm {character} snapshot={$character} {locked} />
-<ProficienciesForm {character} {locked} />
+<ProficienciesForm {character} snapshot={$character} {locked} />
 <!-- the roll card: a cast's or an attack's rolls that follow (lib/rolls) -->
 <Outcome {locked} />

@@ -41,7 +41,7 @@
       {@const ability = view.abilities?.[key] ?? {}}
       <div class="ability box">
         <span class="label" title={label('Ability', key)}>{label('AbilityAbbr', key)}</span>
-        <span class="modifier"><RollLink formula={d20(ability.modifier, penalty)} label={label('Ability', key)} type="check">{signed(ability.modifier)}</RollLink></span>
+        <span class="modifier"><RollLink formula={d20(ability.checkBonus ?? ability.modifier, penalty)} label={label('Ability', key)} type="check">{signed(ability.modifier)}</RollLink></span>
         <span class="score">{ability.value ?? 8}</span>
       </div>
     {/each}
