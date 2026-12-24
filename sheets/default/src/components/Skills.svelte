@@ -4,6 +4,7 @@
   import { label, t, tf } from '../lib/labels'
   import { d20, nextProficiency, signed, skills, testDice, testPenalty } from '../lib/rules'
   import BoxHeader from '../lib/BoxHeader.svelte'
+  import BreakdownLabel from '../lib/BreakdownLabel.svelte'
   import RollLink from '../lib/RollLink.svelte'
 
   let { character, snapshot }: { character: Character, snapshot: CharacterSnapshot } = $props()
@@ -33,8 +34,8 @@
   }
 </script>
 
-<!-- the skills with their ability: the mark cycles the proficiency, the bonus rolls; the pencil
-     opens the form (ChecksForm) -->
+<!-- the skills with their ability: the mark cycles the proficiency, the bonus rolls, the
+     name opens how it's worked out (Breakdown); the pencil opens the form (ChecksForm) -->
 <section class="box skills">
   <BoxHeader title={t('Character.Skills')} form="skills" />
   <ul class="checks">
@@ -49,7 +50,7 @@
           title={proficiency ? label('ProficiencyLevel', proficiency) : t('Common.None')}
           onclick={() => set(character, `data.skills.${key}.proficiency`, nextProficiency(proficiency))}></button>
         <span class="ability">{label('AbilityAbbr', skill.ability)}</span>
-        <span class="name">{name}{#if key === 'stealth' && !stealthy}{' '}<small class="disadvantage" title={t('Character.StealthDisadvantage')}>{t('Character.DisadvantageShort')}</small>{/if}</span>
+        <span class="name"><BreakdownLabel of={{ kind: 'skill', key }}>{name}</BreakdownLabel>{#if key === 'stealth' && !stealthy}{' '}<small class="disadvantage" title={t('Character.StealthDisadvantage')}>{t('Character.DisadvantageShort')}</small>{/if}</span>
         <RollLink formula={d20(skill.bonus, penalty, dice)} label={name} type="check" {dice}>{signed(skill.bonus)}</RollLink>
       </li>
     {/each}

@@ -44,7 +44,9 @@ first tab, Abilities.
   features picker (`ClassFeatures.svelte`), the form the header's pencil opens (`StatsForm.svelte`:
   ability scores, the AC, initiative and proficiency bonus overrides, initiative proficiency, Unarmored Defense), and the forms the side boxes' pencils open
   (`lib/BoxHeader.svelte`): saving throws and skills (`ChecksForm.svelte`), senses
-  (`SensesForm.svelte`), proficiencies (`ProficienciesForm.svelte`), all in `lib/Panel.svelte`.
+  (`SensesForm.svelte`), proficiencies (`ProficienciesForm.svelte`), all in `lib/Panel.svelte`;
+  and how a number is worked out (`Breakdown.svelte`), opened by its name (`lib/BreakdownLabel.svelte`)
+  from the parts `lib/breakdown.ts` lists.
 
 ## Data
 

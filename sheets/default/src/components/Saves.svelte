@@ -4,6 +4,7 @@
   import { label, t, tf } from '../lib/labels'
   import { abilities, d20, nextProficiency, signed, testDice, testPenalty } from '../lib/rules'
   import BoxHeader from '../lib/BoxHeader.svelte'
+  import BreakdownLabel from '../lib/BreakdownLabel.svelte'
   import RollLink from '../lib/RollLink.svelte'
 
   let { character, snapshot }: { character: Character, snapshot: CharacterSnapshot } = $props()
@@ -16,8 +17,8 @@
   const dice = $derived(testDice(snapshot, 'save'))
 </script>
 
-<!-- the saving throws: the mark cycles the proficiency, the bonus rolls; the pencil opens
-     the form (ChecksForm) -->
+<!-- the saving throws: the mark cycles the proficiency, the bonus rolls, the name opens
+     how it's worked out (Breakdown); the pencil opens the form (ChecksForm) -->
 <section class="box saves">
   <BoxHeader title={t('Character.SavingThrows')} form="saves" />
   <ul class="checks">
@@ -30,7 +31,7 @@
         <button class="mark" aria-label={tf('Character.ProficiencyOf', { name, level: proficiency ? label('ProficiencyLevel', proficiency) : t('Common.None') })}
           title={proficiency ? label('ProficiencyLevel', proficiency) : t('Common.None')}
           onclick={() => set(character, `data.abilities.${key}.savingThrow.proficiency`, nextProficiency(proficiency))}></button>
-        <span class="name">{name}</span>
+        <span class="name"><BreakdownLabel of={{ kind: 'save', key }}>{name}</BreakdownLabel></span>
         <RollLink formula={d20(view.abilities?.[key]?.savingThrow?.bonus, penalty, dice)} label={tf('Character.NameSave', { name })} type="save" {dice}>{signed(view.abilities?.[key]?.savingThrow?.bonus)}</RollLink>
       </li>
     {/each}

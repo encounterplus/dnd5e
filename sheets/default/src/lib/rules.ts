@@ -90,6 +90,19 @@ export function speedPenalty(snapshot: CharacterSnapshot) {
   return rules2014(snapshot) ? 0 : exhaustionLevel(snapshot) * 5
 }
 
+/**
+ * The walking Speed the sheet shows: the species' (`walk`), less Exhaustion's, and 10 ft. less in
+ * heavy armor whose Strength requirement is above the score.
+ */
+export function walkingSpeed(snapshot: CharacterSnapshot) {
+  const view = snapshot.view.data
+  const armor = snapshot.view.activeArmor as any
+  const walk = Number((view.species?.name ? view.species : view.race)?.speed?.walk ?? 30)
+  const exhausted = speedPenalty(snapshot)
+  const tooHeavy = !!armor && armor.type === 'heavyArmor' && Number(armor.str) > Number(view.abilities?.str?.value ?? 10)
+  return { speed: Math.max(0, walk - exhausted - (tooHeavy ? 10 : 0)), walk, exhausted, tooHeavy }
+}
+
 /** The next proficiency a mark's click gives: none, proficient, expertise, half, none. */
 export function nextProficiency(current?: ProficiencyLevel | string): ProficiencyLevel | null {
   switch (current) {

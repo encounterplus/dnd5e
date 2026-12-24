@@ -385,6 +385,54 @@
 
 /******** 3. Abilities, Defenses & Vitals ********/
 
+/* a number's name, which opens how it's worked out (lib/BreakdownLabel): plain until it's pointed
+   at, not Pico's [role=button] */
+#character.sheet .breakdown-label {
+  position: relative;
+  display: inline;
+  padding: 0;
+  border: none;
+  border-radius: 3px;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  /* it changes nothing, so it opens for a viewer who can't write too: Pico turns buttons in a
+     disabled fieldset off */
+  opacity: 1;
+  pointer-events: auto;
+
+  &.label {
+    font-size: 0.7143rem;
+    line-height: 1.15;
+    color: var(--muted-color);
+  }
+
+  /* a finger's room around the small ones over a stat */
+  &.label::after {
+    content: "";
+    position: absolute;
+    inset: -0.4rem -0.6rem -0.1rem;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--tint-color);
+    outline-offset: 2px;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--tint-color);
+      text-decoration: underline dotted;
+      text-underline-offset: 0.2em;
+    }
+  }
+}
+
 /* six abilities, then proficiency, initiative, speed, AC and hit points in a row of their own;
    on a phone three and two across, the hit points under them */
 #character.sheet .sheet-stats {
@@ -2098,6 +2146,74 @@
     .check-row .name {
       grid-column: 1 / -1;
     }
+  }
+}
+
+/* how a number is worked out (components/Breakdown): a part a line, where it comes from small under
+   its name, then the total */
+:root.character-sheet .panel-dialog .breakdown {
+  dl {
+    margin: 0;
+  }
+
+  dl > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.35rem 0;
+    border-bottom: 1px solid var(--ability-mod-color);
+  }
+
+  dt {
+    min-width: 0;
+    font-weight: 400;
+    overflow-wrap: anywhere;
+
+    small {
+      display: block;
+      color: var(--muted-color);
+    }
+  }
+
+  dd {
+    flex: none;
+    margin: 0;
+    font-weight: 700;
+  }
+
+  .unused {
+    color: var(--muted-color);
+
+    dd {
+      font-weight: 400;
+    }
+  }
+
+  .total {
+    border-bottom: none;
+    color: var(--tint-color);
+
+    dt {
+      font-weight: 700;
+    }
+
+    dd {
+      font-size: 1.2857rem;
+      line-height: 1.2;
+    }
+
+    &.first {
+      border-top: 1px solid var(--primary-color);
+    }
+  }
+
+  p.label {
+    margin: 0.6rem 0 0;
+  }
+
+  button.small {
+    margin-top: 1rem;
   }
 }
 

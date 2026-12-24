@@ -20,6 +20,7 @@
   import Outcome from './components/Outcome.svelte'
   import Rest from './components/Rest.svelte'
   import ClassFeatures from './components/ClassFeatures.svelte'
+  import Breakdown from './components/Breakdown.svelte'
   import StatsForm from './components/StatsForm.svelte'
   import ChecksForm from './components/ChecksForm.svelte'
   import SensesForm from './components/SensesForm.svelte'
@@ -125,6 +126,7 @@
 <!-- the panels from the right (lib/Panel): outside the fieldsets, so they always close -->
 <Rest {character} snapshot={$character} {locked} />
 <ClassFeatures {character} snapshot={$character} {locked} />
+<Breakdown snapshot={$character} {locked} />
 <StatsForm {character} snapshot={$character} {locked} />
 <ChecksForm kind="saves" {character} snapshot={$character} {locked} />
 <ChecksForm kind="skills" {character} snapshot={$character} {locked} />

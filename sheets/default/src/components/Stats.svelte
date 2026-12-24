@@ -1,27 +1,26 @@
 <script lang="ts">
   import type { Character, CharacterSnapshot } from '../lib/character'
   import { label, t, tf } from '../lib/labels'
-  import { abilities, d20, signed, speedPenalty, testDice, testPenalty } from '../lib/rules'
+  import { abilities, d20, signed, testDice, testPenalty, walkingSpeed } from '../lib/rules'
+  import BreakdownLabel from '../lib/BreakdownLabel.svelte'
   import RollLink from '../lib/RollLink.svelte'
 
   let { character, snapshot }: { character: Character, snapshot: CharacterSnapshot } = $props()
 
   const view = $derived(snapshot.view.data)
   const species = $derived(view.species?.name ? view.species : view.race)
-  // what every D20 Test loses to Exhaustion (2024), and the Speed it costs
+  // what every D20 Test loses to Exhaustion (2024)
   const penalty = $derived(testPenalty(snapshot))
   // the dice every ability check adds (Guidance), initiative included
   const dice = $derived(testDice(snapshot, 'check'))
-  const exhausted = $derived(speedPenalty(snapshot))
+  // the walking speed, with what Exhaustion and too heavy armor take from it
+  const { speed, exhausted, tooHeavy } = $derived(walkingSpeed(snapshot))
   // the equipped armor and shield (the transform's), for the hints below: display only
   const armor = $derived(snapshot.view.activeArmor as any)
   const shield = $derived(snapshot.view.activeShield as any)
   const trained = $derived<string[]>(view.armorProficiencies ?? [])
-  // heavy armor whose Strength requirement is above the score: Speed −10 ft.
-  const tooHeavy = $derived(!!armor && armor.type === 'heavyArmor' && Number(armor.str) > Number(view.abilities?.str?.value ?? 10))
   // armor or a shield the character has no training with
   const untrained = $derived(!!trained.length && ((!!armor && !!armorKind(armor.type) && !trained.includes(armorKind(armor.type)!)) || (!!shield && !trained.includes('shield'))))
-  const speed = $derived(Math.max(0, (species?.speed?.walk ?? 30) - exhausted - (tooHeavy ? 10 : 0)))
   // the other speeds, small under the walking one
   const otherSpeeds = $derived((['fly', 'swim', 'climb', 'burrow'] as const).filter((key) => species?.speed?.[key]).map((key) => `${label('Movement', key)} ${species.speed[key]} ft.`))
   // the stored maximum hit points, and the average the transform works out from the classes
@@ -36,13 +35,13 @@
 
 <!-- the six abilities, then the numbers rolled or asked for most: proficiency, initiative, speed,
      AC and hit points. Scores and overrides are edited in the panel the header's pencil
-     opens (StatsForm) -->
+     opens (StatsForm); a name opens how its number is worked out (Breakdown) -->
 <div class="sheet-stats">
   <div class="abilities">
     {#each abilities as key}
       {@const ability = view.abilities?.[key] ?? {}}
       <div class="ability box">
-        <span class="label" title={label('Ability', key)}>{label('AbilityAbbr', key)}</span>
+        <BreakdownLabel class="label" of={{ kind: 'ability', key }}>{label('AbilityAbbr', key)}</BreakdownLabel>
         <span class="modifier"><RollLink formula={d20(ability.checkBonus ?? ability.modifier, penalty, dice)} label={label('Ability', key)} type="check">{signed(ability.modifier)}</RollLink></span>
         <span class="score">{ability.value ?? 8}</span>
       </div>
@@ -55,12 +54,12 @@
       <span class="value">{signed(view.proficiencyBonus ?? 2)}</span>
     </div>
     <div class="stat box">
-      <span class="label">{t('Common.Initiative')}</span>
+      <BreakdownLabel class="label" of={{ kind: 'initiative' }}>{t('Common.Initiative')}</BreakdownLabel>
       <span class="value"><RollLink formula={d20(view.initiativeBonus, penalty, dice)} label={t('Common.Initiative')} type="check" {dice}>{signed(view.initiativeBonus)}</RollLink></span>
     </div>
     <!-- the walking speed, less Exhaustion's and too heavy armor's; the other speeds under it -->
     <div class="stat box speed" class:reduced={exhausted || tooHeavy}>
-      <span class="label">{t('Common.Speed')}</span>
+      <BreakdownLabel class="label" of={{ kind: 'speed' }}>{t('Common.Speed')}</BreakdownLabel>
       <span class="value">{speed} <small>ft.</small></span>
       {#if exhausted || tooHeavy}
         <small class="stat-note">{[exhausted ? tf('Character.ExhaustionSpeed', { speed: exhausted }) : '', tooHeavy ? t('Character.HeavyArmorSpeed') : ''].filter(Boolean).join(' · ')}</small>
@@ -71,7 +70,7 @@
     </div>
     <!-- marked when the equipped armor or shield isn't one the character is trained with -->
     <div class="stat box armor-class" class:untrained title={untrained ? t('Character.ArmorUntrained') : undefined}>
-      <span class="label">{t('Common.ArmorClass')}</span>
+      <BreakdownLabel class="label" of={{ kind: 'ac' }}>{t('Common.ArmorClass')}</BreakdownLabel>
       <span class="value">{view.ac ?? 10}</span>
       {#if untrained}<small class="stat-note">{t('Character.ArmorUntrainedShort')}</small>{/if}
     </div>
