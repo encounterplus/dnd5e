@@ -30,3 +30,23 @@ export function withChoice<T>(choice: Choice, run: () => T): T {
     chosen = null
   }
 }
+
+/**
+ * Loads the app's 3D dice (`/_app/js/ep-dice.js`), which EP.roll then throws over the sheet before
+ * it answers. Only for a browser tab of the sheet's own: in the app its dice roller shows the dice,
+ * and in the web client's windows the client does. Not when the player chose to see no dice in the
+ * web client, which keeps that in this browser (`showDice`); its other choices are about other
+ * people's rolls, which the sheet never shows. The sheet doesn't wait for the script; a roll made
+ * before it is there shows only its result.
+ */
+export function loadDice(store: EPEntityStore) {
+  if (store.client !== 'browser' || window.parent !== window) return
+  try {
+    if (localStorage.getItem('showDice') === 'none') return
+  } catch {
+    // no storage, as in a private window: the dice show
+  }
+  const script = document.createElement('script')
+  script.src = '/_app/js/ep-dice.js'
+  document.head.append(script)
+}

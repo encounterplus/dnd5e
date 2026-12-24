@@ -1,6 +1,7 @@
 import { mount } from 'svelte'
 import App from './App.svelte'
 import { character } from './lib/character'
+import { loadDice } from './lib/dice'
 import { linkTheme } from './lib/environment'
 import { addressById } from './lib/ids'
 
@@ -26,6 +27,7 @@ if (character) {
       linkTheme(store)
       addressById(store)
       mount(App, { target, props: { character: store } })
+      loadDice(store)
     },
     (error) => explain(`No character: ${error.message}`)
   )
