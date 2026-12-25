@@ -1164,6 +1164,10 @@
     background: var(--pico-icon-chevron) center / 1rem auto no-repeat;
     transform: rotate(-90deg);
     transition: transform var(--pico-transition);
+    /* opening a row changes nothing, so it works for a viewer who can't write too: Pico turns
+       buttons in a disabled fieldset off */
+    opacity: 1;
+    pointer-events: auto;
   }
 
   &.items tr.open .expand,
