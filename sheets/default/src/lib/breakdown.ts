@@ -20,6 +20,8 @@ export type BreakdownOf =
   | { kind: 'tool', id: string, name: string }
   /** A casting class's spell attack and save DC, by its place in the transform's spellCasters. */
   | { kind: 'caster', index: number, name: string }
+  /** What every weapon's attack starts from, melee and ranged. */
+  | { kind: 'weapons' }
 
 export type Part = {
   name: string
@@ -36,6 +38,8 @@ export type Section = {
   totals: { name: string, value: string, note?: string }[]
   /** What the roll adds besides the total: Exhaustion's penalty, Bless's dice. */
   rolls?: Part[]
+  /** The rules the parts leave out. */
+  hint?: string
 }
 
 type Modifier = { name?: string, mode?: string, attribute?: string, value?: string | number }
@@ -410,6 +414,44 @@ function spellcasting(snapshot: CharacterSnapshot, index: number): Section[] {
   }]
 }
 
+/**
+ * What a weapon's attack and damage start from (the transform's weaponActions): the character's
+ * part, melee and ranged. What depends on the weapon is in the hint, not worked out for each.
+ */
+function weaponAttacks(snapshot: CharacterSnapshot): Section[] {
+  const view = snapshot.view.data
+  const kinds = [
+    { kind: 'melee', ability: 'str', attackBonus: view.meleeAttackBonus, damageBonus: view.meleeDamageBonus },
+    { kind: 'ranged', ability: 'dex', attackBonus: view.rangedAttackBonus, damageBonus: view.rangedDamageBonus }
+  ] as const
+  const sections = kinds.map(({ kind, ability, attackBonus, damageBonus }): Section => {
+    const modifier = Number(view.abilities?.[ability]?.modifier ?? 0)
+    const proficiency = Number(view.proficiencyBonus ?? 2)
+    const attack = new Sum(snapshot)
+    attack.start(label('Ability', ability), modifier)
+    attack.bonus(t('Monster.ProficiencyBonus'), proficiency)
+    attack.shared(`data.${kind}AttackBonus`)
+    const toHit = modifier + proficiency + (Number(attackBonus) || 0)
+
+    const damage = new Sum(snapshot)
+    damage.start(label('Ability', ability), modifier)
+    damage.shared(`data.${kind}DamageBonus`)
+    const dealt = modifier + (Number(damageBonus) || 0)
+    const from = damage.finish(dealt).filter(({ unused }) => !unused).map(({ name, value }) => `${name} ${value}`)
+    return {
+      title: label('Attack', kind),
+      parts: attack.finish(toHit),
+      totals: [
+        { name: t('Item.AttackBonus'), value: signed(toHit) },
+        { name: t('Item.DamageBonus'), value: signed(dealt), note: from.join(' · ') }
+      ],
+      rolls: rollParts(snapshot, 'attack')
+    }
+  })
+  sections[sections.length - 1].hint = t('Character.WeaponAttacksHint')
+  return sections
+}
+
 /** The panel's sections for what it's open for. */
 export function breakdown(snapshot: CharacterSnapshot, of: BreakdownOf): Section[] {
   switch (of.kind) {
@@ -424,6 +466,7 @@ export function breakdown(snapshot: CharacterSnapshot, of: BreakdownOf): Section
     case 'passive': return passive(snapshot, of.key)
     case 'tool': return toolCheck(snapshot, of.id, of.name)
     case 'caster': return spellcasting(snapshot, of.index)
+    case 'weapons': return weaponAttacks(snapshot)
   }
 }
 
@@ -440,6 +483,7 @@ export function breakdownTitle(of: BreakdownOf) {
     case 'hp': return t('Common.HitPoints')
     case 'passive': return t(passives.find(({ key }) => key === of.key)!.name)
     case 'tool': return of.name
+    case 'weapons': return t('Character.WeaponAttacks')
     case 'caster': return tf('Character.SpellcastingOf', { name: of.name })
   }
 }

@@ -7,6 +7,7 @@
   import { chargeCost, consumesItem, rollAttack, useAction, useSelfHealing, type Effect } from '../lib/rolls'
   import { attackBonus, d20, damageFormula, healingFormula, itemChargesLeft, itemQuantity, otherRoll, poolOf, rollFormula, saveDC, signed, testDice, testPenalty, usesLeft } from '../lib/rules'
   import { openSection } from '../lib/section.svelte'
+  import BreakdownLabel from '../lib/BreakdownLabel.svelte'
   import EditButton from '../lib/EditButton.svelte'
   import HeaderButton from '../lib/HeaderButton.svelte'
   import Markdown from '../lib/Markdown.svelte'
@@ -110,8 +111,13 @@
   }
 </script>
 
-<!-- adds an empty action, which costs an action until its form says otherwise -->
-{#snippet newAction()}
+<!-- what every weapon's attack starts from (Breakdown), then a button that adds an empty action,
+     which costs an action until its form says otherwise -->
+{#snippet tools()}
+  <BreakdownLabel class="info" of={{ kind: 'weapons' }} title={t('Character.ShowWeaponAttacks')}>
+    <!-- Lucide's info (ISC) -->
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></svg>
+  </BreakdownLabel>
   <HeaderButton icon="new" title={t('Character.NewAction')} onclick={() => addBlank(character, 'data.actions', { activation: { time: 1, unit: 'action' } })} />
 {/snippet}
 
@@ -154,7 +160,7 @@
   <section class="box">
     <div class="box-header">
       <h3>{group.title}</h3>
-      {#if at === 0}{@render newAction()}{/if}
+      {#if at === 0}{@render tools()}{/if}
     </div>
     <div class="table-responsive">
       <table class="actions">
@@ -291,7 +297,7 @@
   <section class="box">
     <div class="box-header">
       <h3>{t('Monster.Actions')}</h3>
-      {@render newAction()}
+      {@render tools()}
     </div>
     <p class="empty">{t('Character.NoActions')}</p>
   </section>

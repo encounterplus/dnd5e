@@ -36,7 +36,7 @@
 
 <Panel bind:this={panel} name="breakdown" title={breakdownTitle(of)}>
   <div class="breakdown">
-    {#each sections as { title, parts, totals, rolls }}
+    {#each sections as { title, parts, totals, rolls, hint }}
       {#if title}<h3>{title}</h3>{/if}
       <dl>
         {#each parts as part}{@render row(part)}{/each}
@@ -48,6 +48,7 @@
         <p class="label">{t('Character.AddedToRolls')}</p>
         <dl>{#each rolls as part}{@render row(part)}{/each}</dl>
       {/if}
+      {#if hint}<p class="hint">{hint}</p>{/if}
     {/each}
     {#if form && !locked}
       <button class="outline small" onclick={edit}>{t('Character.EditValues')}</button>

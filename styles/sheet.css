@@ -424,6 +424,18 @@
     outline-offset: 2px;
   }
 
+  /* the info button in a box's heading (Weapon Attacks), as the heading's other buttons (.edit) */
+  &.info {
+    display: inline-flex;
+    padding: 0.2rem;
+    color: var(--muted-color);
+
+    svg {
+      width: 1rem;
+      height: 1rem;
+    }
+  }
+
   /* a table's edge would cut the ring off */
   .casters &:focus-visible {
     outline: none;
@@ -2218,6 +2230,12 @@
 
   p.label {
     margin: 0.6rem 0 0;
+  }
+
+  .hint {
+    margin: 1rem 0 0;
+    font-size: 0.8571rem;
+    color: var(--muted-color);
   }
 
   button.small {

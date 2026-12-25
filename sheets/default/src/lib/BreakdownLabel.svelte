@@ -7,9 +7,15 @@
   import { dialogs } from './dialogs.svelte'
   import { tf } from './labels'
 
-  let { of, class: classes = '', children }: { of: BreakdownOf, class?: string, children: Snippet } = $props()
+  let { of, class: classes = '', title, children }: {
+    of: BreakdownOf
+    class?: string
+    /** Its hint, when it isn't "How … is calculated" (an info button for more than one number). */
+    title?: string
+    children: Snippet
+  } = $props()
 
-  const hint = $derived(tf('Character.ShowBreakdown', { name: breakdownTitle(of) }))
+  const hint = $derived(title ?? tf('Character.ShowBreakdown', { name: breakdownTitle(of) }))
 
   function open() {
     dialogs.breakdown = of
