@@ -277,14 +277,16 @@
       ],
       // compute class spell attack and DC: a class casts once it has a spellcasting ability (the
       // library's classes have one), unless the form turns Cast Spells off; or when it's on
+      // (without an ability yet, only the Proficiency Bonus counts: a subscript without a key is
+      // a template error)
       "spellCasters": {
         "attribute": "data.classes",
         "filter": "castSpells == true or (castSpells == nil and spellcastingAbility != nil)",
         "map": {
-          "spellAttack": "#{{data.abilities[self.spellcastingAbility].modifier|default: 0}} + {{data.proficiencyBonus|default: 0}} + {{data.spellAttackBonus|integer|default: 0}}",
-          "spellDC": "#8 + {{data.abilities[self.spellcastingAbility].modifier|default: 0}} + {{data.proficiencyBonus|default: 0}} + {{data.spellDCBonus|integer|default: 0}}",
+          "spellAttack": "#{% if self.spellcastingAbility %}{{data.abilities[self.spellcastingAbility].modifier|default: 0}}{% else %}0{% endif %} + {{data.proficiencyBonus|default: 0}} + {{data.spellAttackBonus|integer|default: 0}}",
+          "spellDC": "#8 + {% if self.spellcastingAbility %}{{data.abilities[self.spellcastingAbility].modifier|default: 0}}{% else %}0{% endif %} + {{data.proficiencyBonus|default: 0}} + {{data.spellDCBonus|integer|default: 0}}",
           // the spellcasting ability's modifier: spell formulas read it as @abilityModifier
-          "abilityModifier": "#{{data.abilities[self.spellcastingAbility].modifier|default: 0}}",
+          "abilityModifier": "#{% if self.spellcastingAbility %}{{data.abilities[self.spellcastingAbility].modifier|default: 0}}{% else %}0{% endif %}",
           // the class's features, long texts, are in data.classes: not copied here
           "features": null
         }

@@ -15,11 +15,11 @@ export const skills: Skill[] = [
 
 export const senses = ['blindsight', 'darkvision', 'tremorsense', 'truesight'] as const
 
-/** The passive scores the sheet shows: their key in `data` and the key of their name. */
+/** The passive scores the sheet shows: their key in `data`, the key of their name and their skill. */
 export const passives = [
-  { key: 'passivePerception', name: 'Sense.PassivePerception' },
-  { key: 'passiveInvestigation', name: 'Sense.PassiveInvestigation' },
-  { key: 'passiveInsight', name: 'Sense.PassiveInsight' }
+  { key: 'passivePerception', name: 'Sense.PassivePerception', skill: 'perception' },
+  { key: 'passiveInvestigation', name: 'Sense.PassiveInvestigation', skill: 'investigation' },
+  { key: 'passiveInsight', name: 'Sense.PassiveInsight', skill: 'insight' }
 ] as const
 
 export const coins = ['cp', 'sp', 'ep', 'gp', 'pp'] as const
@@ -101,6 +101,16 @@ export function walkingSpeed(snapshot: CharacterSnapshot) {
   const exhausted = speedPenalty(snapshot)
   const tooHeavy = !!armor && armor.type === 'heavyArmor' && Number(armor.str) > Number(view.abilities?.str?.value ?? 10)
   return { speed: Math.max(0, walk - exhausted - (tooHeavy ? 10 : 0)), walk, exhausted, tooHeavy }
+}
+
+/**
+ * The maximum hit points while none is stored: the average from the classes, with what modifiers
+ * add to the maximum (Aid). Beside a stored one, which nothing changes, the average alone.
+ */
+export function averageHitPoints(snapshot: CharacterSnapshot) {
+  const stored = snapshot.model.data.hp?.maximum
+  const worked = stored === undefined || stored === null ? snapshot.view.data.hp?.maximum : undefined
+  return Number(worked ?? snapshot.view.hpAverage) || undefined
 }
 
 /** The next proficiency a mark's click gives: none, proficient, expertise, half, none. */

@@ -72,7 +72,7 @@
             title={level ? label('ProficiencyLevel', level) : t('Common.None')}
             onclick={() => toggleTool(tool)}></button>
           <span class="ability">{tool.toolAbility ? label('AbilityAbbr', tool.toolAbility) : '—'}</span>
-          <span class="name">{name}</span>
+          <span class="name">{#if tool.toolAbility}<BreakdownLabel of={{ kind: 'tool', id: tool.id ?? tool.name, name }}>{name}</BreakdownLabel>{:else}{name}{/if}</span>
           {#if tool.toolAbility}
             <RollLink formula={d20(tool.bonus, penalty, dice)} label={name} type="check" {dice}>{signed(tool.bonus)}</RollLink>
           {:else}

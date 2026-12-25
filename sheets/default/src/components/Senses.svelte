@@ -3,6 +3,7 @@
   import { label, t } from '../lib/labels'
   import { passives, senses as senseKeys } from '../lib/rules'
   import BoxHeader from '../lib/BoxHeader.svelte'
+  import BreakdownLabel from '../lib/BreakdownLabel.svelte'
 
   let { snapshot }: { snapshot: CharacterSnapshot } = $props()
 
@@ -32,7 +33,7 @@
   <BoxHeader title={t('Common.Senses')} form="senses" />
   <dl class="passives">
     {#each passives as { key, name } (key)}
-      <div><dt>{t(name)}</dt><dd>{view[key] ?? 10}</dd></div>
+      <div><dt><BreakdownLabel of={{ kind: 'passive', key }}>{t(name)}</BreakdownLabel></dt><dd>{view[key] ?? 10}</dd></div>
     {/each}
   </dl>
   {#if senses.length || view.senses?.other}

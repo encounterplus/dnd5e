@@ -424,6 +424,13 @@
     outline-offset: 2px;
   }
 
+  /* a table's edge would cut the ring off */
+  .casters &:focus-visible {
+    outline: none;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
   @media (hover: hover) {
     &:hover {
       color: var(--tint-color);
@@ -2172,6 +2179,7 @@
 
     small {
       display: block;
+      font-weight: 400;
       color: var(--muted-color);
     }
   }

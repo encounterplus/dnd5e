@@ -5,7 +5,7 @@
   import { label, t, tf } from '../lib/labels'
   import { during, report } from '../lib/notice.svelte'
   import { show } from '../lib/outcome.svelte'
-  import { heal, longRest, shortRest } from '../lib/rules'
+  import { averageHitPoints, heal, longRest, shortRest } from '../lib/rules'
   import Markdown from '../lib/Markdown.svelte'
   import Panel from '../lib/Panel.svelte'
   import Pips from '../lib/Pips.svelte'
@@ -81,7 +81,7 @@
   }
 
   // the maximum hit points when none is stored: the average the transform works out from the classes
-  const average = $derived(Number((snapshot.view as any).hpAverage) || undefined)
+  const average = $derived(averageHitPoints(snapshot))
 
   async function finish() {
     if (busy) return

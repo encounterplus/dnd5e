@@ -17,6 +17,7 @@
   import Pips from '../lib/Pips.svelte'
   import Reference from '../lib/Reference.svelte'
   import RemoveButton from '../lib/RemoveButton.svelte'
+  import BreakdownLabel from '../lib/BreakdownLabel.svelte'
   import RollLink from '../lib/RollLink.svelte'
   import SpellForm from './SpellForm.svelte'
 
@@ -255,7 +256,7 @@
     <HeaderButton icon="edit" title={t('Character.EditSlots')} pressed={editing} onclick={() => (editing = !editing)} />
   </div>
   {#if casterRows.length}
-    <!-- a row per class, so their numbers line up; the counts' columns only when a class has them -->
+    <!-- a row per class, so their numbers line up, its name opening how they're worked out (Breakdown); the counts' columns only when a class has them -->
     <div class="table-responsive">
       <table class="casters">
         <thead>
@@ -269,9 +270,9 @@
           </tr>
         </thead>
         <tbody>
-          {#each casterRows as { caster, counts }}
+          {#each casterRows as { caster, counts }, index}
             <tr>
-              <td><strong>{caster.name}</strong></td>
+              <td><strong><BreakdownLabel of={{ kind: 'caster', index, name: caster.name ?? '' }}>{caster.name}</BreakdownLabel></strong></td>
               <td>{caster.spellcastingAbility ? label(layout.narrow ? 'AbilityAbbr' : 'Ability', caster.spellcastingAbility) : '—'}</td>
               <td><RollLink formula={d20(caster.spellAttack, penalty, dice)} label={t('Character.SpellAttack')} type="attack" {dice}>{signed(caster.spellAttack)}</RollLink></td>
               <td><strong>{caster.spellDC ?? 10}</strong></td>

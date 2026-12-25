@@ -13,11 +13,15 @@
 
   const of = $derived(dialogs.breakdown)
   const sections = $derived(breakdown(snapshot, of))
-  // the Speed is the species', which the app's form edits
-  const form = $derived<DialogName | null>(of.kind === 'speed' ? null : of.kind === 'save' ? 'saves' : of.kind === 'skill' ? 'skills' : 'stats')
+  // the panel's form that has its values: none for what's edited on the sheet itself (the maximum hit
+  // points) or in the app's form (the Speed is the species', a caster's ability the class's)
+  const forms: Partial<Record<typeof of.kind, DialogName>> = {
+    ability: 'stats', ac: 'stats', initiative: 'stats', proficiency: 'stats', save: 'saves', skill: 'skills', passive: 'senses'
+  }
+  const form = $derived(forms[of.kind])
 
   async function edit() {
-    const next = form
+    const next = form ?? null
     await panel.close()
     dialogs.open = next
   }
@@ -36,8 +40,8 @@
       {#if title}<h3>{title}</h3>{/if}
       <dl>
         {#each parts as part}{@render row(part)}{/each}
-        {#each totals as { name, value }, index}
-          <div class="total" class:first={!index}><dt>{name}</dt><dd>{value}</dd></div>
+        {#each totals as { name, value, note }, index}
+          <div class="total" class:first={!index}><dt>{name}{#if note}<small>{note}</small>{/if}</dt><dd>{value}</dd></div>
         {/each}
       </dl>
       {#if rolls?.length}

@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Character, CharacterSnapshot } from '../lib/character'
   import { label, t, tf } from '../lib/labels'
-  import { abilities, d20, signed, testDice, testPenalty, walkingSpeed } from '../lib/rules'
+  import { abilities, averageHitPoints, d20, signed, testDice, testPenalty, walkingSpeed } from '../lib/rules'
   import BreakdownLabel from '../lib/BreakdownLabel.svelte'
   import RollLink from '../lib/RollLink.svelte'
 
@@ -25,7 +25,7 @@
   const otherSpeeds = $derived((['fly', 'swim', 'climb', 'burrow'] as const).filter((key) => species?.speed?.[key]).map((key) => `${label('Movement', key)} ${species.speed[key]} ft.`))
   // the stored maximum hit points, and the average the transform works out from the classes
   const storedMaximum = $derived(snapshot.model.data.hp?.maximum)
-  const average = $derived(Number((snapshot.view as any).hpAverage) || undefined)
+  const average = $derived(averageHitPoints(snapshot))
 
   /** The training an armor type needs (types.json Armor): light, medium or heavy; none known for plain `armor`. */
   function armorKind(type: string) {
@@ -50,7 +50,7 @@
 
   <div class="defenses">
     <div class="stat box">
-      <span class="label">{t('Character.ProficiencyBonus')}</span>
+      <BreakdownLabel class="label" of={{ kind: 'proficiency' }}>{t('Character.ProficiencyBonus')}</BreakdownLabel>
       <span class="value">{signed(view.proficiencyBonus ?? 2)}</span>
     </div>
     <div class="stat box">
@@ -76,7 +76,7 @@
     </div>
     <!-- current / maximum, then temporary; plain numbers written where they stand -->
     <div class="stat box hit-points">
-      <span class="label">{t('Common.HitPoints')}</span>
+      <BreakdownLabel class="label" of={{ kind: 'hp' }}>{t('Common.HitPoints')}</BreakdownLabel>
       <div class="hp-values">
         <label>
           <input type="number" aria-label={t('Character.Current')} use:EP.field={{ store: character, path: 'data.hp.current' }}>

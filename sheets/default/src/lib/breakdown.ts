@@ -7,13 +7,19 @@
 import type { Ability, Skill } from '../../../../cache/schemas/character'
 import type { CharacterSnapshot } from './character'
 import { label, t, tf } from './labels'
-import { evaluate, fillFormula, signed, signedDice, testDice, testPenalty, walkingSpeed } from './rules'
+import { evaluate, fillFormula, passives, signed, signedDice, testDice, testPenalty, walkingSpeed } from './rules'
 
 /** What a breakdown can be opened for. */
 export type BreakdownOf =
   | { kind: 'ac' | 'initiative' | 'speed' }
   | { kind: 'ability' | 'save', key: Ability }
   | { kind: 'skill', key: Skill }
+  | { kind: 'proficiency' | 'hp' }
+  | { kind: 'passive', key: typeof passives[number]['key'] }
+  /** A tool's check, one of the transform's toolChecks. */
+  | { kind: 'tool', id: string, name: string }
+  /** A casting class's spell attack and save DC, by its place in the transform's spellCasters. */
+  | { kind: 'caster', index: number, name: string }
 
 export type Part = {
   name: string
@@ -27,7 +33,7 @@ export type Section = {
   /** Its heading, when a panel has more than one. */
   title?: string
   parts: Part[]
-  totals: { name: string, value: string }[]
+  totals: { name: string, value: string, note?: string }[]
   /** What the roll adds besides the total: Exhaustion's penalty, Bless's dice. */
   rolls?: Part[]
 }
@@ -67,6 +73,12 @@ class Sum {
     // the first part is what the others add to: no sign
     this.parts.push({ name, value: this.parts.length ? signed(value) : String(value), note })
     this.value += value
+  }
+
+  /** What a bonus starts from, an ability's modifier: shown with its sign, 0 too. */
+  start(name: string, value: number | undefined) {
+    this.value = Number(value ?? 0) || 0
+    this.parts.push({ name, value: signed(this.value) })
   }
 
   /** A bonus, which always has its sign and is left out when it's 0. */
@@ -148,11 +160,13 @@ class Sum {
   }
 }
 
+const diceKeys = { save: 'data.savingThrowDice', check: 'data.abilityCheckDice', attack: 'data.attackDice' }
+
 /** What a roll takes besides its bonus: Exhaustion's penalty and the dice modifiers add. */
-function rollParts(snapshot: CharacterSnapshot, kind: 'save' | 'check'): Part[] {
+function rollParts(snapshot: CharacterSnapshot, kind: 'save' | 'check' | 'attack'): Part[] {
   const penalty = testPenalty(snapshot)
   const parts: Part[] = penalty ? [{ name: t('Character.Exhaustion'), value: signed(-penalty) }] : []
-  const sources = modifiersOf(snapshot, kind === 'save' ? 'data.savingThrowDice' : 'data.abilityCheckDice')
+  const sources = modifiersOf(snapshot, diceKeys[kind])
   const plain = (value: unknown) => String(value ?? '').replace(/\s+/g, '').replace(/^\+/, '')
   for (const term of testDice(snapshot, kind).match(/[+-][^+-]+/g) ?? []) {
     const source = sources.find(({ value }) => plain(value) === plain(term))
@@ -189,8 +203,7 @@ function armorClass(snapshot: CharacterSnapshot): Section[] {
 function initiative(snapshot: CharacterSnapshot): Section[] {
   const view = snapshot.view.data
   const sum = new Sum(snapshot)
-  sum.parts.push({ name: label('Ability', 'dex'), value: signed(view.abilities?.dex?.modifier) })
-  sum.value = Number(view.abilities?.dex?.modifier ?? 0)
+  sum.start(label('Ability', 'dex'), view.abilities?.dex?.modifier)
   sum.shared('data.abilityCheckBonus')
   sum.proficiency(view.initiativeProficiency, snapshot.model.data.initiativeProficiency, 'data.initiativeProficiency')
   sum.modifiers('data.initiativeBonus', true)
@@ -224,8 +237,7 @@ function savingThrow(snapshot: CharacterSnapshot, key: Ability): Section {
   const stored = snapshot.model.data.abilities?.[key]?.savingThrow
   const path = `data.abilities.${key}.savingThrow`
   const sum = new Sum(snapshot)
-  sum.parts.push({ name: label('Ability', key), value: signed(ability?.modifier) })
-  sum.value = Number(ability?.modifier ?? 0)
+  sum.start(label('Ability', key), ability?.modifier)
   sum.proficiency(ability?.savingThrow?.proficiency, stored?.proficiency, `${path}.proficiency`)
   sum.bonus(t('Character.OtherBonus'), Number(stored?.otherBonus ?? 0))
   sum.shared('data.savingThrowBonus')
@@ -254,8 +266,7 @@ function ability(snapshot: CharacterSnapshot, key: Ability): Section[] {
   }]
 
   const check = new Sum(snapshot)
-  check.parts.push({ name: label('Ability', key), value: signed(view?.modifier) })
-  check.value = Number(view?.modifier ?? 0)
+  check.start(label('Ability', key), view?.modifier)
   check.shared('data.abilityCheckBonus')
   const total = Number(view?.checkBonus ?? view?.modifier ?? 0)
   const parts = check.finish(total)
@@ -274,8 +285,7 @@ function skill(snapshot: CharacterSnapshot, key: Skill): Section[] {
   const modifier = Number((from && snapshot.view.data.abilities?.[from]?.modifier) ?? 0)
   const path = `data.skills.${key}`
   const sum = new Sum(snapshot)
-  sum.parts.push({ name: label('Ability', from ?? ''), value: signed(modifier) })
-  sum.value = modifier
+  sum.start(label('Ability', from ?? ''), modifier)
   sum.proficiency(view?.proficiency, stored?.proficiency, `${path}.proficiency`)
   sum.bonus(t('Character.OtherBonus'), Number(stored?.otherBonus ?? 0))
   sum.shared('data.abilityCheckBonus')
@@ -288,6 +298,118 @@ function skill(snapshot: CharacterSnapshot, key: Skill): Section[] {
   }]
 }
 
+function proficiencyBonus(snapshot: CharacterSnapshot): Section[] {
+  const level = Number(snapshot.view.data.level ?? 1) || 1
+  const sum = new Sum(snapshot)
+  sum.start(tf('Character.LevelN', { level }), Math.floor(2 + (level - 1) / 4))
+  sum.modifiers('data.proficiencyBonus', true)
+  const total = Number(snapshot.view.data.proficiencyBonus ?? 2)
+  return [{ parts: sum.finish(total, snapshot.model.data.proficiencyBonus, true), totals: [{ name: t('Monster.ProficiencyBonus'), value: signed(total) }] }]
+}
+
+/**
+ * The maximum hit points: the average by class, which a stored maximum (rolled, usually) stands
+ * beside rather than strikes out.
+ */
+function hitPoints(snapshot: CharacterSnapshot): Section[] {
+  const view = snapshot.view.data
+  const level = Number(view.level ?? 1) || 1
+  const constitution = Number(view.abilities?.con?.modifier ?? 0)
+  const sum = new Sum(snapshot)
+  for (const [index, entry] of (snapshot.model.data.classes ?? []).entries()) {
+    const die = Number(entry.hd ?? 8)
+    const levels = Number(entry.level ?? 1)
+    const each = die / 2 + 1
+    const name = entry.name?.trim() || t('Common.Unnamed')
+    if (index) sum.add(name, levels * each, `${levels} × ${each}`)
+    // the first class's first level is its whole die
+    else sum.add(name, die + (levels - 1) * each, levels > 1 ? `${die} + ${levels - 1} × ${each}` : undefined)
+  }
+  sum.bonus(label('Ability', 'con'), constitution * level, `${signed(constitution)} × ${level}`)
+  const perLevel = new Sum(snapshot)
+  perLevel.modifiers('data.hpBonusPerLevel', true)
+  const sources = perLevel.parts.filter(({ unused }) => !unused).map(({ name }) => name)
+  sum.bonus(sources.join(', '), perLevel.value * level, `${signed(perLevel.value)} × ${level}`)
+  sum.shared('data.hpBonus')
+  if (sum.value < 1) sum.replace(t('Character.Minimum'), 1)
+
+  const stored = snapshot.model.data.hp?.maximum
+  if (stored === undefined || stored === null) {
+    sum.modifiers('data.hp.maximum')
+    const total = Number(view.hp?.maximum ?? sum.value)
+    return [{ parts: sum.finish(total), totals: [{ name: t('Character.Maximum'), value: String(total) }] }]
+  }
+  const average = Number(snapshot.view.hpAverage ?? sum.value)
+  sum.finish(average)
+  // the stored maximum is final: no modifier of the maximum changes it
+  for (const modifier of modifiersOf(snapshot, 'data.hp.maximum')) {
+    const value = String(modifier.value ?? '')
+    const shown = modifier.mode === 'add' && Number.isFinite(Number(value)) ? signed(Number(value)) : value
+    sum.parts.push({ name: nameOfModifier(modifier), value: shown, note: t('Character.NotApplied'), unused: true })
+  }
+  return [{
+    parts: sum.parts,
+    totals: [{ name: t('Character.Average'), value: String(average) }, { name: t('Character.Maximum'), value: String(stored), note: t('Character.EnteredOnSheet') }]
+  }]
+}
+
+function passive(snapshot: CharacterSnapshot, key: typeof passives[number]['key']): Section[] {
+  const { name, skill } = passives.find((each) => each.key === key)!
+  const sum = new Sum(snapshot)
+  sum.add(t('Character.BaseScore'), 10)
+  sum.add(label('Skill', skill), Number(snapshot.view.data.skills?.[skill]?.bonus ?? 0))
+  sum.modifiers(`data.${key}`)
+  const total = Number(snapshot.view.data[key] ?? 10)
+  return [{ parts: sum.finish(total, snapshot.model.data[key]), totals: [{ name: t(name), value: String(total) }] }]
+}
+
+function toolCheck(snapshot: CharacterSnapshot, id: string, name: string): Section[] {
+  const tools = snapshot.view.toolChecks as any[] | undefined
+  const tool = Array.isArray(tools) ? tools.find((each) => (each.id ?? each.name) === id) : undefined
+  // gone while the panel was open
+  if (!tool?.toolAbility) return []
+  const sum = new Sum(snapshot)
+  sum.start(label('Ability', tool.toolAbility), snapshot.view.data.abilities?.[tool.toolAbility as Ability]?.modifier)
+  if (tool.proficient) sum.bonus(t('Monster.ProficiencyBonus'), Number(snapshot.view.data.proficiencyBonus ?? 2), label('ProficiencyLevel', 'proficient'))
+  sum.shared('data.abilityCheckBonus')
+  const total = Number(tool.bonus ?? 0)
+  return [{ parts: sum.finish(total), totals: [{ name, value: signed(total) }], rolls: rollParts(snapshot, 'check') }]
+}
+
+/** A casting class's spell attack and save DC. */
+function spellcasting(snapshot: CharacterSnapshot, index: number): Section[] {
+  const casters = snapshot.view.spellCasters as any[] | undefined
+  const caster = Array.isArray(casters) ? casters[index] : undefined
+  if (!caster) return []
+  const key = caster.spellcastingAbility as Ability | undefined
+  const modifier = Number((key && snapshot.view.data.abilities?.[key]?.modifier) ?? 0)
+  const proficiency = Number(snapshot.view.data.proficiencyBonus ?? 0)
+
+  const attack = new Sum(snapshot)
+  if (key) attack.start(label('Ability', key), modifier)
+  attack.bonus(t('Monster.ProficiencyBonus'), proficiency)
+  attack.shared('data.spellAttackBonus')
+  const bonus = Number(caster.spellAttack ?? 0)
+
+  const save = new Sum(snapshot)
+  save.add(t('Character.BaseScore'), 8)
+  if (key) save.add(label('Ability', key), modifier)
+  save.bonus(t('Monster.ProficiencyBonus'), proficiency)
+  save.shared('data.spellDCBonus')
+  const dc = Number(caster.spellDC ?? 10)
+
+  return [{
+    title: t('Character.SpellAttack'),
+    parts: attack.finish(bonus),
+    totals: [{ name: t('Character.SpellAttack'), value: signed(bonus) }],
+    rolls: rollParts(snapshot, 'attack')
+  }, {
+    title: t('Character.SpellSaveDC'),
+    parts: save.finish(dc),
+    totals: [{ name: t('Character.SpellSaveDC'), value: String(dc) }]
+  }]
+}
+
 /** The panel's sections for what it's open for. */
 export function breakdown(snapshot: CharacterSnapshot, of: BreakdownOf): Section[] {
   switch (of.kind) {
@@ -297,6 +419,11 @@ export function breakdown(snapshot: CharacterSnapshot, of: BreakdownOf): Section
     case 'ability': return ability(snapshot, of.key)
     case 'save': return [savingThrow(snapshot, of.key)]
     case 'skill': return skill(snapshot, of.key)
+    case 'proficiency': return proficiencyBonus(snapshot)
+    case 'hp': return hitPoints(snapshot)
+    case 'passive': return passive(snapshot, of.key)
+    case 'tool': return toolCheck(snapshot, of.id, of.name)
+    case 'caster': return spellcasting(snapshot, of.index)
   }
 }
 
@@ -309,5 +436,10 @@ export function breakdownTitle(of: BreakdownOf) {
     case 'ability': return label('Ability', of.key)
     case 'save': return tf('Character.NameSave', { name: label('Ability', of.key) })
     case 'skill': return label('Skill', of.key)
+    case 'proficiency': return t('Monster.ProficiencyBonus')
+    case 'hp': return t('Common.HitPoints')
+    case 'passive': return t(passives.find(({ key }) => key === of.key)!.name)
+    case 'tool': return of.name
+    case 'caster': return tf('Character.SpellcastingOf', { name: of.name })
   }
 }
