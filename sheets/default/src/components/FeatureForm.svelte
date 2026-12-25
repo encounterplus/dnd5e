@@ -8,8 +8,8 @@
 
   // The form of a class feature, a species trait or a feat, open under it: its name, its text and
   // its simple settings, as the app's forms have them (class-feature.json, species-trait.json,
-  // character-feat.json), and its bonuses, with those of its chosen options (a trait has only
-  // those). The actions and spells it grants and the options themselves stay in the app's form.
+  // character-feat.json), and its bonuses, with those of its chosen options.
+  // The actions and spells it grants and the options themselves stay in the app's form.
   let { character, path, kind }: { character: Character, path: string, kind: 'feature' | 'trait' | 'feat' } = $props()
 
   const entry = $derived.by<any>(() => {
@@ -34,7 +34,7 @@
     <Field {character} path={`${path}.${kind === 'feat' ? 'descr' : 'text'}`} label={t('Common.Description')} type="markdown" />
   </div>
 
-  {#if kind !== 'trait'}<EntryBonuses {character} {path} ofClass={kind === 'feature'} />{/if}
+  <EntryBonuses {character} {path} ofClass={kind === 'feature'} />
   {#each entry.options ?? [] as option, index}
     {#if option.chosen}
       <EntryBonuses {character} path={`${path}.options[${index}]`} title={tf('Character.BonusesOf', { name: nameOf(option) })} ofClass={kind === 'feature'} />

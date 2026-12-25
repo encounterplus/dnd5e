@@ -16,13 +16,14 @@
     "text": "text"
   },
 
-  // a species trait: its text, and the actions and spells it grants (a Dragonborn's Breath
-  // Weapon), as forms/partials/species-trait.json writes it. options: the choice it offers (an
+  // a species trait: its text, the modifiers it gives (Dwarven Toughness) and the actions and
+  // spells it grants (a Dragonborn's Breath Weapon), as forms/partials/species-trait.json writes it. options: the choice it offers (an
   // Elf's lineage), one of them chosen; spellcastingAbility: the ability its spells and its
   // options' spells are cast with, when they name none (Intelligence, Wisdom or Charisma)
   "Trait": {
     "name": "string",
     "text": "text",
+    "modifiers": { "type": ["Modifier"], "ids": true },
     "actions": ["Action"],
     "spells": { "type": ["GrantedSpell"], "copyFrom": "Spell" },
     "options": ["TraitOption"],

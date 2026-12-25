@@ -10,8 +10,9 @@
   // the character, listed and edited as the character's own on the Features tab. In a form `title`
   // tells an option's from its feature's. The one being edited is kept here, since lib/editing holds
   // the form, which stays open around it. `ofClass`: a class feature's, whose values can read the class level.
-  let { character, path, title = t('Character.Bonuses'), hint, ofClass = false }: {
-    character: Character, path: string, title?: string, hint?: string, ofClass?: boolean
+  // `adds`: new ones can be added; the species' go on its traits.
+  let { character, path, title = t('Character.Bonuses'), hint, ofClass = false, adds = true }: {
+    character: Character, path: string, title?: string, hint?: string, ofClass?: boolean, adds?: boolean
   } = $props()
 
   const list = $derived(`${path}.modifiers`)
@@ -32,7 +33,7 @@
 
 <div class="bonuses-header">
   <h4>{title}</h4>
-  <HeaderButton icon="new" title={t('Character.NewBonus')} onclick={add} />
+  {#if adds}<HeaderButton icon="new" title={t('Character.NewBonus')} onclick={add} />{/if}
 </div>
 {#each bonuses as bonus, index (paths[index])}
   {@const at = paths[index]}

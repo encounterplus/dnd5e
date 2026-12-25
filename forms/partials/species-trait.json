@@ -1,5 +1,5 @@
 // a species trait, as schemas/partials/common.json declares Trait: generic-feature's name and
-// text, and the actions it grants (a Dragonborn's Breath Weapon)
+// text, the modifiers it gives, and the actions it grants (a Dragonborn's Breath Weapon)
 {
   "sections": [
     {
@@ -21,6 +21,16 @@
           "custom": {
             "lines": 10
           }
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "fields": [
+        {
+          "title": "Common.Modifiers",
+          "type": "modifiers",
+          "attribute": "modifiers"
         }
       ]
     },

@@ -19,7 +19,9 @@
       "filter": "level == nil or level <= parent.level or (parent.level == nil and level <= 1)",
       "variables": { "classLevel": "parent.level" }
     },
+    // the species' own, and its traits' (Dwarven Toughness)
     "data.species",
+    "data.species.traits",
     { "attribute": "data.items", "filter": "parentId == nil and equipped != false and (attunement != true or attuned == true)" },
     "data.feats",
     // the chosen option of a species trait's, a feat's or a class feature's choice (a Wood Elf's

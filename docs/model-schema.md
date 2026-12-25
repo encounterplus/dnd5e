@@ -132,7 +132,7 @@ They may do arithmetic and use `floor`, `ceil`, `round`, `min`, `max` and `abs`,
 
 ### Trait, TraitOption and ClassFeature
 
-- **`Trait`** is a species trait. It has text, and can grant `actions`, `spells` and `options`.
+- **`Trait`** is a species trait. It has text, and can give `modifiers` and grant `actions`, `spells` and `options`. Put a bonus on the trait it comes from (Dwarven Toughness): the species' own `modifiers` count too, but no trait shows them.
 - **`ClassFeature`** is a class or subclass feature. It has a `level`, `modifiers`, `actions`, `spells`, `options`, and optionally a `spellChoice`, which is the level of a spell the player picks (Mystic Arcanum). On a character's copy, `subclass` names the subclass the feature comes from; the class's own features have none.
 - **`TraitOption`** is one option of a choice. Examples are an Elf's lineage, a Cleric's Divine Order, or Metamagic. Only options marked `chosen` count: their actions, spells and modifiers join the parent's. With `multipleChoice` on the parent, several options can be chosen.
 
@@ -201,9 +201,9 @@ So a Belt of Giant Strength (`upgrade` 21) and a boon's +1 (`add`) give a Streng
 
 ### The character's own modifiers
 
-Blessings, curses and lasting spell effects are the character's own `modifiers`, beside `data`. The Bonuses box on the sheet's Features tab adds, edits and removes them and turns them on and off. The modifiers of items, features, feats and species are edited with them on the sheet, each at its source. The app's form has them under Modifiers, where a new one gets the scope Self.
+Blessings, curses and lasting spell effects are the character's own `modifiers`, beside `data`. The Bonuses box on the sheet's Features tab adds, edits and removes them and turns them on and off. The modifiers of items, features, feats, traits and species are edited with them on the sheet, each at its source. The app's form has them under Modifiers, where a new one gets the scope Self.
 
-With `attributes.ignoreModifiers` set to `true`, the modifiers of the species, class features, feats and items don't count. The character's own still do. Use it for a plain sheet: when content has wrong modifiers, when a player does their own math, or when an integration writes final values. The switch is Ignore Modifiers, in the app's form and in the sheet's Abilities & Overrides.
+With `attributes.ignoreModifiers` set to `true`, the modifiers of the species and its traits, class features, feats and items don't count. The character's own still do. Use it for a plain sheet: when content has wrong modifiers, when a player does their own math, or when an integration writes final values. The switch is Ignore Modifiers, in the app's form and in the sheet's Abilities & Overrides.
 
 It doesn't change values that aren't modifiers: base Armor Class, weapon damage, an item's own `attackBonus`, `damageBonus` and `acBonus`, and granted actions and spells.
 
@@ -240,7 +240,7 @@ A number stored in `spellSlots.N.available` replaces the worked-out value. Clear
 
 The transform:
 
-1. **Gathers modifiers** from class features the class has reached, species, items in use, feats and chosen options, unless `attributes.ignoreModifiers` is on. The app adds the character's own.
+1. **Gathers modifiers** from class features the class has reached, the species and its traits, items in use, feats and chosen options, unless `attributes.ignoreModifiers` is on. The app adds the character's own.
 2. **Works out the numbers:**
    - level and proficiency bonus
    - ability scores and modifiers

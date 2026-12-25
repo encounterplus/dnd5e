@@ -302,8 +302,8 @@
       {:else}
         <p class="empty">{t('Character.NoFeatures')}</p>
       {/each}
-      <!-- the species' own, not its traits': it has no form on the sheet -->
-      <EntryBonuses {character} path="data.species" />
+      <!-- the species' own, only when it has any (older content): new ones go on a trait -->
+      {#if data.species?.modifiers?.length}<EntryBonuses {character} path="data.species" adds={false} />{/if}
     {:else}
       <!-- a 2014 race kept from before: shown as it is -->
       <h3><Reference entry={species} /></h3>

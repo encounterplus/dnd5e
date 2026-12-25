@@ -105,9 +105,9 @@ The Bonuses box on the Features tab holds the character's own modifiers (the ent
 
 - **Applies To** is a menu of named targets, listed in `lib/bonuses.ts`. Other takes any path. When a target in the menu gets a new path or a new `modifiers` group in the transform, update the list too.
 - **New bonuses have the scope `self`.** A `global` one doesn't count on the character itself, so its row says so and has a button to change it.
-- **Items, class features and feats** have a Bonuses section in their form (`EntryBonuses.svelte`), with the same fields (`BonusFields.svelte`) but no name: a bonus goes by its item's or feature's. These are the copy's `modifiers`, which count only with the scope `global`, so that's the scope the form gives them.
-- **Options:** a feature, feat or trait with a chosen option has a section for that option's bonuses too. Options that aren't chosen don't count, so theirs aren't shown. A trait has no bonuses besides its options'.
-- **The species** has no form on the sheet, so its own bonuses are listed at the end of its box.
+- **Items, class features, traits and feats** have a Bonuses section in their form (`EntryBonuses.svelte`), with the same fields (`BonusFields.svelte`) but no name: a bonus goes by its item's or feature's. These are the copy's `modifiers`, which count only with the scope `global`, so that's the scope the form gives them.
+- **Options:** a feature, feat or trait with a chosen option has a section for that option's bonuses too. Options that aren't chosen don't count, so theirs aren't shown.
+- **The species' own bonuses** are listed at the end of its box when it has any, to change or remove. New ones go on the trait that gives them.
 - **An opened row lists what it gives** (`BonusLine.svelte`), the chosen options' included. A formula is shown with names in place of its paths.
 - **An item's own +1 isn't one of these.** It's `attackBonus`, `damageBonus` or `acBonus`.
 - **Lists have a menu for the value:** damage resistances, immunities and vulnerabilities, and languages (`set` in `lib/bonuses.ts`). So do proficiency levels, which are raised or set, never added to (`level`).
