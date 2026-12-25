@@ -356,7 +356,7 @@
           </label>
           {#if bonusText(bonus)}<small>{bonusText(bonus)}</small>{/if}
           {#if problem && !(editing && problem.kind === 'incomplete')}<small class="over">{problem.text}</small>{/if}
-          {#if problem?.kind === 'global'}
+          {#if problem?.kind === 'scope'}
             <button class="outline small" onclick={() => character.set(`${path}.scope`, 'self').catch(() => {})}>{t('Character.BonusMakeCount')}</button>
           {/if}
         </div>

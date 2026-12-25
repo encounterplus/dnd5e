@@ -5,10 +5,11 @@
   import EnumField from '../lib/EnumField.svelte'
   import EnumSet from '../lib/EnumSet.svelte'
   import Field from '../lib/Field.svelte'
+  import ItemBonuses from './ItemBonuses.svelte'
 
   // An item's form, open under its row: the fields of the app's (forms/partials/character-item.json),
   // shown for the same types. What the row already edits (quantity, equipped, the charges spent, the
-  // mastery) isn't repeated, and its modifiers, actions and spells stay in the app's form.
+  // mastery) isn't repeated, and its actions and spells stay in the app's form.
   let { character, item, path }: { character: Character, item: any, path: string } = $props()
 
   const armor = $derived(['armor', 'lightArmor', 'mediumArmor', 'heavyArmor', 'shield'].includes(item.type))
@@ -89,4 +90,6 @@
       <Field {character} path={`${path}.ignoreWeight`} label={t('Item.IgnoreWeight')} type="switch" />
     {/if}
   </div>
+
+  <ItemBonuses {character} {path} />
 </EntryForm>

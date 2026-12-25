@@ -1,10 +1,12 @@
-// The character's own bonuses: the entity's own modifiers, as the Features tab lists and edits them.
+// Bonuses, as the sheet names modifiers: the character's own (the entity's modifiers, on the Features
+// tab) and an item's (in the item's form), listed and edited alike.
 // A target is a path of the transform's `modifiers` groups (views/transforms/character.json) with a
 // name to pick it by; any other path works too, typed by hand.
 
 import type { CharacterData } from '../../../../cache/schemas/character'
+import type { EnumName } from './enums'
 import { label, t, tf } from './labels'
-import { abilities, passives, skills } from './rules'
+import { abilities, passives, senses, skills } from './rules'
 
 export type Mode = NonNullable<EPModifier['mode']>
 
@@ -18,6 +20,10 @@ export interface Target {
   mode?: Mode
   /** It takes dice (`1d4`), one more list of them for every roll, and only adding makes sense. */
   dice?: boolean
+  /** It's a list that takes keys of this set, one more for every bonus (a damage resistance): only adding makes sense. */
+  set?: EnumName
+  /** It's a list that takes text (a condition's name): only adding makes sense. */
+  text?: boolean
   /** The values that make it final once one is stored (the transform's overrides): no bonus counts then. */
   final?: { path: string, name: string }[]
 }
@@ -85,6 +91,20 @@ const namedGroups = (): TargetGroup[] => {
         ...skills.map((key) => overridable({ path: `data.skills.${key}.bonus`, name: label('Skill', key) })),
         ...passives.map(({ key, name }) => overridable({ path: `data.${key}`, name: t(name) }))
       ]
+    },
+    {
+      name: t('Character.BonusDefenses'),
+      targets: [
+        { path: 'data.damageResistances', name: t('Character.BonusResistance'), set: 'Damage' },
+        { path: 'data.damageImmunities', name: t('Character.BonusImmunity'), set: 'Damage' },
+        { path: 'data.damageVulnerabilities', name: t('Character.BonusVulnerability'), set: 'Damage' },
+        { path: 'data.conditionImmunities', name: t('Character.BonusConditionImmunity'), text: true },
+        { path: 'data.languages', name: t('Common.Language'), set: 'Language' }
+      ]
+    },
+    {
+      name: t('Common.Senses'),
+      targets: senses.map((key) => ({ path: `data.senses.${key}`, name: label('Sense', key), mode: 'upgrade' as const }))
     }
   ]
 }
@@ -101,14 +121,27 @@ export function targetOf(path: string | undefined) {
   return byPath.get(path ?? '')
 }
 
+/** Whether bonuses to it only add: dice, or an entry of a list. */
+export const onlyAdds = (target: Target | undefined) => !!(target?.dice || target?.set || target?.text)
+
 /** A mode's name: Add, At Least… */
 export const modeName = (mode: string) => t(`Character.BonusMode.${mode}`)
 
-/** What a bonus does: `Armor Class +2`, `Strength: At least 19`. A path the menu lacks is shown as it is. */
+/** The text that says what the value of a bonus can be; none for one picked from a menu. */
+export function bonusHint(modifier: EPModifier | undefined) {
+  const target = targetOf(modifier?.attribute)
+  if (target?.set) return undefined
+  if (target?.text) return 'Character.BonusTextHint'
+  return target?.dice ? 'Character.BonusDiceHint' : 'Character.BonusFormHint'
+}
+
+/** What a bonus does: `Armor Class +2`, `Strength: At least 19`, `Damage Resistance: Fire`. A path the menu lacks is shown as it is. */
 export function bonusText(modifier: EPModifier) {
-  const name = targetOf(modifier.attribute)?.name ?? modifier.attribute ?? ''
+  const target = targetOf(modifier.attribute)
+  const name = target?.name ?? modifier.attribute ?? ''
   const value = String(modifier.value ?? '').trim()
   if (!value) return name
+  if (target?.set || target?.text) return `${name}: ${target.set ? label(target.set, value) : value}`
   switch (modifier.mode) {
     case 'add': return `${name} ${/^[-+]/.test(value) ? value : `+${value}`}`.trim()
     case 'multiply': return `${name} ×${value}`.trim()
@@ -118,14 +151,20 @@ export function bonusText(modifier: EPModifier) {
   }
 }
 
-/** Why a bonus changes nothing, turned on or not; nothing when it counts. `data` is the stored one. */
-export function bonusProblem(modifier: EPModifier, data: CharacterData): { kind: 'global' | 'incomplete' | 'other', text: string } | undefined {
-  if (modifier.scope === 'global') return { kind: 'global', text: t('Character.BonusGlobal') }
+/** The scope a bonus counts with: the character's own any but Global, one inside its data (an item's) only Global. */
+export const scopeOf = (own: boolean) => own ? 'self' : 'global'
+
+/**
+ * Why a bonus changes nothing, turned on or not; nothing when it counts. `data` is the stored one;
+ * `own` tells the character's own from an item's.
+ */
+export function bonusProblem(modifier: EPModifier, data: CharacterData, own = true): { kind: 'scope' | 'incomplete' | 'other', text: string } | undefined {
+  if (own === (modifier.scope === 'global')) return { kind: 'scope', text: t(own ? 'Character.BonusGlobal' : 'Character.BonusNotGlobal') }
   if (!modifier.attribute || !String(modifier.value ?? '').trim()) return { kind: 'incomplete', text: t('Character.BonusIncomplete') }
   const target = targetOf(modifier.attribute)
   if (!target) return undefined
   // the app adds dice to the dice keys only: a number that gets them stays as it is
-  if (!target.dice && /\dd\d/i.test(String(modifier.value))) return { kind: 'other', text: t('Character.BonusNeedsNumber') }
+  if (!target.dice && !target.set && !target.text && /\dd\d/i.test(String(modifier.value))) return { kind: 'other', text: t('Character.BonusNeedsNumber') }
   const typed = target.final?.find(({ path }) => stored(data, path) != null)
   if (typed) return { kind: 'other', text: tf('Character.BonusOverridden', { name: typed.name }) }
   // the Speed is the species': without one the sheet shows 30, whatever is added

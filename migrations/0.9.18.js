@@ -259,6 +259,7 @@ function migrate(entity, migration) {
   if (data.species && fillSpecies(data.species)) changed = true
 
   if (giveIds(data.items)) changed = true
+  if (fillList(data.items, function (item) { return !!item && giveIds(item.modifiers) })) changed = true
   if (giveIds(data.spells)) changed = true
   if (giveIds(data.actions)) changed = true
   if (giveIds(data.feats)) changed = true

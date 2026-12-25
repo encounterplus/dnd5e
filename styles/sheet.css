@@ -1376,6 +1376,15 @@
     grid-column: 1 / -1;
   }
 
+  /* what a bonus applies to: two columns, so the longer names aren't cut off */
+  .field.target {
+    grid-column: span 2;
+
+    @media (max-width: 359.98px) {
+      grid-column: auto;
+    }
+  }
+
   .field.switch {
     flex-direction: row;
     align-items: center;
@@ -1798,6 +1807,38 @@
 
   small.over {
     color: var(--primary-color);
+  }
+}
+
+/* an item's bonuses in its form: the heading with its +, and the fields of the one being edited */
+#character.sheet .bonuses-header {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+#character.sheet .bonus-fields {
+  margin: 0.2rem 0 0.5rem;
+  padding-left: 0.6rem;
+  border-left: 2px solid var(--ability-mod-color);
+
+  > small {
+    display: block;
+    margin-top: 0.3rem;
+    color: var(--muted-color);
+  }
+}
+
+#character.sheet .item-bonuses {
+  margin: 0 0 0.4rem;
+
+  small {
+    display: inline;
+  }
+
+  .label {
+    margin-right: 0.3rem;
   }
 }
 

@@ -88,7 +88,7 @@ The app rejects writes that don't fit the schema. Its errors reach the status li
 
 Items, actions, spells, class features, species traits and feats have a pencil that opens the entry's form under its row. New Item, New Action and the others add an empty entry (`addBlank`, `addBlankFeature`) and open its form.
 
-- **Same keys as the app's form.** Each form edits what its partial in `forms/partials/` does, under the same conditions. It leaves out what the row already edits, and the nested lists (modifiers, granted actions and spells, options, steps by level), which stay in the app's form.
+- **Same keys as the app's form.** Each form edits what its partial in `forms/partials/` does, under the same conditions. It leaves out what the row already edits, and the nested lists (modifiers other than an item's, granted actions and spells, options, steps by level), which stay in the app's form.
 - **Forms read the stored entry**, never the view's, which has the transform's numbers over it (an action's `limitedUse.maxUses`, for example).
 - **An action's Time picks its panel.** Other, the last choice, stores no `activation.unit`, which is what the transform and the sheet list under Other Actions; minutes and hours are listed there too.
 - **Uses takes a number or a formula**, stored as text in `limitedUse.maxUses`. The action form leaves it out when the action has Uses by Level, which replace it.
@@ -105,7 +105,9 @@ The Bonuses box on the Features tab holds the character's own modifiers (the ent
 
 - **Applies To** is a menu of named targets, listed in `lib/bonuses.ts`. Other takes any path. When a target in the menu gets a new path or a new `modifiers` group in the transform, update the list too.
 - **New bonuses have the scope `self`.** A `global` one doesn't count on the character itself, so its row says so and has a button to change it.
-- **A row says why a bonus doesn't count:** it's `global`, it has no target or value yet, it has dice on a value that takes a number, its target has an override (`final` in `lib/bonuses.ts`), or it changes the Speed of a character without a species.
+- **An item's bonuses** are edited in its form on the Inventory tab, with the same fields (`BonusFields.svelte`) but no name: they go by the item's. They're the item copy's `modifiers`, which count only with the scope `global`, so that's the scope the form gives them. An opened item lists what it gives. Its own +1 isn't one of these: it's `attackBonus`, `damageBonus` or `acBonus`.
+- **Lists have a menu for the value:** damage resistances, immunities and vulnerabilities, and languages (`set` in `lib/bonuses.ts`).
+- **A row says why a bonus doesn't count:** its scope is the wrong one, it has no target or value yet, it has dice on a value that takes a number, its target has an override (`final` in `lib/bonuses.ts`), or it changes the Speed of a character without a species.
 
 ### Header and side box forms
 

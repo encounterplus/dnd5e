@@ -207,7 +207,8 @@
           "equipped": "boolean",
           "attuned": "boolean",
           "ignoreWeight": "boolean",
-          "modifiers": ["Modifier"],
+          // the sheet's item form edits them one by one
+          "modifiers": { "type": ["Modifier"], "ids": true },
           // copied from the entry's data, as schemas/item.json declares it
           "type": "ItemType",
           "typeDetail": "string",

@@ -4,8 +4,8 @@
 
 import type { Character } from './character'
 
-/** An entry reached by its place in one of the lists with ids (schemas/character.json `ids`, `tree`). */
-const byPlace = /^(data\.(?:items|spells|actions|feats|species\.traits|classes\[\d+\]\.features))\[(\d+)\]/
+/** An entry reached by its place in one of the lists with ids (schemas/character.json `ids`, `tree`), an item's modifiers among them. */
+const byPlace = /^(data\.(?:items\[(?!\d+\])[^\]]+\]\.modifiers|items|spells|actions|feats|species\.traits|classes\[\d+\]\.features))\[(\d+)\]/
 
 type Entry = { id?: string }
 
