@@ -5,7 +5,7 @@
   import EnumField from '../lib/EnumField.svelte'
   import EnumSet from '../lib/EnumSet.svelte'
   import Field from '../lib/Field.svelte'
-  import ItemBonuses from './ItemBonuses.svelte'
+  import EntryBonuses from './EntryBonuses.svelte'
 
   // An item's form, open under its row: the fields of the app's (forms/partials/character-item.json),
   // shown for the same types. What the row already edits (quantity, equipped, the charges spent, the
@@ -91,5 +91,5 @@
     {/if}
   </div>
 
-  <ItemBonuses {character} {path} />
+  <EntryBonuses {character} {path} hint={t('Character.ItemBonusesHint')} />
 </EntryForm>

@@ -223,6 +223,15 @@ function giveIds(list) {
   return changed
 }
 
+// gives ids to the modifiers of an item, a feat, a feature, a trait or the species, and to those of
+// its options
+function giveModifierIds(owner) {
+  if (!owner || typeof owner !== "object") return false
+  var changed = giveIds(owner.modifiers)
+  if (fillList(owner.options, giveModifierIds)) changed = true
+  return changed
+}
+
 // makes every use limit in the data hold its uses as text, at any depth
 function textUses(value) {
   if (!value || typeof value !== "object") return false
@@ -259,14 +268,18 @@ function migrate(entity, migration) {
   if (data.species && fillSpecies(data.species)) changed = true
 
   if (giveIds(data.items)) changed = true
-  if (fillList(data.items, function (item) { return !!item && giveIds(item.modifiers) })) changed = true
+  if (fillList(data.items, giveModifierIds)) changed = true
   if (giveIds(data.spells)) changed = true
   if (giveIds(data.actions)) changed = true
   if (giveIds(data.feats)) changed = true
+  if (fillList(data.feats, giveModifierIds)) changed = true
   if (data.species && giveIds(data.species.traits)) changed = true
+  if (giveModifierIds(data.species)) changed = true
+  if (data.species && fillList(data.species.traits, giveModifierIds)) changed = true
   var classes = Array.isArray(data.classes) ? data.classes : []
   for (var i = 0; i < classes.length; i++) {
     if (classes[i] && giveIds(classes[i].features)) changed = true
+    if (classes[i] && fillList(classes[i].features, giveModifierIds)) changed = true
   }
 
   // last: what was copied from the library above can still have numbers

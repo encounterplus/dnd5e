@@ -6,10 +6,13 @@
   import RemoveButton from '../lib/RemoveButton.svelte'
   import BonusFields from './BonusFields.svelte'
 
-  // The Bonuses of an item's form: the modifiers it gives the character while it's in use, listed and
-  // edited as the character's own on the Features tab. The one being edited is kept here, since
-  // lib/editing holds the item's form, which stays open around it.
-  let { character, path }: { character: Character, path: string } = $props()
+  // The bonuses of an item, a feature, a feat, a chosen option or the species: the modifiers it gives
+  // the character, listed and edited as the character's own on the Features tab. In a form `title`
+  // tells an option's from its feature's. The one being edited is kept here, since lib/editing holds
+  // the form, which stays open around it. `ofClass`: a class feature's, whose values can read the class level.
+  let { character, path, title = t('Character.Bonuses'), hint, ofClass = false }: {
+    character: Character, path: string, title?: string, hint?: string, ofClass?: boolean
+  } = $props()
 
   const list = $derived(`${path}.modifiers`)
   const bonuses = $derived.by<EPModifier[]>(() => {
@@ -28,14 +31,14 @@
 </script>
 
 <div class="bonuses-header">
-  <h4>{t('Character.Bonuses')}</h4>
+  <h4>{title}</h4>
   <HeaderButton icon="new" title={t('Character.NewBonus')} onclick={add} />
 </div>
 {#each bonuses as bonus, index (paths[index])}
   {@const at = paths[index]}
   {@const editing = edited === at}
   {@const problem = bonusProblem(bonus, data, false)}
-  {@const hint = bonusHint(bonus)}
+  {@const valueHint = bonusHint(bonus, ofClass)}
   {@const text = bonusText(bonus) || t('Character.NewBonus')}
   <div class="entry">
     <div class="feat-row">
@@ -57,9 +60,9 @@
     {#if editing}
       <div class="bonus-fields">
         <BonusFields {character} path={at} named={false} />
-        {#if hint}<small>{t(hint)}</small>{/if}
+        {#if valueHint}<small>{t(valueHint)}</small>{/if}
       </div>
     {/if}
   </div>
 {/each}
-<p class="hint">{t('Character.ItemBonusesHint')}</p>
+{#if hint}<p class="hint">{hint}</p>{/if}

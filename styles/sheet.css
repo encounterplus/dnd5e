@@ -1348,8 +1348,10 @@
   background-color: var(--panel-color);
 }
 
-/* the fields, shared with the side boxes' forms in the panels (section 10) */
+/* the fields, shared with a bonus's outside a form (the species') and the side boxes' forms in the
+   panels (section 10) */
 #character.sheet .entry-form,
+#character.sheet .bonus-fields,
 :root.character-sheet .panel-dialog .panel-form {
   .fields {
     display: grid;
@@ -1810,12 +1812,16 @@
   }
 }
 
-/* an item's bonuses in its form: the heading with its +, and the fields of the one being edited */
+/* the bonuses of an item, a feature or the species: the heading with its +, and the fields of the one being edited */
 #character.sheet .bonuses-header {
   display: flex;
   align-items: end;
   justify-content: space-between;
   gap: 0.6rem;
+
+  h4 {
+    margin: 0.8rem 0 0.3rem;
+  }
 }
 
 #character.sheet .bonus-fields {
@@ -1830,7 +1836,7 @@
   }
 }
 
-#character.sheet .item-bonuses {
+#character.sheet .bonus-line {
   margin: 0 0 0.4rem;
 
   small {

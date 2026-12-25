@@ -4,8 +4,14 @@
 
 import type { Character } from './character'
 
-/** An entry reached by its place in one of the lists with ids (schemas/character.json `ids`, `tree`), an item's modifiers among them. */
-const byPlace = /^(data\.(?:items\[(?!\d+\])[^\]]+\]\.modifiers|items|spells|actions|feats|species\.traits|classes\[\d+\]\.features))\[(\d+)\]/
+/**
+ * An entry reached by its place in one of the lists with ids (schemas/character.json `ids`, `tree`):
+ * the lists of entries, and the modifiers of an entry that has its id, of its options (which have
+ * none) and of the species.
+ */
+const entries = String.raw`(?:items|feats|species\.traits|classes\[\d+\]\.features)`
+const owner = String.raw`(?:species|${entries}\[(?!\d+\])[^\]]+\](?:\.options\[\d+\])?)`
+const byPlace = new RegExp(String.raw`^(data\.(?:${owner}\.modifiers|${entries}|spells|actions))\[(\d+)\]`)
 
 type Entry = { id?: string }
 

@@ -42,7 +42,7 @@
     "chosen": "boolean",
     "actions": ["Action"],
     "spells": { "type": ["GrantedSpell"], "copyFrom": "Spell" },
-    "modifiers": ["Modifier"]
+    "modifiers": { "type": ["Modifier"], "ids": true }
   },
 
   // a spell an item, a species trait, a feat or a class feature lets the character cast, as
@@ -210,7 +210,7 @@
     "level": { "type": "integer", "min": 1, "max": 20 },
     "prerequisite": "string",
     "optional": "boolean",
-    "modifiers": ["Modifier"],
+    "modifiers": { "type": ["Modifier"], "ids": true },
     "text": "text",
     // the actions it grants (a Fighter's Second Wind)
     "actions": ["Action"],

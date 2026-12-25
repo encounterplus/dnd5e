@@ -14,6 +14,8 @@
   import Reference from '../lib/Reference.svelte'
   import RemoveButton from '../lib/RemoveButton.svelte'
   import BonusForm from './BonusForm.svelte'
+  import BonusLine from './BonusLine.svelte'
+  import EntryBonuses from './EntryBonuses.svelte'
   import FeatureForm from './FeatureForm.svelte'
 
   let { character, snapshot }: { character: Character, snapshot: CharacterSnapshot } = $props()
@@ -177,11 +179,11 @@
 
 <!-- a feature that can be edited: the feature, its pencil and remove button, and its form under it
      while it's open -->
-{#snippet editable(path: string, kind: 'feature' | 'trait' | 'feat', name: string | undefined, html: string | undefined, detail?: string, choice?: Choice, reference?: string)}
+{#snippet editable(path: string, kind: 'feature' | 'trait' | 'feat', name: string | undefined, html: string | undefined, detail?: string, choice?: Choice, reference?: string, owner?: any)}
   {@const editing = isEditing(path)}
   <div class="entry">
     <div class="feat-row">
-      {@render feature(name, html, detail, choice, reference)}
+      {@render feature(name, html, detail, choice, reference, owner)}
       <div class="row-actions">
         <EditButton {name} {path} {editing} />
         <RemoveButton {name} onremove={() => character.remove(path)} />
@@ -191,10 +193,12 @@
   </div>
 {/snippet}
 
-<!-- a feature: its name, opened for its text, and a choice's controls when it is one -->
-{#snippet feature(name: string | undefined, html: string | undefined, detail?: string, choice?: Choice, reference?: string)}
+<!-- a feature: its name, opened for what it gives (`owner`, as stored), its text, and a choice's
+     controls when it is one -->
+{#snippet feature(name: string | undefined, html: string | undefined, detail?: string, choice?: Choice, reference?: string, owner?: any)}
   <details class="feature">
     <summary><strong><Reference entry={{ name, reference }} /></strong>{#if detail}<small class:open-choice={choice && ((choice.options.length && !choice.options.some((option) => option.chosen)) || (choice.spellLevel != null && !choice.spells.length))}>{detail}</small>{/if}</summary>
+    {#if owner}<BonusLine {snapshot} {owner} />{/if}
     <Markdown {html} />
     {#if choice}{@render controls(choice)}{/if}
   </details>
@@ -277,7 +281,7 @@
       {@const choice = options.length || item.spellChoice != null || item.spells?.length ? choiceOf(item, options, path, (draft) => draft.classes?.[classIndex]?.features?.[index] as any, 'feature') : undefined}
       <!-- a spell to pick (Mystic Arcanum) shows Not chosen until one is added -->
       {@const picked = choiceDetail(options) ?? (item.spellChoice != null && !item.spells?.length ? t('Character.NotChosen') : undefined)}
-      {@render editable(path, 'feature', item.name, item.textHTML ?? item.text, [tf('Character.LevelN', { level: item.level ?? 1 }), picked].filter(Boolean).join(' · '), choice)}
+      {@render editable(path, 'feature', item.name, item.textHTML ?? item.text, [tf('Character.LevelN', { level: item.level ?? 1 }), picked].filter(Boolean).join(' · '), choice, undefined, item)}
     {:else}
       <p class="empty">{t('Character.NoFeatures')}</p>
     {/each}
@@ -294,10 +298,12 @@
       {#each data.species?.traits ?? [] as item, index (rowKey(traitPaths[index]))}
         {@const options = traitOptions[index] ?? []}
         {@const choice = choiceOf(item, options, traitPaths[index], (draft) => draft.species?.traits?.[index])}
-        {@render editable(traitPaths[index], 'trait', item.name, renderedOf(view.species.traits ?? [], item, index)?.textHTML ?? item.text, choiceDetail(options), choice)}
+        {@render editable(traitPaths[index], 'trait', item.name, renderedOf(view.species.traits ?? [], item, index)?.textHTML ?? item.text, choiceDetail(options), choice, undefined, item)}
       {:else}
         <p class="empty">{t('Character.NoFeatures')}</p>
       {/each}
+      <!-- the species' own, not its traits': it has no form on the sheet -->
+      <EntryBonuses {character} path="data.species" />
     {:else}
       <!-- a 2014 race kept from before: shown as it is -->
       <h3><Reference entry={species} /></h3>
@@ -329,7 +335,7 @@
   {#each data.feats ?? [] as feat, index (rowKey(featPaths[index]))}
     {@const options = featOptions[index] ?? []}
     {@const choice = choiceOf(feat, options, featPaths[index], (draft) => draft.feats?.[index], 'feat')}
-    {@render editable(featPaths[index], 'feat', feat.name, renderedOf(view.feats ?? [], feat, index)?.descrHTML, choiceDetail(options), choice, feat.reference)}
+    {@render editable(featPaths[index], 'feat', feat.name, renderedOf(view.feats ?? [], feat, index)?.descrHTML, choiceDetail(options), choice, feat.reference, feat)}
   {:else}
     <p class="empty">{t('Character.NoFeats')}</p>
   {/each}

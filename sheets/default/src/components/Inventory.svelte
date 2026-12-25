@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { bonusProblem, bonusText } from '../lib/bonuses'
+  import { givenBonuses } from '../lib/bonuses'
   import { change, set } from '../lib/change'
   import { entryPaths, renderedOf, sheetList, type Character, type CharacterSnapshot } from '../lib/character'
   import { isEditing, rowKey } from '../lib/editing.svelte'
@@ -7,7 +7,7 @@
   import { addBlank, addFromLibrary, addToContainer, copyKeys } from '../lib/library'
   import { openedRows } from '../lib/opened.svelte'
   import { rechargeDice, rechargeItem } from '../lib/rolls'
-  import { carryingCapacity, coins, ignoresModifiers } from '../lib/rules'
+  import { carryingCapacity, coins } from '../lib/rules'
   import Charges from '../lib/Charges.svelte'
   import EditButton from '../lib/EditButton.svelte'
   import ExpandToggle from '../lib/ExpandToggle.svelte'
@@ -15,6 +15,7 @@
   import Markdown from '../lib/Markdown.svelte'
   import Reference from '../lib/Reference.svelte'
   import RemoveButton from '../lib/RemoveButton.svelte'
+  import BonusLine from './BonusLine.svelte'
   import ItemForm from './ItemForm.svelte'
 
   let { character, snapshot }: { character: Character, snapshot: CharacterSnapshot } = $props()
@@ -152,8 +153,7 @@
         {@const item = entry.item}
         {@const targets = destinations(item)}
         {@const masterable = !!item.mastery && !inContainer && ['weapon', 'meleeWeapon', 'rangedWeapon'].includes(item.type)}
-        {@const bonuses = (item.modifiers ?? []).filter((bonus: EPModifier) => bonus.enabled !== false && !['scope', 'incomplete'].includes(bonusProblem(bonus, data, false)?.kind ?? ''))}
-        {@const expandable = !!(item.descrHTML?.trim() || item.charges || masterable || bonuses.length)}
+        {@const expandable = !!(item.descrHTML?.trim() || item.charges || masterable || givenBonuses(item, data).length)}
         {@const open = expandable && opened.has(entry.path)}
         {@const editing = isEditing(entry.path)}
         <tbody class:editing>
@@ -230,9 +230,7 @@
                   </label>
                 {/if}
                 <!-- what it gives the character while it's in use -->
-                {#if bonuses.length}
-                  <p class="item-bonuses"><span class="label">{t('Character.Bonuses')}</span> {bonuses.map(bonusText).join(', ')}{#if ignoresModifiers(snapshot)}{' '}<small>({t('Character.Ignored')})</small>{/if}</p>
-                {/if}
+                <BonusLine {snapshot} owner={item} />
                 <Markdown html={item.descrHTML} />
               </td>
             </tr>

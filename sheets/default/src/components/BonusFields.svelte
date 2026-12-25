@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Character } from '../lib/character'
-  import { modeName, modes, onlyAdds, targetGroups, targetOf, type Mode } from '../lib/bonuses'
+  import { modeName, modesOf, targetGroups, targetOf, type Mode } from '../lib/bonuses'
   import { t } from '../lib/labels'
   import EnumField from '../lib/EnumField.svelte'
   import Field from '../lib/Field.svelte'
@@ -20,9 +20,9 @@
   let other = $state(false)
   const byPath = $derived(other || (!!bonus.attribute && !target))
 
-  // dice and a list's entries are only ever added; a mode the menu lacks is listed while it's stored
+  // a mode the menu lacks is listed while it's stored
   const offered = $derived.by(() => {
-    const list: Mode[] = onlyAdds(target) ? ['add'] : modes
+    const list: Mode[] = modesOf(target)
     return bonus.mode && !list.includes(bonus.mode) ? [...list, bonus.mode] : list
   })
 
@@ -37,7 +37,7 @@
     }
     // the way this one is usually changed, unless the player chose another way than the last one's
     const ops: EPOp[] = [{ op: 'set', path: `${path}.attribute`, value: picked.path }]
-    if (onlyAdds(picked) || (bonus.mode ?? 'add') === (target?.mode ?? 'add')) ops.push({ op: 'set', path: `${path}.mode`, value: picked.mode ?? 'add' })
+    if (!modesOf(picked).includes(bonus.mode ?? 'override') || (bonus.mode ?? 'add') === (target?.mode ?? 'add')) ops.push({ op: 'set', path: `${path}.mode`, value: picked.mode ?? 'add' })
     // a key of one list is no value for another, nor for a number
     if (bonus.value && (picked.set !== target?.set || !picked.text !== !target?.text)) ops.push({ op: 'remove', path: `${path}.value` })
     character.apply(ops).catch(() => { menu.value = target?.path ?? '' })

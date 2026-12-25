@@ -201,7 +201,7 @@ So a Belt of Giant Strength (`upgrade` 21) and a boon's +1 (`add`) give a Streng
 
 ### The character's own modifiers
 
-Blessings, curses and lasting spell effects are the character's own `modifiers`, beside `data`. The Bonuses box on the sheet's Features tab adds, edits and removes them and turns them on and off. The app's form has them under Modifiers, where a new one gets the scope Self.
+Blessings, curses and lasting spell effects are the character's own `modifiers`, beside `data`. The Bonuses box on the sheet's Features tab adds, edits and removes them and turns them on and off. The modifiers of items, features, feats and species are edited with them on the sheet, each at its source. The app's form has them under Modifiers, where a new one gets the scope Self.
 
 With `attributes.ignoreModifiers` set to `true`, the modifiers of the species, class features, feats and items don't count. The character's own still do. Use it for a plain sheet: when content has wrong modifiers, when a player does their own math, or when an integration writes final values. The switch is Ignore Modifiers, in the app's form and in the sheet's Abilities & Overrides.
 

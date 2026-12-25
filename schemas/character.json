@@ -88,7 +88,8 @@
         "size": "Size",
         "speed": "Speed",
         "traits": { "type": ["Trait"], "ids": true },
-        "modifiers": ["Modifier"]
+        // the sheet edits these one by one, as a feat's, a feature's, an option's and an item's
+        "modifiers": { "type": ["Modifier"], "ids": true }
       }
     },
     // the 2014 race, moved to species by migrations/0.9.13.js; kept so old data still saves
@@ -138,7 +139,7 @@
         "ref": "Feat",
         "properties": {
           "descr": "text",
-          "modifiers": ["Modifier"],
+          "modifiers": { "type": ["Modifier"], "ids": true },
           "actions": ["Action"],
           "spells": { "type": ["GrantedSpell"], "copyFrom": "Spell" },
           "options": ["TraitOption"],
