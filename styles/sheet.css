@@ -6,9 +6,9 @@
  68rem wide as Daggerheart's; below 768px one column, where the side column becomes the Abilities
  tab (App.svelte).
 
- Like the views, the sheet follows the app's interface: the light paper on the dark canvas, or with
- the night view theme under a dark interface (themes/night.css, and section 11 here) light text on
- the dark canvas. Colors are variables, so the theme only redefines them.
+ The page is dark red in either theme, as Daggerheart's is violet. The boxes on it follow the app's
+ interface as the views do: light, or with the night view theme under a dark interface
+ (themes/night.css, and section 11 here) dark with light text. Colors are variables, so the theme only redefines them.
 
  Everything is under #character.sheet or :root.character-sheet: `.sheet` tells it from the GM card,
  which shares #character and whose pieces (default.css, section 10) the sheet reuses.
@@ -54,15 +54,18 @@
      is on, not the interface; the night theme turns it */
   --sheet-color-scheme: light;
 
-  /* the page behind the boxes: parchment, lit from the top, darker to the sides and down */
-  --page-light-color: #EBE1D1;
-  --page-dark-color: #D2C4AF;
-  --page-paper: url("../images/paper2.jpg");
-  --band-light-color: #7F2115;     /* the header's band, lit from the middle */
-  --band-dark-color: #430F08;
-  --band-rim-color: #F3E3C8;       /* around the abilities, which stand half on the band */
-  --page-text-color: #4A4038;      /* small text that stands on the page itself */
-  --box-shadow-color: #3A1D0F47;
+  /* the page behind the boxes: a dark red in either theme, lit from the top. Past the sheet's ends
+     too, where the page is pulled further */
+  --page-light-color: #6A1B10;
+  --page-dark-color: #1B0806;
+  --page-line-color: #D3AE73;      /* gold: the frames, the tabs, the lines on the page */
+  --page-text-color: #E3CBA8;      /* small text that stands on the page itself */
+  --page-field-color: #1A0502;     /* the tabs and buttons on it */
+  --plate-light-color: #8A2819;    /* the header's plate */
+  --plate-dark-color: #611A10;
+  --box-shadow-color: #00000066;
+  --panel-color: #FBF7EF;
+  background-color: var(--page-dark-color);
 }
 
 #character.sheet,
@@ -96,17 +99,9 @@
   display: flex;
   flex-direction: column;
   gap: var(--sheet-gap);
-  /* across the window and down to its foot, the content in the middle: 68rem with the padding.
-     Darker than the views' paper, so the boxes stand out; the paper's grain is multiplied in */
-  /* background-color: var(--page-dark-color); */
-  /* background-image: var(--page-paper), radial-gradient(ellipse 75rem 70rem at 50% 0, var(--page-light-color), var(--page-dark-color)); */
-  background-image: var(--page-paper);
-  background-repeat: repeat, no-repeat;
-  /* background-blend-mode: multiply, normal; */
+  /* across the window and down to its foot, the content in the middle: 68rem with the padding */
+  background: radial-gradient(120% 50rem at 50% 0, var(--page-light-color), var(--page-dark-color)) no-repeat var(--page-dark-color);
   min-height: 100dvh;
-  /* the header's band goes behind everything, and is cut off at the window's sides */
-  isolation: isolate;
-  overflow-x: clip;
   padding-inline: max(var(--pico-spacing), (100% - 66.5rem) / 2);
   line-height: 1.3;
 
@@ -114,7 +109,7 @@
     color: var(--tint-color);
   }
 
-  /* the boxes, in the printed sheet's frame with cut corners, tinted as the abilities' (section 3):
+  /* the boxes, in the printed sheet's frame with cut corners, gold as the abilities' (section 3):
      the lines over the inside, both drawn at the box's own size with corners that are always the
      same. The inside is cut to match (in px, as the frame's corners). --frame-color and
      --frame-fill mark a box that stands out */
@@ -144,7 +139,7 @@
     }
 
     &::after {
-      background-color: var(--frame-color, var(--tint-color));
+      background-color: var(--frame-color, var(--page-line-color));
       -webkit-mask: url("../images/stat-frame.svg?v=3") 0 0 / 100% 100% no-repeat;
       mask: url("../images/stat-frame.svg?v=3") 0 0 / 100% 100% no-repeat;
     }
@@ -311,8 +306,21 @@
     }
   }
 
-  hr {
+  /* the page's foot: a rule, then the token and where the character is */
+  > hr {
     margin: 0;
+    border: none;
+    height: 1px;
+    background: color-mix(in srgb, var(--page-line-color) 60%, transparent);
+  }
+
+  > footer,
+  > footer p {
+    color: var(--page-text-color);
+
+    a {
+      color: var(--page-line-color);
+    }
   }
 
   /* what a viewer who can't change the character sees: App.svelte disables the fieldsets, so
@@ -324,32 +332,27 @@
 
 /******** 2. Header ********/
 
-/* a red band across the page, dark in either theme, that ends behind the abilities. Its lines and
-   small text are a pale gold */
+/* on the page: a lighter plate with a slanted end behind the portrait and the name, as long as they
+   need; the buttons, the level and the experience at the right */
 #character.sheet .sheet-title {
-  --band-line-color: #C9A777;
-  --band-muted-color: #E3CBA8;
-  --band-field-color: #1A050280;
-
-  position: relative;
   display: grid;
-  grid-template: "portrait name actions" auto "portrait name experience" auto / auto minmax(0, 1fr) auto;
+  grid-template: "portrait name . actions" auto "portrait name . experience" auto / auto minmax(0, auto) 1fr auto;
   align-items: center;
   row-gap: 0.5rem;
-  padding: 0.6rem 0 0.9rem;
+  margin-block: 0.75rem 0.5rem;
   color: #fff;
   color-scheme: dark;
 
-  /* as wide as the window (main cuts off a scrollbar's width) and down to the abilities' middle */
   &::before {
     content: "";
-    position: absolute;
-    inset: -3rem calc(50% - 50vw) -4.2rem;
-    z-index: -1;
-    pointer-events: none;
-    border-bottom: 2px solid var(--band-line-color);
-    background: radial-gradient(ellipse max(60vw, 30rem) 130% at 50% 0, var(--band-light-color), var(--band-dark-color)) no-repeat;
-    box-shadow: 0 2px 8px var(--box-shadow-color);
+    grid-area: 1 / portrait-start / -1 / name-end;
+    align-self: stretch;
+    background: linear-gradient(to bottom, #FFFFFF14, transparent 60%), linear-gradient(to right, var(--plate-dark-color), var(--plate-light-color));
+    clip-path: polygon(0 0, 100% 0, calc(100% - 3rem) 100%, 0 100%);
+  }
+
+  > * {
+    position: relative;
   }
 
   a {
@@ -360,11 +363,11 @@
     grid-area: portrait;
     width: 5.5rem;
     height: 5.5rem;
-    margin-right: 1rem;
+    margin: 0.6rem 1rem 0.6rem 0.6rem;
     object-fit: cover;
-    border: 2px solid var(--band-line-color);
+    border: 2px solid var(--page-line-color);
     border-radius: 6px;
-    background-color: var(--band-field-color);
+    background-color: var(--page-field-color);
     box-shadow: 0 2px 6px #0006;
   }
 
@@ -372,6 +375,12 @@
     grid-area: name;
     min-width: 0;
     margin: 0;
+    padding: 0.6rem 4.5rem 0.6rem 0;
+
+    /* no portrait before it */
+    &:first-child {
+      padding-left: 1.2rem;
+    }
   }
 
   h1.title {
@@ -385,7 +394,7 @@
   /* species, classes, background: a dot between */
   .subtitle {
     margin: 0.25rem 0 0;
-    color: var(--band-muted-color);
+    color: var(--page-text-color);
     font-size: 1rem;
 
     span + span::before {
@@ -409,20 +418,20 @@
       height: 2.6rem;
       margin: 0;
       padding: 0;
-      border: 1px solid color-mix(in srgb, var(--band-line-color) 70%, transparent);
+      border: 1px solid color-mix(in srgb, var(--page-line-color) 70%, transparent);
       border-radius: 6px;
-      background-color: var(--band-field-color);
-      color: var(--band-muted-color);
+      background-color: var(--page-field-color);
+      color: var(--page-text-color);
 
       @media (hover: hover) {
         &:hover {
-          border-color: var(--band-line-color);
+          border-color: var(--page-line-color);
           color: #fff;
         }
       }
 
       &:focus-visible {
-        outline: 2px solid var(--band-muted-color);
+        outline: 2px solid var(--page-text-color);
         outline-offset: 2px;
       }
     }
@@ -469,7 +478,7 @@
     align-items: baseline;
     gap: 0.3rem;
     margin: 0 0 0 auto;
-    color: var(--band-muted-color);
+    color: var(--page-text-color);
 
     input {
       width: 4.2rem;
@@ -487,7 +496,7 @@
       -moz-appearance: textfield;
 
       &::placeholder {
-        color: var(--band-muted-color);
+        color: var(--page-text-color);
       }
 
       &::-webkit-inner-spin-button,
@@ -497,7 +506,7 @@
       }
 
       &:focus {
-        box-shadow: inset 0 -1px 0 var(--band-line-color);
+        box-shadow: inset 0 -1px 0 var(--page-line-color);
       }
     }
   }
@@ -513,7 +522,7 @@
       display: block;
       height: 100%;
       border-radius: inherit;
-      background-color: var(--band-line-color);
+      background-color: var(--page-line-color);
     }
   }
 }
@@ -523,6 +532,15 @@
   #character.sheet .sheet-title {
     grid-template: "portrait name name" auto "experience experience actions" auto / auto minmax(0, 1fr) auto;
     row-gap: 0.75rem;
+
+    &::before {
+      grid-row: 1;
+      clip-path: polygon(0 0, 100% 0, calc(100% - 1.5rem) 100%, 0 100%);
+    }
+
+    hgroup {
+      padding-right: 2rem;
+    }
 
     .portrait {
       width: 4.5rem;
@@ -632,8 +650,8 @@
   }
 
   /* an ability in the printed sheet's frame: the name at the top, the modifier, the score in the
-     oval. The frame is two masks, so it takes the theme's colors: ability-fill.svg the panel,
-     ability-frame.svg the lines (the oval's inner ring at a fifth). The rows and the text sizes
+     oval. The frame is two masks, so it takes the sheet's colors: ability-fill.svg the panel,
+     ability-frame.svg the gold lines (the oval's inner ring at a fifth). The rows and the text sizes
      are parts of the frame, so its max-width scales them all */
   .ability {
     position: relative;
@@ -647,8 +665,7 @@
     width: 100%;
     max-width: 6rem;
     aspect-ratio: 222 / 259;
-    /* the pale rim sets the dark lines off from the header's band */
-    filter: drop-shadow(0 0 1px var(--band-rim-color)) drop-shadow(0 2px 2px var(--box-shadow-color));
+    filter: drop-shadow(0 2px 2px var(--box-shadow-color));
     text-align: center;
 
     &::before,
@@ -667,7 +684,7 @@
     }
 
     &::after {
-      background-color: var(--tint-color);
+      background-color: var(--page-line-color);
       -webkit-mask: url("../images/ability-frame.svg") center / 100% 100% no-repeat;
       mask: url("../images/ability-frame.svg") center / 100% 100% no-repeat;
     }
@@ -828,7 +845,7 @@
     }
 
     &::after {
-      background-color: var(--tint-color);
+      background-color: var(--page-line-color);
       -webkit-mask: url("../images/ac-frame.svg") center / 100% 100% no-repeat;
       mask: url("../images/ac-frame.svg") center / 100% 100% no-repeat;
     }
@@ -1107,13 +1124,16 @@
   position: relative;
   inset: auto;
   display: flex;
+  justify-content: safe center;    /* from the left when they don't fit, so the first can be reached */
   gap: 0.4rem;
   width: auto;
   height: auto;
   margin: 0 0 var(--sheet-gap);
   padding: 0;
   border: none;
-  background: none;
+  /* a double gold line behind the pills, across the column: 2px as their border, then 1px
+     after a gap of 2px */
+  background: linear-gradient(var(--page-line-color) 2px, transparent 2px 4px, var(--page-line-color) 4px) center / 100% 5px no-repeat;
   color: inherit;
   overflow-x: auto;
   scrollbar-width: none;
@@ -1121,17 +1141,15 @@
   button {
     flex: none;
     padding: 0.45rem 1rem;
-    border: 1px solid var(--panel-border-color);
+    border: 2px solid var(--page-line-color);
     border-radius: 999px;
-    background-color: var(--panel-color);
-    color: var(--tint-color);
+    background-color: var(--page-field-color);
+    color: #fff;
     white-space: nowrap;
   }
 
   button[aria-selected="true"] {
-    border-color: var(--tint-color);
-    background-color: var(--tint-color);
-    color: var(--panel-color);
+    background-color: var(--plate-light-color);
   }
 }
 
@@ -1151,10 +1169,11 @@
     width: 3.6rem;
     height: 3.6rem;
     padding: 0;
+    border: 1px solid var(--page-line-color);
     border-radius: 50%;
-    background-color: var(--tint-color);
-    color: var(--panel-color);
-    box-shadow: 0 2px 6px var(--panel-shadow-color);
+    background-color: var(--plate-light-color);
+    color: #fff;
+    box-shadow: 0 2px 6px var(--box-shadow-color);
 
     svg {
       width: 1.7rem;
@@ -1168,10 +1187,10 @@
     inset: auto 1rem 5.1rem auto;
     flex-direction: column;
     padding: 0.5rem;
-    border: 1px solid var(--panel-border-color);
+    border: 1px solid var(--page-line-color);
     border-radius: var(--box-radius);
-    background-color: var(--panel-color);
-    box-shadow: 0 2px 8px var(--panel-shadow-color);
+    background: var(--page-dark-color);
+    box-shadow: 0 2px 8px var(--box-shadow-color);
 
     button {
       padding: 0.7rem 1.5rem;
@@ -1402,7 +1421,7 @@
   &.items tbody:nth-of-type(odd) tr,
   &.actions tbody:nth-of-type(odd) tr,
   &.spells tbody.odd tr {
-    background-color: var(--table-row-color);
+    background-color: color-mix(in srgb, var(--table-row-color) 55%, transparent);
   }
 
   /* a spell level's or a granted spell source's heading, inside the table so the columns line up */
@@ -2640,15 +2659,13 @@
   :root[data-view-theme="night"].character-sheet {
     --sheet-color-scheme: dark;
 
-    /* the page: the dark canvas with a little warm light from the top */
-    --page-light-color: #2B1C1799;
-    --page-dark-color: transparent;
-    --page-paper: none;
-    --band-light-color: #4E170F;
-    --band-dark-color: #240A06;
-    --band-rim-color: transparent;
-    --page-text-color: var(--subtitle2-color);
-    --box-shadow-color: #00000080;
+    /* the page, dimmed; the panels as in themes/night.css */
+    --page-light-color: #3E120B;
+    --page-dark-color: #120605;
+    --page-line-color: #B08D5B;
+    --plate-light-color: #6B2115;
+    --plate-dark-color: #48140C;
+    --panel-color: #26211D;
 
     /* checked boxes and buttons: the stronger red, since their marks and text are white */
     --pico-primary-background: var(--primary-color);
