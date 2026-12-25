@@ -1762,6 +1762,11 @@
   }
 }
 
+/* the note above the boxes while the modifiers of items and features are ignored */
+#character.sheet .modifiers-ignored {
+  margin: 0 0 var(--sheet-gap);
+}
+
 /* the character's own bonuses: a switch and the name, what the modifier does after it */
 #character.sheet .bonus-list {
   margin: 0;

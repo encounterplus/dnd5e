@@ -6,7 +6,7 @@
   import { label, t, tf } from '../lib/labels'
   import { addBlank, addBlankFeature, addFromLibrary, addGrantedSpell, copyKeys, subclassesOf } from '../lib/library'
   import { dialogs } from '../lib/dialogs.svelte'
-  import { abilities } from '../lib/rules'
+  import { abilities, ignoresModifiers } from '../lib/rules'
   import EditButton from '../lib/EditButton.svelte'
   import HeaderButton from '../lib/HeaderButton.svelte'
   import Markdown from '../lib/Markdown.svelte'
@@ -20,11 +20,11 @@
   const view = $derived(snapshot.view.data)
   const species = $derived(view.species?.name ? view.species : view.race)
 
-  // the character's own bonuses, as stored (data.bonuses.modifiers)
-  const bonuses = $derived<any[]>(((data as any).bonuses?.modifiers ?? []) as any[])
+  // the character's own modifiers, as stored
+  const bonuses = $derived(snapshot.model.modifiers ?? [])
 
   /** What a modifier does, as the form's editor puts it: `data.ac +1`, `data.criticalRange ≤ 19`. */
-  function modifierText(modifier: any) {
+  function modifierText(modifier: (typeof bonuses)[number]) {
     const sign: Record<string, string> = { add: '+', multiply: '×', upgrade: '≥', downgrade: '≤', override: '=' }
     const value = String(modifier.value ?? '')
     const operator = sign[modifier.mode ?? 'override'] ?? ''
@@ -261,6 +261,8 @@
   {/if}
 {/snippet}
 
+{#if ignoresModifiers(snapshot)}<p class="hint modifiers-ignored">{t('Character.ModifiersIgnored')}</p>{/if}
+
 <!-- each class: its name, its subclass menu (the library's subclasses of it) and the features
      picker; then the features it has reached -->
 {#each classes as { entry, classIndex, features }}
@@ -338,22 +340,22 @@
   {/each}
 </section>
 
-<!-- the character's own bonuses (a blessing, a curse, a lasting spell's effect): modifiers added in
-     the form's Bonuses, turned on and off here. Only a global one counts (the transform gathers
-     those), so another is marked -->
+<!-- the character's own bonuses (a blessing, a curse, a lasting spell's effect): its modifiers, added
+     in the app's form and turned on and off here. A global one doesn't count on the character itself,
+     so it's marked -->
 {#if bonuses.length}
   <section class="box bonuses">
     <h3>{t('Character.Bonuses')}</h3>
     <ul class="bonus-list">
-      {#each bonuses as bonus, index (bonus.id ?? index)}
+      {#each bonuses as bonus (bonus.id)}
         <li>
           <label>
             <input type="checkbox" aria-label={bonus.name || bonus.attribute || t('Character.Bonuses')}
-              use:EP.field={{ store: character, path: bonus.id ? `data.bonuses.modifiers[${bonus.id}].enabled` : `data.bonuses.modifiers[${index}].enabled` }}>
+              use:EP.field={{ store: character, path: `modifiers[${bonus.id}].enabled` }}>
             <strong>{bonus.name || bonus.attribute || ''}</strong>
           </label>
           <small>{modifierText(bonus)}</small>
-          {#if bonus.scope !== 'global'}<small class="over">{t('Character.BonusNotGlobal')}</small>{/if}
+          {#if bonus.scope === 'global'}<small class="over">{t('Character.BonusGlobal')}</small>{/if}
         </li>
       {/each}
     </ul>

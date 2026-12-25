@@ -62,6 +62,14 @@ export function signedDice(dice = '') {
   return dice.replaceAll('-', '−')
 }
 
+/**
+ * Whether the modifiers of the species, class features, feats and items are left out (the app does
+ * it, by the entity's attribute). The character's own modifiers still count.
+ */
+export function ignoresModifiers(snapshot: CharacterSnapshot) {
+  return snapshot.model.attributes?.ignoreModifiers === true
+}
+
 // EXHAUSTION
 
 /**

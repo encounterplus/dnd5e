@@ -101,7 +101,7 @@ Items, actions, spells, class features, species traits and feats have a pencil t
 
 ### Header and side box forms
 
-The pencil in the header opens the ability scores (`base`, `otherBonus` and the `value` override) and the overrides of Armor Class, initiative and the proficiency bonus, then `initiativeProficiency` and `unarmoredAC`, which are part of the calculation: a modifier can raise the stored proficiency level, and `unarmoredAC` overrides only the base Armor Class without armor, so a shield and bonuses still add to it. They share one form because the boxes at the top have no headings to hold a pencil each.
+The pencil in the header opens the ability scores (`base`, `otherBonus` and the `value` override) and the overrides of Armor Class, initiative and the proficiency bonus, then `initiativeProficiency` and `unarmoredAC`, which are part of the calculation: a modifier can raise the stored proficiency level, and `unarmoredAC` overrides only the base Armor Class without armor, so a shield and bonuses still add to it. Last is Ignore Modifiers (`attributes.ignoreModifiers`), which leaves out the modifiers of the species, class features, feats and items. While it's on, the Features tab and the breakdown panels say so. They share one form because the boxes at the top have no headings to hold a pencil each.
 
 The pencil on Saving Throws, Skills, Senses and Proficiencies & Training opens the box's form in a panel, since the boxes are too narrow for one. The forms write the keys the app's form does: a proficiency level, Other Bonus (`otherBonus`), Override (`bonus`) and a skill's `ability`, the passive scores, the senses and the training lists.
 

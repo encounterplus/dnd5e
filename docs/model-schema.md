@@ -151,7 +151,7 @@ Feats have the same `actions`, `spells`, `options` and `multipleChoice` keys as 
 | `mode` | `add` (a bonus), `multiply` (rounded down), `downgrade` (at most), `upgrade` (at least), `override` (exactly; also text and booleans). `upgrade` and `downgrade` compare proficiency levels too |
 | `attribute` | The path it changes. Prefix with `r/` for a pattern, and anchor short paths: `r/^data\\.ac$` |
 | `value` | A number, text, or a formula of the character's data: `max(1, @data.abilities.cha.modifier)`. On a class feature or its option, `@classLevel` is the class's level |
-| `scope` | Only `global` modifiers apply to the character |
+| `scope` | Modifiers in the character's data (an item's, a feature's) count only when `global`. The character's own count unless they are `global` |
 | `enabled` | Whether the modifier is on |
 
 Whatever they come from, the modifiers of one value apply in this order:
@@ -188,7 +188,6 @@ So a Belt of Giant Strength (`upgrade` 21) and a boon's +1 (`add`) give a Streng
 | Abilities and skills | `abilities.<str…cha>`: `base`, `otherBonus`, `value` (override), `savingThrow`. `skills.<skill>`: `proficiency`, `bonus`, `otherBonus`, `ability`. `senses` |
 | Proficiencies | `armorProficiencies`, `weaponProficiencies`, `toolProficiencies` (free text), `languages`, plus free-text `languagesOther` and `weaponProficienciesOther` |
 | Defenses | `damageResistances`, `damageImmunities`, `damageVulnerabilities`, `conditionImmunities`, `defensesOther` |
-| Own bonuses | `bonuses.modifiers`: blessings, curses, lasting spell effects |
 | Actions | `actions[]`: the character's own actions. The transform adds granted ones |
 | Inventory | `currency` (cp, sp, ep, gp, pp) and `items[]`: a flat list. Container contents point at their container through `parentId` |
 | Spells | `spellSlots.<1–9>` (`available`, `used`), `pactMagic` (`available`, `used`, `level`), `spells[]` (copies with `prepared`, `alwaysPrepared`, `source`, `castOnlyAsRitual`, `limitedUse`) |
@@ -199,6 +198,14 @@ So a Belt of Giant Strength (`upgrade` 21) and a boon's +1 (`add`) give a Streng
 
 - Skills, saving throws and initiative use `ProficiencyLevel`: `half`, `proficient` or `expertise`. No value means not proficient.
 - Weapons and tools use `WeaponProficiency` on the item copy: `proficient` or `notProficient`. No value means the character's proficiency lists decide.
+
+### The character's own modifiers
+
+Blessings, curses and lasting spell effects are the character's own `modifiers`, beside `data`. They're added under Modifiers in the app's form, with the scope Self, and the sheet's Features tab turns them on and off.
+
+With `attributes.ignoreModifiers` set to `true`, the modifiers of the species, class features, feats and items don't count. The character's own still do. Use it for a plain sheet: when content has wrong modifiers, when a player does their own math, or when an integration writes final values. The switch is Ignore Modifiers, in the app's form and in the sheet's Abilities & Overrides.
+
+It doesn't change values that aren't modifiers: base Armor Class, weapon damage, an item's own `attackBonus`, `damageBonus` and `acBonus`, and granted actions and spells.
 
 ### Items: own bonuses and character bonuses
 
@@ -233,7 +240,7 @@ A number stored in `spellSlots.N.available` replaces the worked-out value. Clear
 
 The transform:
 
-1. **Gathers modifiers** from class features the class has reached, species, items in use, feats, chosen options and the character's own bonuses.
+1. **Gathers modifiers** from class features the class has reached, species, items in use, feats and chosen options, unless `attributes.ignoreModifiers` is on. The app adds the character's own.
 2. **Works out the numbers:**
    - level and proficiency bonus
    - ability scores and modifiers

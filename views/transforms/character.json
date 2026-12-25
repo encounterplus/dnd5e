@@ -31,9 +31,9 @@
       "parents": true,
       "filter": "chosen == true and (parent.level == nil or parent.level <= parent.parent.level or (parent.parent.level == nil and parent.level <= 1))",
       "variables": { "classLevel": "parent.parent.level" }
-    },
-    // the character's own bonuses (a blessing, a curse), each turned on and off by its enabled
-    "data.bonuses"
+    }
+    // the character's own modifiers (a blessing, a curse) aren't in data: the app applies them
+    // itself, and leaves out the sources above when attributes.ignoreModifiers is on
   ],
   //computed attributes
   "attributes": [

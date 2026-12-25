@@ -3,6 +3,7 @@
   import { breakdown, breakdownTitle, type Part } from '../lib/breakdown'
   import { dialogs, type DialogName } from '../lib/dialogs.svelte'
   import { t } from '../lib/labels'
+  import { ignoresModifiers } from '../lib/rules'
   import Panel from '../lib/Panel.svelte'
 
   // How a number is worked out, the panel its name opens (lib/BreakdownLabel): its parts with where
@@ -50,6 +51,7 @@
       {/if}
       {#if hint}<p class="hint">{hint}</p>{/if}
     {/each}
+    {#if ignoresModifiers(snapshot)}<p class="hint">{t('Character.ModifiersIgnored')}</p>{/if}
     {#if form && !locked}
       <button class="outline small" onclick={edit}>{t('Character.EditValues')}</button>
     {/if}

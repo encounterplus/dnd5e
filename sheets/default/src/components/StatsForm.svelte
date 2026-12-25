@@ -9,8 +9,9 @@
   // The form of the numbers at the top of the sheet, the panel the header's pencil opens: the
   // ability scores (forms/partials/character-ability.json) and the values that replace the
   // worked-out Armor Class, initiative and proficiency bonus, then what the worked-out initiative and
-  // Armor Class count in (forms/character.json). Empty fields show what stands without them, from
-  // the view.
+  // Armor Class count in (forms/character.json), and the switch that leaves out the modifiers of
+  // items and features (the entity's attribute, as the app's form has it). Empty fields show what
+  // stands without them, from the view.
   let { character, snapshot, locked }: { character: Character, snapshot: CharacterSnapshot, locked: boolean } = $props()
 
   const view = $derived(snapshot.view.data)
@@ -64,5 +65,11 @@
       <Field {character} path="data.unarmoredAC" label={t('Character.UnarmoredAC')} type="number" step={1} placeholder={String(view.unarmoredAC ?? 10)} />
     </div>
     <p class="hint">{t('Character.CalculatedFormHint')}</p>
+
+    <h3>{t('Common.Modifiers')}</h3>
+    <div class="fields">
+      <Field {character} path="attributes.ignoreModifiers" label={t('Character.IgnoreModifiers')} type="switch" />
+    </div>
+    <p class="hint">{t('Character.IgnoreModifiersHint')}</p>
   </fieldset>
 </Panel>

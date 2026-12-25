@@ -60,10 +60,11 @@ dnd5e has shipped, so the schema describes the shape characters already had. The
 optional keys (`inspiration`, `exhaustion`, `deathSaves`, `classes[].hitDiceSpent`, the story
 fields); changing an existing key needs a migration in `migrations/`.
 
-Defenses and the character's own bonuses (`data.bonuses.modifiers`) are edited in the character's
-form, as before; scores, the AC, initiative and proficiency bonus overrides, saving throws, skills,
-senses, proficiencies, items, actions, spells, features and feats in either. The sheet
-applies some rules itself (`lib/rules.ts`): the 2024 Exhaustion penalty on every d20 it rolls, the
+Defenses and the character's own bonuses (the entity's `modifiers`, which the Features tab turns on
+and off) are edited in the character's form; scores, the AC, initiative and proficiency bonus
+overrides, Ignore Modifiers (`attributes.ignoreModifiers`), saving throws, skills, senses,
+proficiencies, items, actions, spells, features and feats in either. The sheet applies some rules
+itself (`lib/rules.ts`): the 2024 Exhaustion penalty on every d20 it rolls, the
 dice a bonus adds to saves, checks and attacks (`testDice`: Bless),
 death saves written from their roll, the critical range on weapon attacks, the carrying capacity
 and the armor hints, an item's Recharge, how a granted spell may be cast (`castWith`, in

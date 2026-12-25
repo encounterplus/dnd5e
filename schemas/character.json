@@ -173,15 +173,6 @@
     "conditionImmunities": ["string"],
     "defensesOther": "string",
 
-    // BONUSES of the character's own (a blessing, a curse, a lasting spell's effect): global
-    // modifiers the transform gathers as an item's; the sheet turns each on and off (enabled),
-    // addressing it by its id (data.bonuses.modifiers[<id>].enabled), which needs ids declared
-    "bonuses": {
-      "properties": {
-        "modifiers": { "type": ["Modifier"], "ids": true }
-      }
-    },
-
     // ACTIONS: the character's own; the transform adds the equipped weapons' attacks
     "actions": { "type": ["Action"], "ids": true },
 

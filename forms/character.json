@@ -175,20 +175,6 @@
             }
           ]
         },
-        // the character's own bonuses (a blessing, a curse, a lasting spell's effect): modifiers
-        // the transform gathers when their scope is global; the sheet's Features tab turns them on and off
-        {
-          "title": "Character.Bonuses",
-          "type": "group",
-          "fields": [
-            {
-              "title": "Common.Modifiers",
-              "detail": "Character.BonusesDetail",
-              "type": "modifiers",
-              "attribute": "data.bonuses.modifiers"
-            }
-          ]
-        },
         {
           "title": "Actions",
           "type": "list",
