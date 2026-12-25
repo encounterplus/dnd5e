@@ -1767,20 +1767,16 @@
   margin: 0 0 var(--sheet-gap);
 }
 
-/* the character's own bonuses: a switch and the name, what the modifier does after it */
-#character.sheet .bonus-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-
-  li {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.2rem 0.6rem;
-    margin: 0 0 0.3rem;
-    font-size: 1rem;
-  }
+/* the character's own bonuses: a switch and the name, what the bonus does after it, and why one that
+   changes nothing doesn't count */
+#character.sheet .bonus {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.6rem;
+  min-width: 0;
+  font-size: 1rem;
 
   label {
     display: flex;
@@ -1790,10 +1786,13 @@
   }
 
   input {
+    flex: none;
     margin: 0;
   }
 
   small {
+    min-width: 0;
+    overflow-wrap: anywhere;
     color: var(--muted-color);
   }
 

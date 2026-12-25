@@ -99,6 +99,14 @@ Items, actions, spells, class features, species traits and feats have a pencil t
 - **An entry without an id** gets one from its first edit, which changes its path under the open form, and the path of the actions in it. `rowKey()` keeps the row's key until the form closes, so the field being typed in isn't lost, and `followEdited()` moves the form to the new path.
 - **Menus** list `lib/enums.ts`, checked against the generated types. A stored value that isn't in the set is listed too.
 
+### Bonuses
+
+The Bonuses box on the Features tab holds the character's own modifiers (the entity's `modifiers`, not a key in `data`). Each has a switch, and a form with a name, what it applies to, a type (the modifier's `mode`) and a value.
+
+- **Applies To** is a menu of named targets, listed in `lib/bonuses.ts`. Other takes any path. When a target in the menu gets a new path or a new `modifiers` group in the transform, update the list too.
+- **New bonuses have the scope `self`.** A `global` one doesn't count on the character itself, so its row says so and has a button to change it.
+- **A row says why a bonus doesn't count:** it's `global`, it has no target or value yet, it has dice on a value that takes a number, its target has an override (`final` in `lib/bonuses.ts`), or it changes the Speed of a character without a species.
+
 ### Header and side box forms
 
 The pencil in the header opens the ability scores (`base`, `otherBonus` and the `value` override) and the overrides of Armor Class, initiative and the proficiency bonus, then `initiativeProficiency` and `unarmoredAC`, which are part of the calculation: a modifier can raise the stored proficiency level, and `unarmoredAC` overrides only the base Armor Class without armor, so a shield and bonuses still add to it. Last is Ignore Modifiers (`attributes.ignoreModifiers`), which leaves out the modifiers of the species, class features, feats and items. While it's on, the Features tab and the breakdown panels say so. They share one form because the boxes at the top have no headings to hold a pencil each.

@@ -3,7 +3,8 @@
   import { entryPaths, renderedOf, sheetList, type Character, type CharacterSnapshot } from '../lib/character'
   import { change } from '../lib/change'
   import { isEditing, rowKey } from '../lib/editing.svelte'
-  import { label, t, tf } from '../lib/labels'
+  import { bonusProblem, bonusText } from '../lib/bonuses'
+  import { label, nameOf, t, tf } from '../lib/labels'
   import { addBlank, addBlankFeature, addFromLibrary, addGrantedSpell, copyKeys, subclassesOf } from '../lib/library'
   import { dialogs } from '../lib/dialogs.svelte'
   import { abilities, ignoresModifiers } from '../lib/rules'
@@ -12,6 +13,7 @@
   import Markdown from '../lib/Markdown.svelte'
   import Reference from '../lib/Reference.svelte'
   import RemoveButton from '../lib/RemoveButton.svelte'
+  import BonusForm from './BonusForm.svelte'
   import FeatureForm from './FeatureForm.svelte'
 
   let { character, snapshot }: { character: Character, snapshot: CharacterSnapshot } = $props()
@@ -22,14 +24,7 @@
 
   // the character's own modifiers, as stored
   const bonuses = $derived(snapshot.model.modifiers ?? [])
-
-  /** What a modifier does, as the form's editor puts it: `data.ac +1`, `data.criticalRange ≤ 19`. */
-  function modifierText(modifier: (typeof bonuses)[number]) {
-    const sign: Record<string, string> = { add: '+', multiply: '×', upgrade: '≥', downgrade: '≤', override: '=' }
-    const value = String(modifier.value ?? '')
-    const operator = sign[modifier.mode ?? 'override'] ?? ''
-    return `${modifier.attribute ?? ''} ${operator === '+' && /^[-+]/.test(value) ? '' : operator}${operator === '+' ? '' : ' '}${value}`.trim()
-  }
+  const bonusPaths = $derived(entryPaths('modifiers', bonuses))
 
   /**
    * Each class with the features it has reached (and the one whose form is open, whatever level it's
@@ -340,24 +335,39 @@
   {/each}
 </section>
 
-<!-- the character's own bonuses (a blessing, a curse, a lasting spell's effect): its modifiers, added
-     in the app's form and turned on and off here. A global one doesn't count on the character itself,
-     so it's marked -->
-{#if bonuses.length}
-  <section class="box bonuses">
+<!-- the character's own bonuses (a blessing, a curse, a lasting spell's effect): its modifiers, turned
+     on and off here, each with its form under it. One that changes nothing says why; a global one,
+     which doesn't count on the character itself, can be made to -->
+<section class="box bonuses">
+  <div class="box-header">
     <h3>{t('Character.Bonuses')}</h3>
-    <ul class="bonus-list">
-      {#each bonuses as bonus (bonus.id)}
-        <li>
+    <HeaderButton icon="new" title={t('Character.NewBonus')} onclick={() => addBlank(character, 'modifiers', { enabled: true, mode: 'add', scope: 'self' })} />
+  </div>
+  {#each bonuses as bonus, index (bonusPaths[index])}
+    {@const path = bonusPaths[index]}
+    {@const editing = isEditing(path)}
+    {@const problem = bonusProblem(bonus, data)}
+    <div class="entry">
+      <div class="feat-row">
+        <div class="bonus">
           <label>
-            <input type="checkbox" aria-label={bonus.name || bonus.attribute || t('Character.Bonuses')}
-              use:EP.field={{ store: character, path: `modifiers[${bonus.id}].enabled` }}>
-            <strong>{bonus.name || bonus.attribute || ''}</strong>
+            <input type="checkbox" use:EP.field={{ store: character, path: `${path}.enabled` }}>
+            <strong>{nameOf(bonus)}</strong>
           </label>
-          <small>{modifierText(bonus)}</small>
-          {#if bonus.scope === 'global'}<small class="over">{t('Character.BonusGlobal')}</small>{/if}
-        </li>
-      {/each}
-    </ul>
-  </section>
-{/if}
+          {#if bonusText(bonus)}<small>{bonusText(bonus)}</small>{/if}
+          {#if problem && !(editing && problem.kind === 'incomplete')}<small class="over">{problem.text}</small>{/if}
+          {#if problem?.kind === 'global'}
+            <button class="outline small" onclick={() => character.set(`${path}.scope`, 'self').catch(() => {})}>{t('Character.BonusMakeCount')}</button>
+          {/if}
+        </div>
+        <div class="row-actions">
+          <EditButton name={bonus.name} {path} {editing} />
+          <RemoveButton name={bonus.name} onremove={() => character.remove(path)} />
+        </div>
+      </div>
+      {#if editing}<BonusForm {character} {path} />{/if}
+    </div>
+  {:else}
+    <p class="empty">{t('Character.NoBonuses')}</p>
+  {/each}
+</section>
