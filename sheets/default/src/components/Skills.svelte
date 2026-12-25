@@ -36,7 +36,7 @@
 
 <!-- the skills with their ability: the mark cycles the proficiency, the bonus rolls, the
      name opens how it's worked out (Breakdown); the pencil opens the form (ChecksForm) -->
-<section class="box skills">
+<section class="box framed skills">
   <BoxHeader title={t('Character.Skills')} form="skills" />
   <ul class="checks">
     {#each skills as key}
@@ -61,7 +61,7 @@
      proficient; Advantage when the check's skill is proficient too, from the roll link's menu (the
      GM names the skill). A tool without an ability (a group of tools) has no roll. -->
 {#if tools.length}
-  <section class="box skills tools">
+  <section class="box framed skills tools">
     <h3>{t('Character.Tools')}</h3>
     <ul class="checks">
       {#each tools as tool (tool.id ?? tool.name)}

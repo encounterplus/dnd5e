@@ -19,11 +19,20 @@
 
   /** The XP the next level needs; none at level 20. */
   const nextLevelXP = $derived(levelXP[level + 1] ?? null)
+  /** How far the XP are from this level's to the next one's, in percent; full at level 20. A
+      character leveled without them (milestones) has fewer than its level's: then of the next one's. */
+  const progress = $derived.by(() => {
+    if (!nextLevelXP) return 100
+    const current = data.xp?.current ?? 0
+    const from = current < levelXP[level] ? 0 : levelXP[level]
+    return Math.min(100, Math.max(0, (current - from) / (nextLevelXP - from) * 100))
+  })
 </script>
 
-<!-- portrait, name and origin; level, experience, inspiration, Rest (its panel: components/Rest) and
-     the pencil of the scores and overrides (components/StatsForm) at the right -->
-<header class="sheet-title box">
+<!-- a band across the page, the abilities over its lower edge: portrait, name and origin;
+     inspiration, Rest (its panel: components/Rest) and the pencil of the scores and overrides
+     (components/StatsForm) at the right, the level and experience under them -->
+<header class="sheet-title">
   {#if portrait}<img class="portrait" alt={t('Character.Portrait')} src={portrait}>{/if}
   <hgroup>
     <h1 class="title">{model.name ?? ''}</h1>
@@ -36,23 +45,30 @@
     </p>
   </hgroup>
 
-  <div class="title-stats">
-    <div class="level">
-      <span class="value">{level}</span>
-      <span class="label">{t('Common.Level')}</span>
-    </div>
-    <label class="xp">
-      <span class="label">{t('Common.XP')}</span>
-      <input type="number" min="0" placeholder="0" use:EP.field={{ store: character, path: 'data.xp.current' }}>
-      {#if nextLevelXP}<small>/ {nextLevelXP}</small>{/if}
-    </label>
-    <button class="toggle inspiration" class:on={data.inspiration} aria-pressed={Boolean(data.inspiration)} title={t('Character.HeroicInspiration')}
+  <!-- icons alone, their names in the tooltips and for screen readers: Lucide's (ISC) crown,
+       filled while the character has Heroic Inspiration, and tent -->
+  <div class="title-actions">
+    <button class="inspiration" class:on={data.inspiration} aria-pressed={Boolean(data.inspiration)} aria-label={t('Character.HeroicInspiration')} title={t('Character.HeroicInspiration')}
       onclick={() => set(character, 'data.inspiration', !data.inspiration)}>
-      {t('Character.Inspiration')}
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path class="crown" d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z" />
+        <path d="M5 21h14" />
+      </svg>
     </button>
-    <div class="rests">
-      <button class="outline" onclick={() => (dialogs.open = 'rest')}>{t('Character.Rest')}</button>
+    <button aria-haspopup="dialog" aria-label={t('Character.Rest')} title={t('Character.Rest')} onclick={() => (dialogs.open = 'rest')}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 21 14 3" /><path d="M20.5 21 10 3" /><path d="M15.5 21 12 15l-3.5 6" /><path d="M2 21h20" /></svg>
+    </button>
+    <button aria-haspopup="dialog" aria-label={edit} title={edit} onclick={() => (dialogs.open = 'stats')}><PencilIcon /></button>
+  </div>
+
+  <div class="experience">
+    <div class="xp-line">
+      <strong>{t('Common.Level')} {level}</strong>
+      <label class="xp">
+        <input type="number" min="0" placeholder="0" aria-label={t('Common.XP')} use:EP.field={{ store: character, path: 'data.xp.current' }}>
+        <span>{nextLevelXP ? `/ ${nextLevelXP} ` : ''}{t('Common.XP')}</span>
+      </label>
     </div>
-    <button class="edit" aria-haspopup="dialog" aria-label={edit} title={edit} onclick={() => (dialogs.open = 'stats')}><PencilIcon /></button>
+    <div class="xp-bar" aria-hidden="true"><span style:width="{progress}%"></span></div>
   </div>
 </header>

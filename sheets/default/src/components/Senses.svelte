@@ -29,7 +29,7 @@
   ].filter((group) => group.values.length))
 </script>
 
-<section class="box senses">
+<section class="box framed senses">
   <BoxHeader title={t('Common.Senses')} form="senses" />
   <dl class="passives">
     {#each passives as { key, name } (key)}
@@ -42,7 +42,7 @@
 </section>
 
 {#if defenses.length || view.defensesOther}
-  <section class="box defenses-box">
+  <section class="box framed defenses-box">
     <h3>{t('Character.Defenses')}</h3>
     {#each defenses as { title, values }}
       <p><strong>{title}</strong> {values.join(', ')}</p>
@@ -51,7 +51,7 @@
   </section>
 {/if}
 
-<section class="box proficiencies">
+<section class="box framed proficiencies">
   <BoxHeader title={t('Character.Proficiencies')} form="proficiencies" />
   {#each training as { title, values }}
     <p><strong>{title}</strong> {values.length ? values.join(', ') : '—'}</p>

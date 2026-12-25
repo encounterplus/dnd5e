@@ -40,8 +40,8 @@
   <div class="abilities">
     {#each abilities as key}
       {@const ability = view.abilities?.[key] ?? {}}
-      <div class="ability box">
-        <BreakdownLabel class="label" of={{ kind: 'ability', key }}>{label('AbilityAbbr', key)}</BreakdownLabel>
+      <div class="ability">
+        <BreakdownLabel class="label" of={{ kind: 'ability', key }}>{label('Ability', key)}</BreakdownLabel>
         <span class="modifier"><RollLink formula={d20(ability.checkBonus ?? ability.modifier, penalty, dice)} label={label('Ability', key)} type="check">{signed(ability.modifier)}</RollLink></span>
         <span class="score">{ability.value ?? 8}</span>
       </div>
@@ -68,10 +68,13 @@
         <small class="stat-note">{[...otherSpeeds, species?.speed?.hover ? label('Movement', 'hover') : '', species?.speed?.other].filter(Boolean).join(', ')}</small>
       {/if}
     </div>
-    <!-- marked when the equipped armor or shield isn't one the character is trained with -->
-    <div class="stat box armor-class" class:untrained title={untrained ? t('Character.ArmorUntrained') : undefined}>
-      <BreakdownLabel class="label" of={{ kind: 'ac' }}>{t('Common.ArmorClass')}</BreakdownLabel>
-      <span class="value">{view.ac ?? 10}</span>
+    <!-- the shield, as high as the row; marked, with a note beside it, when the equipped armor or
+         shield isn't one the character is trained with -->
+    <div class="armor-class" class:untrained title={untrained ? t('Character.ArmorUntrained') : undefined}>
+      <div class="ac-shield">
+        <span class="value">{view.ac ?? 10}</span>
+        <BreakdownLabel class="label" of={{ kind: 'ac' }}>{t('Common.ArmorClass')}</BreakdownLabel>
+      </div>
       {#if untrained}<small class="stat-note">{t('Character.ArmorUntrainedShort')}</small>{/if}
     </div>
     <!-- current / maximum, then temporary; plain numbers written where they stand -->

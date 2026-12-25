@@ -53,6 +53,16 @@
   /* what the browser draws itself (number arrows, scrollbars, a select's list) matches the paper it
      is on, not the interface; the night theme turns it */
   --sheet-color-scheme: light;
+
+  /* the page behind the boxes: parchment, lit from the top, darker to the sides and down */
+  --page-light-color: #EBE1D1;
+  --page-dark-color: #D2C4AF;
+  --page-paper: url("../images/paper2.jpg");
+  --band-light-color: #7F2115;     /* the header's band, lit from the middle */
+  --band-dark-color: #430F08;
+  --band-rim-color: #F3E3C8;       /* around the abilities, which stand half on the band */
+  --page-text-color: #4A4038;      /* small text that stands on the page itself */
+  --box-shadow-color: #3A1D0F47;
 }
 
 #character.sheet,
@@ -86,9 +96,17 @@
   display: flex;
   flex-direction: column;
   gap: var(--sheet-gap);
-  /* the views' paper (default.css, section 4) across the window and down to its foot, the content
-     in the middle: 68rem with the padding */
+  /* across the window and down to its foot, the content in the middle: 68rem with the padding.
+     Darker than the views' paper, so the boxes stand out; the paper's grain is multiplied in */
+  /* background-color: var(--page-dark-color); */
+  /* background-image: var(--page-paper), radial-gradient(ellipse 75rem 70rem at 50% 0, var(--page-light-color), var(--page-dark-color)); */
+  background-image: var(--page-paper);
+  background-repeat: repeat, no-repeat;
+  /* background-blend-mode: multiply, normal; */
   min-height: 100dvh;
+  /* the header's band goes behind everything, and is cut off at the window's sides */
+  isolation: isolate;
+  overflow-x: clip;
   padding-inline: max(var(--pico-spacing), (100% - 66.5rem) / 2);
   line-height: 1.3;
 
@@ -96,18 +114,62 @@
     color: var(--tint-color);
   }
 
-  /* the boxes: the 2024 stat block's panel, one line instead of the double border */
+  /* the boxes, in the printed sheet's frame with cut corners, tinted as the abilities' (section 3):
+     the lines over the inside, both drawn at the box's own size with corners that are always the
+     same. The inside is cut to match (in px, as the frame's corners). --frame-color and
+     --frame-fill mark a box that stands out */
   .box {
+    position: relative;
+    isolation: isolate;
     min-width: 0;
     margin: 0;
-    padding: 0.6rem 0.75rem;
-    border: 1px solid var(--panel-border-color);
-    border-radius: var(--box-radius);
-    background-color: var(--panel-color);
+    padding: 0.7rem 0.95rem;
+    /* round enough to meet the cut corners; a filter would follow them, but the long boxes would be redrawn
+       with every change in them */
+    border-radius: 12px;
+    box-shadow: 0 2px 5px var(--box-shadow-color);
+
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    &::before {
+      background-color: var(--frame-fill, var(--panel-color));
+      clip-path: polygon(7.7px 1px, calc(100% - 7.7px) 1px, calc(100% - 1px) 7.7px, calc(100% - 1px) calc(100% - 7.7px), calc(100% - 7.7px) calc(100% - 1px), 7.7px calc(100% - 1px), 1px calc(100% - 7.7px), 1px 7.7px);
+    }
+
+    &::after {
+      background-color: var(--frame-color, var(--tint-color));
+      -webkit-mask: url("../images/stat-frame.svg?v=3") 0 0 / 100% 100% no-repeat;
+      mask: url("../images/stat-frame.svg?v=3") 0 0 / 100% 100% no-repeat;
+    }
   }
 
   .box + .box {
     margin-top: var(--sheet-gap);
+  }
+
+  /* the side column's boxes: the panel with curled corners */
+  .framed {
+    padding: 0.8rem 1.1rem;
+    box-shadow: none;
+    filter: drop-shadow(0 2px 2px var(--box-shadow-color));
+
+    &::before {
+      clip-path: none;
+      -webkit-mask: url("../images/panel-fill.svg?v=2") 0 0 / 100% 100% no-repeat;
+      mask: url("../images/panel-fill.svg?v=2") 0 0 / 100% 100% no-repeat;
+    }
+
+    &::after {
+      -webkit-mask-image: url("../images/panel-frame.svg?v=2");
+      mask-image: url("../images/panel-frame.svg?v=2");
+    }
   }
 
   /* the box's padding is the space at its foot: nothing in it adds its own */
@@ -186,6 +248,11 @@
     font-weight: 600;
   }
 
+  /* a note on the page itself, not in a box */
+  [role="tabpanel"] > .hint {
+    color: var(--page-text-color);
+  }
+
   .hint {
     margin-top: var(--sheet-gap);
   }
@@ -257,37 +324,68 @@
 
 /******** 2. Header ********/
 
+/* a red band across the page, dark in either theme, that ends behind the abilities. Its lines and
+   small text are a pale gold */
 #character.sheet .sheet-title {
-  display: flex;
-  flex-wrap: wrap;
+  --band-line-color: #C9A777;
+  --band-muted-color: #E3CBA8;
+  --band-field-color: #1A050280;
+
+  position: relative;
+  display: grid;
+  grid-template: "portrait name actions" auto "portrait name experience" auto / auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 0.75rem;
+  row-gap: 0.5rem;
+  padding: 0.6rem 0 0.9rem;
+  color: #fff;
+  color-scheme: dark;
+
+  /* as wide as the window (main cuts off a scrollbar's width) and down to the abilities' middle */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -3rem calc(50% - 50vw) -4.2rem;
+    z-index: -1;
+    pointer-events: none;
+    border-bottom: 2px solid var(--band-line-color);
+    background: radial-gradient(ellipse max(60vw, 30rem) 130% at 50% 0, var(--band-light-color), var(--band-dark-color)) no-repeat;
+    box-shadow: 0 2px 8px var(--box-shadow-color);
+  }
+
+  a {
+    color: inherit;
+  }
 
   .portrait {
-    flex: none;
-    width: 4.5rem;
-    height: 4.5rem;
+    grid-area: portrait;
+    width: 5.5rem;
+    height: 5.5rem;
+    margin-right: 1rem;
     object-fit: cover;
-    border-radius: 8px;
-    border: 1px solid var(--panel-border-color);
+    border: 2px solid var(--band-line-color);
+    border-radius: 6px;
+    background-color: var(--band-field-color);
+    box-shadow: 0 2px 6px #0006;
   }
 
   hgroup {
-    flex: 1 1 14rem;
+    grid-area: name;
     min-width: 0;
     margin: 0;
   }
 
   h1.title {
     margin: 0;
-    --pico-font-size: 1.7143rem;
-    --pico-line-height: 1.1;
+    --pico-font-size: 2.5rem;
+    --pico-line-height: 1;
+    color: #fff;
+    text-shadow: 0 2px 3px #0008;
   }
 
   /* species, classes, background: a dot between */
   .subtitle {
-    margin: 0.2rem 0 0;
-    color: var(--subtitle2-color);
+    margin: 0.25rem 0 0;
+    color: var(--band-muted-color);
     font-size: 1rem;
 
     span + span::before {
@@ -295,91 +393,156 @@
     }
   }
 
-  .title-stats {
+  .title-actions {
+    grid-area: actions;
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
+    justify-content: flex-end;
     gap: 0.5rem;
-  }
-
-  .level,
-  .xp {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-
-  .level .value {
-    font-size: 1.5rem;
-    font-weight: 700;
-    line-height: 1;
-    color: var(--tint-color);
-  }
-
-  .xp {
-    flex-direction: row;
-    gap: 0.3rem;
-
-    input {
-      width: 6rem;
-    }
-
-    small {
-      color: var(--muted-color);
-    }
-  }
-
-  /* Pico draws [role=group] as a full-width joined group: two plain buttons instead */
-  .rests {
-    display: flex;
-    gap: 0.3rem;
-    width: auto;
-    margin: 0;
-    box-shadow: none;
+    margin-left: 1.5rem;
 
     button {
+      display: flex;
       flex: none;
-      border-radius: var(--pico-border-radius);
+      align-items: center;
+      justify-content: center;
+      width: 2.6rem;
+      height: 2.6rem;
+      margin: 0;
+      padding: 0;
+      border: 1px solid color-mix(in srgb, var(--band-line-color) 70%, transparent);
+      border-radius: 6px;
+      background-color: var(--band-field-color);
+      color: var(--band-muted-color);
+
+      @media (hover: hover) {
+        &:hover {
+          border-color: var(--band-line-color);
+          color: #fff;
+        }
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--band-muted-color);
+        outline-offset: 2px;
+      }
+    }
+
+    svg {
+      width: 1.4rem;
+      height: 1.4rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Heroic Inspiration: the crown is filled while the character has it */
+    .inspiration.on {
+      border-color: #F6C65B;
+      color: #F6C65B;
+
+      .crown {
+        fill: currentColor;
+      }
+    }
+  }
+
+  /* the level and the XP on one line, over how far it is to the next level */
+  .experience {
+    grid-area: experience;
+    min-width: 17rem;
+    margin-left: 1.5rem;
+  }
+
+  .xp-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    column-gap: 0.75rem;
+  }
+
+  /* the XP are written where they stand, as the hit points: a line under them while edited */
+  .xp {
+    display: flex;
+    align-items: baseline;
+    gap: 0.3rem;
+    margin: 0 0 0 auto;
+    color: var(--band-muted-color);
+
+    input {
+      width: 4.2rem;
+      height: auto;
+      margin: 0;
+      padding: 0;
+      border: none;
+      border-radius: 0;
+      background: none;
+      box-shadow: none;
+      color: #fff;
+      font-weight: 700;
+      line-height: inherit;
+      text-align: right;
+      -moz-appearance: textfield;
+
+      &::placeholder {
+        color: var(--band-muted-color);
+      }
+
+      &::-webkit-inner-spin-button,
+      &::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+      }
+
+      &:focus {
+        box-shadow: inset 0 -1px 0 var(--band-line-color);
+      }
+    }
+  }
+
+  .xp-bar {
+    height: 5px;
+    margin-top: 0.3rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background-color: #1A050299;
+
+    span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background-color: var(--band-line-color);
     }
   }
 }
 
-/* on a phone two lines under the name: level and experience, then the buttons, the pencil at the end */
+/* on a phone the experience and the buttons share a line under the name */
 @media (max-width: 475.98px) {
   #character.sheet .sheet-title {
-    .title-stats {
-      width: 100%;
+    grid-template: "portrait name name" auto "experience experience actions" auto / auto minmax(0, 1fr) auto;
+    row-gap: 0.75rem;
+
+    .portrait {
+      width: 4.5rem;
+      height: 4.5rem;
+      margin-right: 0.75rem;
     }
 
-    .xp {
-      flex: 1 1 14rem;
-
-      input {
-        flex: 1;
-        width: auto;
-        min-width: 0;
-      }
-
-      small {
-        flex: none;
-      }
+    h1.title {
+      --pico-font-size: 2rem;
     }
 
-    .edit {
-      margin-left: auto;
+    .experience {
+      min-width: 0;
+      margin-left: 0;
     }
-  }
-}
 
-/* a button that stays down while on: Heroic Inspiration */
-#character.sheet .toggle {
-  border: 1px solid var(--primary-color);
-  background: none;
-  color: var(--tint-color);
-
-  &.on {
-    background-color: var(--tint-color);
-    color: var(--panel-color);
+    .title-actions {
+      margin-left: 1rem;
+      gap: 0.4rem;
+    }
   }
 }
 
@@ -468,6 +631,73 @@
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 
+  /* an ability in the printed sheet's frame: the name at the top, the modifier, the score in the
+     oval. The frame is two masks, so it takes the theme's colors: ability-fill.svg the panel,
+     ability-frame.svg the lines (the oval's inner ring at a fifth). The rows and the text sizes
+     are parts of the frame, so its max-width scales them all */
+  .ability {
+    position: relative;
+    isolation: isolate;
+    container-type: inline-size;
+    display: grid;
+    grid-template-rows: 6fr 14fr 49fr 3fr 23fr 5fr;
+    justify-items: center;
+    align-items: center;
+    justify-self: center;
+    width: 100%;
+    max-width: 6rem;
+    aspect-ratio: 222 / 259;
+    /* the pale rim sets the dark lines off from the header's band */
+    filter: drop-shadow(0 0 1px var(--band-rim-color)) drop-shadow(0 2px 2px var(--box-shadow-color));
+    text-align: center;
+
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    &::before {
+      background-color: var(--panel-color);
+      -webkit-mask: url("../images/ability-fill.svg") center / 100% 100% no-repeat;
+      mask: url("../images/ability-fill.svg") center / 100% 100% no-repeat;
+    }
+
+    &::after {
+      background-color: var(--tint-color);
+      -webkit-mask: url("../images/ability-frame.svg") center / 100% 100% no-repeat;
+      mask: url("../images/ability-frame.svg") center / 100% 100% no-repeat;
+    }
+
+    /* set tight, so the longest, Constitution, fits between the lines */
+    .label {
+      grid-row: 2;
+      font-size: 10.8cqi;
+      letter-spacing: -0.03em;
+      font-weight: 700;
+      color: var(--text-color);
+    }
+
+    .modifier {
+      grid-row: 3;
+      font-size: 26cqi;
+      line-height: 1;
+    }
+
+    .score {
+      grid-row: 5;
+      min-width: 0;
+      padding: 0;
+      border: none;
+      font-size: 15cqi;
+      font-weight: 700;
+      line-height: 1;
+    }
+  }
+
   /* the hit points take two parts */
   .defenses {
     grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 2.4fr);
@@ -547,6 +777,78 @@
     justify-content: flex-start;
   }
 
+  .stat {
+    padding: 0.5rem 0.7rem;
+
+    > .label {
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--text-color);
+    }
+  }
+
+  /* Armor Class: the printed sheet's shield, drawn as the abilities' frame (ac-fill.svg,
+     ac-frame.svg). It's as high as the row, which the other boxes set (a size container adds no
+     height of its own), and its text sizes are parts of that height */
+  .armor-class {
+    container-type: size;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    min-height: 4.3rem;
+  }
+
+  .ac-shield {
+    position: relative;
+    isolation: isolate;
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100cqh;
+    aspect-ratio: 201 / 230;
+    filter: drop-shadow(0 2px 2px var(--box-shadow-color));
+    padding-top: 19cqh;
+    text-align: center;
+
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    &::before {
+      background-color: var(--panel-color);
+      -webkit-mask: url("../images/ac-fill.svg") center / 100% 100% no-repeat;
+      mask: url("../images/ac-fill.svg") center / 100% 100% no-repeat;
+    }
+
+    &::after {
+      background-color: var(--tint-color);
+      -webkit-mask: url("../images/ac-frame.svg") center / 100% 100% no-repeat;
+      mask: url("../images/ac-frame.svg") center / 100% 100% no-repeat;
+    }
+
+    .value {
+      font-size: 36cqh;
+      line-height: 1;
+    }
+
+    /* a word per line */
+    .label {
+      width: min-content;
+      font-size: 12.5cqh;
+      font-weight: 700;
+      line-height: 0.95;
+      letter-spacing: -0.03em;
+      color: var(--text-color);
+    }
+  }
+
   .modifier,
   .value {
     font-size: 1.5rem;
@@ -576,6 +878,11 @@
     font-size: 0.7143rem;
     line-height: 1.2;
     color: var(--muted-color);
+  }
+
+  /* beside the shield it stands on the page */
+  .armor-class > .stat-note {
+    color: var(--page-text-color);
   }
 
   .reduced .value,
@@ -630,8 +937,8 @@
 
   /* at 0 hit points the death saves stand out */
   .death-saves.dying {
-    border-color: var(--primary-color);
-    box-shadow: inset 0 0 0 1px var(--primary-color);
+    --frame-color: var(--primary-color);
+    --frame-fill: color-mix(in srgb, var(--primary-color) 12%, var(--panel-color));
   }
 
   /* the spent Hit Point Dice of a class above 10 dice: a number field, as an action's uses */
@@ -678,10 +985,9 @@
     color: var(--primary-color);
   }
 
-  /* while concentrating the box stands out, as the death saves at 0 hit points; the save's DC
-     rule under it, small */
+  /* while concentrating the frame is the brighter red; the save's DC rule under it, small */
   .concentration.active {
-    border-color: var(--primary-color);
+    --frame-color: var(--primary-color);
   }
 
   .concentration small {
@@ -2333,6 +2639,16 @@
 @media (prefers-color-scheme: dark) {
   :root[data-view-theme="night"].character-sheet {
     --sheet-color-scheme: dark;
+
+    /* the page: the dark canvas with a little warm light from the top */
+    --page-light-color: #2B1C1799;
+    --page-dark-color: transparent;
+    --page-paper: none;
+    --band-light-color: #4E170F;
+    --band-dark-color: #240A06;
+    --band-rim-color: transparent;
+    --page-text-color: var(--subtitle2-color);
+    --box-shadow-color: #00000080;
 
     /* checked boxes and buttons: the stronger red, since their marks and text are white */
     --pico-primary-background: var(--primary-color);

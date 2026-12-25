@@ -19,7 +19,7 @@
 
 <!-- the saving throws: the mark cycles the proficiency, the bonus rolls, the name opens
      how it's worked out (Breakdown); the pencil opens the form (ChecksForm) -->
-<section class="box saves">
+<section class="box framed saves">
   <BoxHeader title={t('Character.SavingThrows')} form="saves" />
   <ul class="checks">
     {#each abilities as key}
