@@ -4,6 +4,6 @@ import type { BreakdownOf } from './breakdown'
 // (classIndex: which class), the form of the scores and overrides (the header's pencil), or of one of
 // the side boxes (lib/BoxHeader's pencil), or how a number is worked out (breakdown: which number,
 // lib/BreakdownLabel).
-export type DialogName = 'rest' | 'features' | 'stats' | 'saves' | 'skills' | 'senses' | 'proficiencies' | 'breakdown'
+export type DialogName = 'rest' | 'features' | 'stats' | 'saves' | 'skills' | 'senses' | 'proficiencies' | 'conditions' | 'breakdown'
 
 export const dialogs = $state<{ open: DialogName | null, classIndex: number, breakdown: BreakdownOf }>({ open: null, classIndex: 0, breakdown: { kind: 'ac' } })

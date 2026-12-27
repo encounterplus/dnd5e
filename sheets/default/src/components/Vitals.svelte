@@ -1,58 +1,80 @@
 <script lang="ts">
   import { sheetList, type Character, type CharacterSnapshot } from '../lib/character'
-  import { change, set } from '../lib/change'
+  import { set } from '../lib/change'
   import { t, tf } from '../lib/labels'
   import { rollDeathSave } from '../lib/rolls'
-  import { d20, endConcentration, exhaustionLevel, rules2014, signed, speedPenalty, testDice, testPenalty } from '../lib/rules'
+  import { averageHitPoints, d20, signed, testDice, testPenalty } from '../lib/rules'
+  import BreakdownLabel from '../lib/BreakdownLabel.svelte'
+  import Conditions from './Conditions.svelte'
   import Pips from '../lib/Pips.svelte'
   import RollLink from '../lib/RollLink.svelte'
 
   let { character, snapshot }: { character: Character, snapshot: CharacterSnapshot } = $props()
 
   const data = $derived(snapshot.model.data)
-  // the Constitution saving throw, which keeps concentration after damage
-  const conSave = $derived(snapshot.view.data.abilities?.con?.savingThrow?.bonus as number | undefined)
+  // the stored maximum hit points, and the average the transform works out from the classes
+  const storedMaximum = $derived(data.hp?.maximum)
+  const average = $derived(averageHitPoints(snapshot))
   const dying = $derived((data.hp?.maximum ?? 0) > 0 && (data.hp?.current ?? 0) <= 0)
 
   // each class's hit die (the transform's sheet.classes)
   const classes = $derived(sheetList(snapshot, 'classes'))
 
-  // more dice than this are a number field rather than pips, as an action's uses
-  const manyDice = 10
+  const dieOf = (index: number) => `d${classes[index]?.hitDie ?? 8}`
 
-  // what every D20 Test loses to Exhaustion (2024) and the Speed it costs; under the 2014 rules
-  // the level's effects are listed, none applied (they're disadvantage and halved speed)
+  const levelOf = (index: number) => data.classes?.[index]?.level ?? 1
+  const diceLeft = (index: number) => Math.max(0, levelOf(index) - (data.classes?.[index]?.hitDiceSpent ?? 0))
+
+  // one class's dice are pips, up to this many; more, and each of several classes', are a line with
+  // the number left, so the row stays low
+  const manyDice = 10
+  const pipsAlone = $derived((data.classes ?? []).length === 1 && levelOf(0) <= manyDice)
+
+  function setDiceLeft(index: number, event: Event) {
+    const input = event.currentTarget as HTMLInputElement
+    const left = Math.min(levelOf(index), Math.max(0, Math.round(input.valueAsNumber)))
+    // shows what's stored: within the class's dice, and as it was when it's emptied or refused
+    const stored = String(diceLeft(index))
+    input.value = Number.isNaN(left) ? stored : String(left)
+    if (input.value === stored) return
+    character.set(`data.classes[${index}].hitDiceSpent`, levelOf(index) - left || null).catch(() => { input.value = stored })
+  }
+
+  // what every D20 Test loses to Exhaustion (2024)
   const penalty = $derived(testPenalty(snapshot))
   // the dice every save adds (Bless), death saves included
   const dice = $derived(testDice(snapshot, 'save'))
-  const exhaustion = $derived(exhaustionLevel(snapshot))
-  const old = $derived(rules2014(snapshot))
 </script>
 
-<!-- the Hit Point Dice, the death saves, exhaustion and concentration; the hit points are with AC (Stats) -->
+<!-- the proficiency bonus, the Hit Point Dice, the death saves, the hit points, then conditions and
+     defenses (Conditions), in one row where there is room -->
 <div class="sheet-vitals">
-  <!-- each class's Hit Point Dice, left of the most (3/5) and the spent ones ticked: a Short Rest spends them in the Rest panel
+  <div class="stat box">
+    <BreakdownLabel class="label" of={{ kind: 'proficiency' }}>{t('Character.ProficiencyBonus')}</BreakdownLabel>
+    <span class="value">{signed(snapshot.view.data.proficiencyBonus ?? 2)}</span>
+  </div>
+
+  <!-- each class's Hit Point Dice, left of the most (3/5) and the spent ones ticked, or the number left to write in: a Short Rest spends them in the Rest panel
        (components/Rest), and they're set here by hand for what else spends or changes them
        (Lifedrinker) -->
   <section class="box hit-dice">
     <h3>{t('Class.HitDice')}</h3>
+    {#if pipsAlone}<span class="dice-left">{dieOf(0)} {diceLeft(0)}/{levelOf(0)}</span>{/if}
     {#each data.classes ?? [] as entry, index}
       {@const level = entry.level ?? 1}
-      {@const die = `d${classes[index]?.hitDie ?? 8}`}
-      {@const name = (data.classes?.length ?? 0) > 1 ? `${die} ${entry.name ?? ''}` : die}
-      <div class="track">
-        <span><span class="label">{die}</span> <span class="label uses-left">{level - Math.min(entry.hitDiceSpent ?? 0, level)}/{level}</span>{#if (data.classes?.length ?? 0) > 1}{' '}<small>{entry.name ?? ''}</small>{/if}</span>
-        {#if level > manyDice}
-          <span class="hit-dice-count">
-            <input type="number" class="uses-count" min="0" max={level} placeholder="0" aria-label={tf('Character.HitDiceSpentOf', { name })}
-              use:EP.field={{ store: character, path: `data.classes[${index}].hitDiceSpent` }}>
-            <small>{tf('Character.UsesOf', { count: level })}</small>
-          </span>
-        {:else}
-          <Pips value={entry.hitDiceSpent} boxes={level} label={tf('Character.HitDiceSpentOf', { name })}
-            onchange={(count) => set(character, `data.classes[${index}].hitDiceSpent`, count || null)} />
-        {/if}
-      </div>
+      {@const several = (data.classes?.length ?? 0) > 1}
+      {@const name = several ? `${dieOf(index)} ${entry.name ?? ''}` : dieOf(index)}
+      {#if several || level > manyDice}
+        <label class="dice-count">
+          <span>{dieOf(index)}</span>
+          <span class="class-name" title={entry.name}>{several ? entry.name : ''}</span>
+          <input type="number" min="0" max={level} value={diceLeft(index)} aria-label={tf('Character.HitDiceLeftOf', { name })} onchange={(event) => setDiceLeft(index, event)}>
+          <span>/{level}</span>
+        </label>
+      {:else}
+        <Pips value={entry.hitDiceSpent} boxes={level} label={tf('Character.HitDiceSpentOf', { name })}
+          onchange={(count) => set(character, `data.classes[${index}].hitDiceSpent`, count || null)} />
+      {/if}
     {:else}
       <p class="empty">{t('Character.NoClass')}</p>
     {/each}
@@ -71,33 +93,27 @@
     </div>
   </section>
 
-  <section class="box exhaustion">
-    <h3>{t('Character.Exhaustion')}</h3>
-    <Pips value={data.exhaustion} boxes={6} shape="square" label={t('Character.Exhaustion')} onchange={(count) => set(character, 'data.exhaustion', count || null)} />
-    {#if exhaustion && old}
-      <small>{t(`Character.Exhaustion2014.${exhaustion}`)}</small>
-    {:else if exhaustion}
-      <small>{tf('Character.ExhaustionApplied', { penalty, speed: speedPenalty(snapshot) })}</small>
-    {/if}
-  </section>
+  <!-- current / maximum, then temporary; plain numbers written where they stand -->
+  <div class="stat box hit-points">
+    <BreakdownLabel class="label" of={{ kind: 'hp' }}>{t('Common.HitPoints')}</BreakdownLabel>
+    <div class="hp-values">
+      <label>
+        <input type="number" aria-label={t('Character.Current')} use:EP.field={{ store: character, path: 'data.hp.current' }}>
+        <span class="label">{t('Character.Current')}</span>
+      </label>
+      <span class="slash" aria-hidden="true">/</span>
+      <label>
+        <!-- the stored maximum; the average from the classes as its placeholder, and as a hint
+             when the stored one differs (Constitution changed) -->
+        <input type="number" min="0" placeholder={average ? String(average) : undefined} aria-label={t('Character.Maximum')} use:EP.field={{ store: character, path: 'data.hp.maximum' }}>
+        <span class="label" title={average && storedMaximum !== undefined && storedMaximum !== average ? tf('Character.AverageHint', { average }) : undefined}>{t('Character.Maximum')}{#if average && storedMaximum !== undefined && storedMaximum !== null && storedMaximum !== average}{' '}<small class="average">({average})</small>{/if}</span>
+      </label>
+      <label class="temporary">
+        <input type="number" min="0" placeholder="—" aria-label={t('Character.TemporaryHP')} use:EP.field={{ store: character, path: 'data.hp.temporary' }}>
+        <span class="label">{t('Character.TemporaryHP')}</span>
+      </label>
+    </div>
+  </div>
 
-  <!-- what the character concentrates on: Cast sets it for a Concentration spell, End or taking
-       the combatant's Concentration status effect off ends it; the Constitution save after damage
-       is rolled here, the DC left to the player -->
-  <section class="box concentration" class:active={data.concentrating}>
-    <h3>{t('ActiveEffect.Concentration')}</h3>
-    {#if data.concentrating}
-      <div class="track">
-        <strong>{data.concentration || t('Character.Concentrating')}</strong>
-        <button class="outline small" onclick={() => change(character, endConcentration)}>{t('Character.EndConcentration')}</button>
-      </div>
-      <div class="track">
-        <span class="label">{t('Character.ConcentrationSave')}</span>
-        <RollLink formula={d20(conSave, penalty, dice)} label={t('Character.ConcentrationSave')} type="save" {dice}>{signed(conSave)}</RollLink>
-      </div>
-      <small>{t('Character.ConcentrationSaveHint')}</small>
-    {:else}
-      <p class="empty">{t('Character.NotConcentrating')}</p>
-    {/if}
-  </section>
+  <Conditions {character} {snapshot} />
 </div>

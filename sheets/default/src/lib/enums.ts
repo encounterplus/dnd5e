@@ -3,7 +3,7 @@
 // or loses a key. The labels are the system's: `label('ItemType', key)`.
 
 import type {
-  Ability, ActivationUnit, AreaEffectShape, Armor, Attack, Damage, ItemMastery, ItemProperty, ItemRarity, ItemType, Language,
+  Ability, ActivationUnit, AreaEffectShape, Armor, Attack, Condition, Damage, ItemMastery, ItemProperty, ItemRarity, ItemType, Language,
   limitedUseResetType, ProficiencyLevel, SpellComponent, SpellDuration, SpellDurationUnit, SpellLevel, SpellRange, SpellSchool,
   Weapon, WeaponProficiency
 } from '../../../../cache/schemas/character'
@@ -23,6 +23,10 @@ export const enums = {
   Damage: keys<Damage>({
     acid: true, bludgeoning: true, cold: true, fire: true, force: true, lightning: true, necrotic: true,
     piercing: true, poison: true, psychic: true, radiant: true, slashing: true, thunder: true
+  }),
+  Condition: keys<Condition>({
+    blinded: true, charmed: true, deafened: true, frightened: true, grappled: true, incapacitated: true, invisible: true,
+    paralyzed: true, petrified: true, poisoned: true, prone: true, restrained: true, stunned: true, unconscious: true
   }),
   ItemType: keys<ItemType>({
     armor: true, weapon: true, lightArmor: true, mediumArmor: true, heavyArmor: true, shield: true,

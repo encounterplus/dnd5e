@@ -362,6 +362,24 @@
     "weapon": "VehicleComponent.Weapon",
     "other": "VehicleComponent.Other"
   },
+  // the conditions with a flag on the character (data.conditions), each linked to its status effect
+  // in config.json. Exhaustion has levels: data.exhaustion
+  "Condition": {
+    "blinded": "Condition.Blinded",
+    "charmed": "Condition.Charmed",
+    "deafened": "Condition.Deafened",
+    "frightened": "Condition.Frightened",
+    "grappled": "Condition.Grappled",
+    "incapacitated": "Condition.Incapacitated",
+    "invisible": "Condition.Invisible",
+    "paralyzed": "Condition.Paralyzed",
+    "petrified": "Condition.Petrified",
+    "poisoned": "Condition.Poisoned",
+    "prone": "Condition.Prone",
+    "restrained": "Condition.Restrained",
+    "stunned": "Condition.Stunned",
+    "unconscious": "Condition.Unconscious"
+  },
   "ActiveEffect": {
     "condition": "ActiveEffect.Condition",
     "exhaustion": "ActiveEffect.Exhaustion",

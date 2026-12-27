@@ -322,6 +322,12 @@
     "concentrating": "boolean",
     "concentration": "string",
 
+    // CONDITIONS: the ones types.json lists as flags, which the combatant's status effects mirror
+    // (config.json), as they do exhaustion; any other, from the library's condition rules or the
+    // player's own (a name without a reference), in a list the combatant doesn't show
+    "conditions": { "map": "boolean", "keys": "Condition" },
+    "otherConditions": { "type": [{ "ref": "Rule" }], "ids": true },
+
     // STORY: new with the sheet, the printed sheets' details, personality and backstory
     "player": "string",
     "alignment": "Alignment",

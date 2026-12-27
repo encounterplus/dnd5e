@@ -25,12 +25,12 @@ build never includes the token.
 ## Layout
 
 The header (portrait, name, origin, level, XP, Heroic Inspiration, rests), the six abilities with
-proficiency bonus, initiative, speed, AC and hit points, then the vitals (Hit Point Dice, death
-saves, exhaustion). Under them, as on D&D Beyond: saving throws and senses, skills, and the tabs
-(Actions, Spells, Inventory, Features, Story); the tool checks (the transform's `toolChecks`) under the
-skills. At most 68rem wide, as Daggerheart's sheet; saves,
-senses and skills in a column beside the tabs, and below 768 px one column, where they become the
-first tab, Abilities.
+AC, initiative and speed, then a row with the proficiency bonus, Hit Point Dice, death saves,
+hit points, and conditions and defenses (Exhaustion and concentration included). Under them, as on
+D&D Beyond: a column with saving throws, senses, skills, the tool checks (the transform's
+`toolChecks`), and proficiencies and training, beside the tabs (Actions, Spells, Inventory, Features,
+Story). At most 68rem wide, as Daggerheart's sheet; below 768 px one column, where the side column
+becomes the first tab, Abilities.
 
 - `src/lib/` — the store (`character.ts`), labels, `Pips`, `RollLink`, and the rules the sheet
   applies (`rules.ts`: rolls, action formulas, higher-level and critical dice, Hit Point Dice,
@@ -44,7 +44,8 @@ first tab, Abilities.
   features picker (`ClassFeatures.svelte`), the form the header's pencil opens (`StatsForm.svelte`:
   ability scores, the AC, initiative and proficiency bonus overrides, initiative proficiency, Unarmored Defense), and the forms the side boxes' pencils open
   (`lib/BoxHeader.svelte`): saving throws and skills (`ChecksForm.svelte`), senses
-  (`SensesForm.svelte`), proficiencies (`ProficienciesForm.svelte`), all in `lib/Panel.svelte`;
+  (`SensesForm.svelte`), proficiencies (`ProficienciesForm.svelte`), conditions and defenses
+  (`ConditionsForm.svelte`), all in `lib/Panel.svelte`;
   and how a number is worked out (`Breakdown.svelte`), opened by its name (`lib/BreakdownLabel.svelte`)
   from the parts `lib/breakdown.ts` lists.
 
@@ -57,13 +58,13 @@ can't render itself: Markdown, the items and spells with their library entries (
 every write against `schemas/character.json`.
 
 dnd5e has shipped, so the schema describes the shape characters already had. The sheet only adds
-optional keys (`inspiration`, `exhaustion`, `deathSaves`, `classes[].hitDiceSpent`, the story
-fields); changing an existing key needs a migration in `migrations/`.
+optional keys (`inspiration`, `exhaustion`, `deathSaves`, `classes[].hitDiceSpent`,
+`conditions`, `otherConditions`, the story fields); changing an existing key needs a migration in `migrations/`.
 
-Defenses are edited in the character's form; the character's own bonuses (the entity's `modifiers`:
+The character's own bonuses (the entity's `modifiers`:
 `components/BonusForm.svelte`, with the targets its menu offers in `lib/bonuses.ts`), scores, the AC, initiative and proficiency bonus
 overrides, Ignore Modifiers (`attributes.ignoreModifiers`), saving throws, skills, senses,
-proficiencies, items, actions, spells, features and feats in either. The sheet applies some rules
+proficiencies, defenses, items, actions, spells, features and feats in either. The sheet applies some rules
 itself (`lib/rules.ts`): the 2024 Exhaustion penalty on every d20 it rolls, the
 dice a bonus adds to saves, checks and attacks (`testDice`: Bless),
 death saves written from their roll, the critical range on weapon attacks, the carrying capacity

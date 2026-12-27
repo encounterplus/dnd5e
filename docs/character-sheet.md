@@ -59,7 +59,7 @@ The app rejects writes that don't fit the schema. Its errors reach the status li
 3. **Nothing locked.** Limits such as prepared spell counts, attunement slots, armor training or carrying capacity are shown and marked, never enforced. The quick controls write only what the form can write. Choices are stored as data (`TraitOption.chosen`) so they can be reviewed later.
 4. **Light automation.** Only effects that are clear and easy to model are automated: spending uses, slots and charges, rests, death saves, Exhaustion, concentration. Situational bonuses stay as text. When in doubt, show the information and let the player apply it.
 5. **Stored overrides win.** A stored value (AC, maximum hit points, slots per level…) replaces the derived one. The sheet shows the derived value as a placeholder or hint and never overwrites the stored one.
-6. **Shipped data shape.** dnd5e has shipped. The sheet may add optional keys (`inspiration`, `exhaustion`, `deathSaves`, `hitDiceSpent`, `concentrating`, the story fields), but changing an existing key needs a migration in `migrations/`.
+6. **Shipped data shape.** dnd5e has shipped. The sheet may add optional keys (`inspiration`, `exhaustion`, `deathSaves`, `hitDiceSpent`, `concentrating`, `conditions`, `otherConditions`, the story fields), but changing an existing key needs a migration in `migrations/`.
 
 ## Where things live
 
@@ -72,7 +72,8 @@ The app rejects writes that don't fit the schema. Its errors reach the status li
 | Casting | `lib/casting.ts` (cast options and spending), `lib/CastButton.svelte` |
 | Library copies, new blank entries | `lib/library.ts` |
 | Entry forms | `lib/editing.svelte.ts` (which form is open), `lib/EditButton.svelte`, `lib/EntryForm.svelte` (the frame), the fields `lib/Field.svelte`, `lib/EnumField.svelte` and `lib/EnumSet.svelte`, the menus' keys in `lib/enums.ts`, `components/ItemForm.svelte`, `ActionForm.svelte`, `SpellForm.svelte`, `FeatureForm.svelte` (class features, species traits, feats) |
-| Panels | `lib/Panel.svelte`, `lib/dialogs.svelte.ts`, used by `components/Rest.svelte`, `components/ClassFeatures.svelte`, the header pencil's form `components/StatsForm.svelte` (ability scores and overrides) and the side boxes' forms: `components/ChecksForm.svelte` (saving throws, skills), `SensesForm.svelte`, `ProficienciesForm.svelte`, opened by `lib/BoxHeader.svelte` |
+| Panels | `lib/Panel.svelte`, `lib/dialogs.svelte.ts`, used by `components/Rest.svelte`, `components/ClassFeatures.svelte`, the header pencil's form `components/StatsForm.svelte` (ability scores and overrides) and the side boxes' forms: `components/ChecksForm.svelte` (saving throws, skills), `SensesForm.svelte`, `ProficienciesForm.svelte`, `ConditionsForm.svelte`, opened by `lib/BoxHeader.svelte` |
+| Conditions and defenses | `components/Conditions.svelte` (the box: conditions, Exhaustion, concentration, defenses), `components/ConditionsForm.svelte` (their form), `lib/conditions.svelte.ts` |
 | Labels | `lib/labels.ts`: the SDK's `t` and `label` (the system's `lang/*.json`, delivered with the first state), and `tf` for placeholders |
 | Styles | `styles/sheet.css`, on top of `styles/default.css`, whose pieces it shares with the GM card |
 
@@ -117,7 +118,7 @@ The Bonuses box on the Features tab holds the character's own modifiers (the ent
 
 The pencil in the header opens the ability scores (`base`, `otherBonus` and the `value` override) and the overrides of Armor Class, initiative and the proficiency bonus, then `initiativeProficiency` and `unarmoredAC`, which are part of the calculation: a modifier can raise the stored proficiency level, and `unarmoredAC` overrides only the base Armor Class without armor, so a shield and bonuses still add to it. Last is Ignore Modifiers (`attributes.ignoreModifiers`), which leaves out the modifiers of the species, class features, feats and items. While it's on, the Features tab and the breakdown panels say so. They share one form because the boxes at the top have no headings to hold a pencil each.
 
-The pencil on Saving Throws, Skills, Senses and Proficiencies & Training opens the box's form in a panel, since the boxes are too narrow for one. The forms write the keys the app's form does: a proficiency level, Other Bonus (`otherBonus`), Override (`bonus`) and a skill's `ability`, the passive scores, the senses and the training lists.
+The pencil on Saving Throws, Skills, Senses, Proficiencies & Training and Conditions & Defenses opens the box's form in a panel, since the boxes are too narrow for one. The forms write the keys the app's form does: a proficiency level, Other Bonus (`otherBonus`), Override (`bonus`) and a skill's `ability`, the passive scores, the senses, the training lists and the defenses. The conditions are the sheet's own.
 
 - **Empty fields show what stands without them**, from the view, as placeholders. Clearing a field removes the key, so the calculated value is back.
 - **An override is the final value**, 0 and negative numbers included. No item, feature or other modifier changes it.
@@ -161,6 +162,8 @@ If you add a new place that stores uses, add it to `storedActions()`.
 ### Integration with the app
 
 - **Concentration.** `data.concentrating` is a linked status effect (`config.json` `Character.statusEffects`). The sheet sets it, and the token shows it. Removing the status in the tracker clears the value.
+- **Conditions.** Each condition in `types.json` `Condition` is a flag in `data.conditions`, linked to its rule (`/condition/poisoned`) in the same `statusEffects` list, so the sheet and the token stay in step both ways. `data.exhaustion` is linked too: adding the effect in the tracker sets level 1, and removing it clears every level. A new flag needs its key in `types.json`, `config.json`, `lib/enums.ts` and `lang/en.json`.
+- **Other conditions.** Any other condition rule in the library, or a name the player types, goes in the list `data.otherConditions` (`name`, and `reference` when it has a rule). A link can only point at a flag, so these don't show on the token, and custom effects added in the tracker don't reach the sheet.
 - **Hit points.** `data.hp` is the combatant's HP bar. The tracker and the form also change it, so the sheet never assumes it knows about damage. The concentration save and death save failures from damage stay manual for that reason.
 
 ## Changing the sheet

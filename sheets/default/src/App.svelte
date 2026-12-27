@@ -8,6 +8,7 @@
   import Stats from './components/Stats.svelte'
   import Vitals from './components/Vitals.svelte'
   import Saves from './components/Saves.svelte'
+  import Proficiencies from './components/Proficiencies.svelte'
   import Senses from './components/Senses.svelte'
   import Skills from './components/Skills.svelte'
   import Actions from './components/Actions.svelte'
@@ -16,6 +17,7 @@
   import Features from './components/Features.svelte'
   import Story from './components/Story.svelte'
   import Footer from './components/Footer.svelte'
+  import ConditionsForm from './components/ConditionsForm.svelte'
   import Status from './components/Status.svelte'
   import Outcome from './components/Outcome.svelte'
   import Rest from './components/Rest.svelte'
@@ -61,7 +63,7 @@
 <main id="character" class="container-fluid sheet" class:narrow={layout.narrow}>
   <fieldset class="contents" disabled={locked}>
     <Header {character} snapshot={$character} />
-    <Stats {character} snapshot={$character} />
+    <Stats snapshot={$character} />
     <Vitals {character} snapshot={$character} />
   </fieldset>
 
@@ -76,6 +78,7 @@
         </div>
         <div class="sheet-skills">
           <Skills {character} snapshot={$character} />
+          <Proficiencies snapshot={$character} />
         </div>
       </fieldset>
     {/if}
@@ -103,6 +106,7 @@
             <Saves {character} snapshot={$character} />
             <Skills {character} snapshot={$character} />
             <Senses snapshot={$character} />
+            <Proficiencies snapshot={$character} />
           </div>
         {:else if open === 'actions'}
           <div id="actions" role="tabpanel" aria-labelledby="tab-actions"><Actions {character} snapshot={$character} /></div>
@@ -130,6 +134,7 @@
 <StatsForm {character} snapshot={$character} {locked} />
 <ChecksForm kind="saves" {character} snapshot={$character} {locked} />
 <ChecksForm kind="skills" {character} snapshot={$character} {locked} />
+<ConditionsForm {character} snapshot={$character} {locked} />
 <SensesForm {character} snapshot={$character} {locked} />
 <ProficienciesForm {character} snapshot={$character} {locked} />
 <!-- the roll card: a cast's or an attack's rolls that follow (lib/rolls) -->

@@ -633,20 +633,13 @@
   }
 }
 
-/* six abilities, then proficiency, initiative, speed, AC and hit points in a row of their own;
-   on a phone three and two across, the hit points under them */
-#character.sheet .sheet-stats {
-  display: grid;
-  gap: var(--sheet-gap);
-
-  .abilities,
-  .defenses {
+/* six abilities, AC, initiative and speed in boxes of one size, three across below 768px; the
+   proficiency bonus and the hit points, in the row of the vitals, are drawn as they are */
+#character.sheet :is(.sheet-stats, .sheet-vitals) {
+  .abilities {
     display: grid;
     gap: var(--sheet-gap);
-  }
-
-  .abilities {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(9, minmax(0, 1fr));
   }
 
   /* an ability in the printed sheet's frame: the name at the top, the modifier, the score in the
@@ -715,11 +708,6 @@
     }
   }
 
-  /* the hit points take two parts */
-  .defenses {
-    grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 2.4fr);
-  }
-
   /* current / maximum, then temporary past a rule, each over its small label: inputs drawn as
      plain values, no border or field of their own */
   .hp-values {
@@ -776,44 +764,83 @@
     }
   }
 
-  .box {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 0.4rem 0.3rem;
-    text-align: center;
-  }
-
   .box + .box {
     margin: 0;
   }
 
-  /* the labels and numbers in line across the row, with a note under them or without */
-  .defenses .box {
-    justify-content: flex-start;
-  }
-
   .stat {
-    padding: 0.5rem 0.7rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.5rem 0.4rem;
+    text-align: center;
 
     > .label {
       font-weight: 700;
       letter-spacing: -0.03em;
       color: var(--text-color);
     }
+
+    /* the name at the foot, as on the printed sheet, under a note too; the number in the middle of
+       what is left */
+    > .label {
+      order: 1;
+      margin-top: auto;
+    }
+
+    > .value {
+      margin-top: auto;
+    }
+  }
+
+  /* the numbers in the middle of what the name leaves */
+  .hp-values {
+    width: 100%;
+    margin-top: auto;
+    padding-bottom: 0.25rem;
+  }
+
+  /* initiative and speed: an ability's size, taller only when the speed has many notes; the text
+     sizes are parts of the width */
+  .abilities .stat {
+    container-type: inline-size;
+    justify-self: center;
+    width: 100%;
+    max-width: 6rem;
+    aspect-ratio: 222 / 259;
+    padding: 0.4rem 0.4rem 0.5rem;
+
+    > .label {
+      font-size: 12.4cqi;    /* as the abilities' names: this width is without the padding */
+    }
+
+    > .value {
+      font-size: 36cqi;
+      line-height: 1;
+      white-space: nowrap;
+
+      small {
+        font-size: 14cqi;
+      }
+    }
+
+    .stat-note {
+      line-height: 1.1;
+    }
   }
 
   /* Armor Class: the printed sheet's shield, drawn as the abilities' frame (ac-fill.svg,
-     ac-frame.svg). It's as high as the row, which the other boxes set (a size container adds no
-     height of its own), and its text sizes are parts of that height */
+     ac-frame.svg) and as high; its text sizes are parts of that height */
   .armor-class {
+    position: relative;
     container-type: size;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 0.3rem;
-    min-height: 4.3rem;
+    justify-self: center;
+    width: 100%;
+    max-width: 6rem;
+    aspect-ratio: 222 / 259;
   }
 
   .ac-shield {
@@ -890,15 +917,19 @@
 
 /* what changes a stat, small under it: the Speed Exhaustion and too heavy armor take, the other
    speeds, armor without training; the value marked when it's reduced or untrained */
-#character.sheet .sheet-stats {
+#character.sheet :is(.sheet-stats, .sheet-vitals) {
   .stat-note {
     font-size: 0.7143rem;
     line-height: 1.2;
     color: var(--muted-color);
   }
 
-  /* beside the shield it stands on the page */
+  /* on the page, in the gap under the shield */
   .armor-class > .stat-note {
+    position: absolute;
+    top: 100%;
+    line-height: var(--sheet-gap);
+    white-space: nowrap;
     color: var(--page-text-color);
   }
 
@@ -914,30 +945,59 @@
   }
 }
 
+/* nine boxes in less room: closer together before they shrink */
+@media (min-width: 768px) and (max-width: 959.98px) {
+  #character.sheet .sheet-stats .abilities {
+    column-gap: 0.4rem;
+  }
+}
+
 @media (max-width: 767.98px) {
   #character.sheet .sheet-stats {
     .abilities {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
-
-    .defenses {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .hit-points {
-      grid-column: 1 / -1;
-    }
   }
 }
 
-/* death saves and exhaustion (the Hit Point Dice are in the Rest panel, section 10) */
+/* one row: the proficiency bonus as wide as the box over it, the Hit Point Dice and the death
+   saves as wide as their pips need, the hit points, then conditions and defenses, which take what is
+   left */
 #character.sheet .sheet-vitals {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 1fr)) minmax(0, 1.15fr);
+  grid-template-columns: 6rem 10rem 11.5rem 14.5rem minmax(0, 1fr);
   gap: var(--sheet-gap);
 
   .box + .box {
     margin: 0;
+  }
+
+  /* their names at the foot, as the proficiency bonus's; the pips in the middle of what is left */
+  .hit-dice,
+  .death-saves {
+    display: flex;
+    flex-direction: column;
+    padding: 0.5rem 0.8rem;
+
+    h3 {
+      order: 1;
+      margin: auto 0 0;
+      padding: 0.3rem 0 0;
+      border: none;
+      --pico-font-size: 0.7143rem;
+      --pico-line-height: 1.15;
+      letter-spacing: -0.03em;
+      text-align: center;
+      color: var(--text-color);
+    }
+
+    h3 + * {
+      margin-top: auto;
+    }
+
+    h3 a.roll:not(:hover) {
+      color: inherit;
+    }
   }
 
   .track {
@@ -945,6 +1005,14 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.4rem;
+  }
+
+  /* the die and how many are left, over the pips */
+  .dice-left {
+    margin-bottom: 0.2rem;
+    text-align: center;
+    line-height: 1.2;
+    color: var(--muted-color);
   }
 
   /* as far apart as the pips in a row */
@@ -958,75 +1026,210 @@
     --frame-fill: color-mix(in srgb, var(--primary-color) 12%, var(--panel-color));
   }
 
-  /* the spent Hit Point Dice of a class above 10 dice: a number field, as an action's uses */
-  .hit-dice-count {
+  /* a line of Hit Point Dice: the die, the class when there are several, the number left of the most.
+     The number is drawn as a plain value, as the hit points are */
+  .dice-count {
     display: flex;
-    align-items: center;
-    gap: 0.4rem;
+    align-items: baseline;
+    gap: 0.35rem;
+    line-height: 1.5;
 
-    .uses-count {
-      width: 4.5rem;
+    .class-name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--muted-color);
+    }
+
+    input {
+      flex: none;
+      width: 1.6rem;
+      height: auto;
+      margin: 0 -0.35rem 0 0;    /* up to its /10 */
+      padding: 0;
+      border: none;
+      border-radius: 0;
+      background: none;
+      box-shadow: none;
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: inherit;
+      text-align: right;
+      color: var(--tint-color);
+      -moz-appearance: textfield;
+    }
+
+    input::-webkit-inner-spin-button,
+    input::-webkit-outer-spin-button {
+      -webkit-appearance: none;
       margin: 0;
-      padding-top: 0.15rem;
-      padding-bottom: 0.15rem;
+    }
+
+    input:focus {
+      box-shadow: inset 0 -1px 0 var(--tint-color);
     }
   }
 
-  /* the die, the dice left, the death saves and the Constitution save are read as a skill's row is,
-     not as labels */
-  .track .label,
-  .hit-dice .track > span:first-child small,
-  .concentration .empty {
+  /* the death saves are read as a skill's row is, not as labels */
+  .track .label {
     font-size: 1rem;
     line-height: inherit;
     letter-spacing: normal;
     text-transform: none;
   }
 
-  /* a class's name stays beside its die; its pips, when they need two rows, are in fives */
-  .hit-dice .track {
-    > span:first-child {
-      white-space: nowrap;
-    }
-
-    .pips {
-      justify-content: flex-end;
-      max-width: 8rem;
-    }
-  }
-
-  .exhaustion small {
-    display: block;
-    margin-top: 0.3rem;
-    font-size: 0.8571rem;
-    color: var(--primary-color);
-  }
-
-  /* while concentrating the frame is the brighter red; the save's DC rule under it, small */
-  .concentration.active {
-    --frame-color: var(--primary-color);
-  }
-
-  .concentration small {
-    display: block;
-    margin-top: 0.3rem;
-    font-size: 0.8571rem;
-    color: var(--muted-color);
+  /* in fives */
+  .hit-dice .pips {
+    align-self: center;
+    justify-content: center;
+    max-width: 8rem;
   }
 }
 
-/* on a phone the Hit Point Dice and concentration each take a row, the death saves and
-   exhaustion share one */
-#character.sheet.narrow .sheet-vitals {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+#character.sheet .conditions {
+  font-size: 1rem;
 
-  .hit-dice,
-  .concentration {
-    grid-column: 1 / -1;
+  /* what the character has, each a tag with its rule's link and a button that takes it off */
+  .condition-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
-  .hit-dice .track .pips {
-    max-width: none;
+  .condition-tags li {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    margin: 0;
+    padding-left: 0.55rem;
+    border: 1px solid var(--primary-color);
+    border-radius: 1rem;
+    background: color-mix(in srgb, var(--primary-color) 10%, transparent);
+    font-size: 0.8571rem;
+    font-weight: 600;
+    line-height: 1.2;
+    list-style: none;
+    overflow-wrap: anywhere;
+  }
+
+  .condition-tags button {
+    flex: none;
+    display: flex;
+    padding: 0.25rem 0.45rem 0.25rem 0.3rem;
+    border: none;
+    background: none;
+    color: var(--primary-color);
+
+    svg {
+      width: 0.8rem;
+      height: 0.8rem;
+    }
+  }
+
+  .empty {
+    font-size: 1rem;
+  }
+
+  /* a line for each of the rest: its name, then what it is */
+  .line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.2rem 0.6rem;
+    margin: 0.45rem 0 0;
+  }
+
+  /* after one another, as many on a line as fit; as small as the tags */
+  .defense-list {
+    gap: 0.1rem 1rem;
+    font-size: 0.8571rem;
+  }
+
+  .line small {
+    font-size: 0.8571rem;
+    color: var(--muted-color);
+  }
+
+  /* Exhaustion's level, beside its name */
+  .condition-tags .level {
+    margin-left: 0.35rem;
+    font-weight: 700;
+    color: var(--primary-color);
+  }
+
+  .exhaustion-effect {
+    display: block;
+    margin-top: 0.3rem;
+    font-size: 0.8571rem;
+    line-height: 1.3;
+    color: var(--primary-color);
+  }
+
+  /* the spell takes the room, the save and End stay at the right; the save's DC rule under them */
+  .concentration .spell {
+    flex: 1;
+    min-width: 3rem;
+  }
+
+  .concentration .save {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    white-space: nowrap;
+  }
+
+  .concentration small {
+    flex-basis: 100%;
+  }
+}
+
+/* on a tablet two rows beside the conditions, the hit points over the dice and the death saves */
+@media (min-width: 768px) and (max-width: 959.98px) {
+  #character.sheet .sheet-vitals {
+    grid-template-columns: 6rem minmax(0, 1fr) minmax(0, 1.9fr) minmax(0, 3.4fr);
+    grid-template-rows: auto 1fr;
+
+    .hit-points {
+      grid-area: 1 / 2 / auto / span 2;
+    }
+
+    .hit-dice {
+      grid-area: 2 / 1 / auto / span 2;
+    }
+
+    .death-saves {
+      grid-area: 2 / 3;
+    }
+
+    .conditions {
+      grid-area: 1 / 4 / span 2;
+    }
+  }
+}
+
+/* on a phone the same two rows, then the conditions */
+#character.sheet.narrow .sheet-vitals {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.67fr) minmax(0, 2.05fr);
+
+  .hit-points {
+    grid-area: 1 / 2 / auto / span 2;
+  }
+
+  .hit-dice {
+    grid-area: 2 / 1 / auto / span 2;
+  }
+
+  .death-saves {
+    grid-area: 2 / 3;
+  }
+
+  .conditions {
+    grid-column: 1 / -1;
   }
 }
 
@@ -1044,27 +1247,27 @@
 :root.character-sheet .panel-dialog {
   input[type="checkbox"],
   input[type="radio"] {
-    width: 1.4rem;
-    height: 1.4rem;
+    width: 1.2143rem;
+    height: 1.2143rem;
   }
 
   input[type="checkbox"]:checked {
-    background-size: 0.95rem auto;
+    background-size: 0.8rem auto;
   }
 }
 
 /* checkboxes in a row: spell slots, death saves, exhaustion, uses. No larger: exhaustion's six have
-   to fit half a phone's width */
+   to fit half a phone's width. Whole pixels (15 and 5 at 14px), or some circles come out oval */
 #character.sheet .pips,
 :root.character-sheet .panel-dialog .pips {
   display: inline-flex;
   flex-wrap: wrap;
-  gap: 0.35rem;
+  gap: 0.3571rem;
 
   input[type="checkbox"] {
     flex: none;
-    width: 1.3rem;
-    height: 1.3rem;
+    width: 1.0714rem;
+    height: 1.0714rem;
     margin: 0;
     border-color: var(--primary-color);
     background-color: var(--panel-color);
@@ -1086,7 +1289,7 @@
 
 /******** 5. Body Columns & Tabs ********/
 
-/* saves, senses and skills in a column beside the tabs; below 768px one column, where App.svelte
+/* saves, senses, skills and proficiencies in a column beside the tabs; below 768px one column, where App.svelte
    leaves the side column out */
 #character.sheet .sheet-body {
   display: grid;
@@ -1325,12 +1528,6 @@
   font-size: 1rem;
 }
 
-/* resistances, immunities and vulnerabilities, as the training lines */
-#character.sheet .defenses-box p {
-  margin: 0 0 0.25rem;
-  font-size: 1rem;
-}
-
 /* Stealth's Disadvantage from the equipped armor, beside the skill */
 #character.sheet .checks .disadvantage {
   font-size: 0.7143rem;
@@ -1366,11 +1563,11 @@
   }
 
   /* Equipped and Prepared: one width for both, whatever the heading and the other columns. The box
-     is centred between the row's edge and the name: 0.9rem on both sides, the right one with the
+     is centred between the row's edge and the name: 1rem on both sides, the right one with the
      name cell's 0.4rem. The box fills the cell, so a crowded table on a phone can't squeeze it */
   .check {
     width: 2.8rem;
-    padding-inline: 0.9rem 0.5rem;
+    padding-inline: 1rem 0.6rem;
     white-space: nowrap;
     text-align: center;
 
@@ -1387,7 +1584,7 @@
   /* always prepared: a dot in place of the box, as wide */
   .check .always {
     display: inline-block;
-    width: 1.4rem;
+    width: 1.2143rem;
   }
 
   /* a row's details under it, without a rule between */
@@ -2545,6 +2742,69 @@
     .check-row .name {
       grid-column: 1 / -1;
     }
+  }
+}
+
+/* the conditions to choose from, in as many columns as fit, then the defenses (components/ConditionsForm) */
+:root.character-sheet .panel-dialog .condition-form {
+  > h3 {
+    margin-top: 1rem;
+  }
+
+  > h3:first-child {
+    margin-top: 0;
+  }
+
+  .condition-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    gap: 0.5rem 0.8rem;
+  }
+
+  .condition-list label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .condition-list input[type="checkbox"] {
+    flex: none;
+    margin: 0;
+  }
+
+  /* Exhaustion's levels, with what they do on a line below */
+  .exhaustion {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.2rem 0.7rem;
+    margin-top: 0.7rem;
+
+    small {
+      flex-basis: 100%;
+      font-size: 0.8571rem;
+      color: var(--primary-color);
+    }
+  }
+
+  .condition-list small {
+    color: var(--muted-color);
+  }
+
+  form {
+    display: flex;
+    gap: 0.5rem;
+    margin: 0.7rem 0 0;
+  }
+
+  form button {
+    flex: none;
+    width: auto;
+    margin: 0;
+    padding: 0.35rem 0.85rem;
+    font-size: 1rem;
   }
 }
 

@@ -36,7 +36,24 @@
       // on the character's combatant, and taking that effect off ends it. The rule is in the SRD
       // module (a Rule of type other); without it the link still works, from name and icon here
       "statusEffects": [
-        { "attribute": "data.concentrating", "reference": "/other/concentration", "name": "ActiveEffect.Concentration", "icon": "gi-meditation" }
+        { "attribute": "data.concentrating", "reference": "/other/concentration", "name": "ActiveEffect.Concentration", "icon": "gi-meditation" },
+        // the conditions the sheet turns on (data.conditions, types.json Condition) and Exhaustion,
+        // whose level becomes 1 with the effect and 0 without it. The rules are in the SRD module too
+        { "attribute": "data.exhaustion", "reference": "/condition/exhaustion", "name": "ActiveEffect.Exhaustion", "icon": "gi-tired-eye" },
+        { "attribute": "data.conditions.blinded", "reference": "/condition/blinded", "name": "Condition.Blinded", "icon": "gi-blindfold" },
+        { "attribute": "data.conditions.charmed", "reference": "/condition/charmed", "name": "Condition.Charmed", "icon": "gi-charm" },
+        { "attribute": "data.conditions.deafened", "reference": "/condition/deafened", "name": "Condition.Deafened", "icon": "gi-hearing-disabled" },
+        { "attribute": "data.conditions.frightened", "reference": "/condition/frightened", "name": "Condition.Frightened", "icon": "gi-terror" },
+        { "attribute": "data.conditions.grappled", "reference": "/condition/grappled", "name": "Condition.Grappled", "icon": "gi-grab" },
+        { "attribute": "data.conditions.incapacitated", "reference": "/condition/incapacitated", "name": "Condition.Incapacitated", "icon": "gi-knocked-out-stars" },
+        { "attribute": "data.conditions.invisible", "reference": "/condition/invisible", "name": "Condition.Invisible", "icon": "gi-invisible" },
+        { "attribute": "data.conditions.paralyzed", "reference": "/condition/paralyzed", "name": "Condition.Paralyzed", "icon": "gi-frozen-body" },
+        { "attribute": "data.conditions.petrified", "reference": "/condition/petrified", "name": "Condition.Petrified", "icon": "gi-medusa-head" },
+        { "attribute": "data.conditions.poisoned", "reference": "/condition/poisoned", "name": "Condition.Poisoned", "icon": "gi-poison-bottle" },
+        { "attribute": "data.conditions.prone", "reference": "/condition/prone", "name": "Condition.Prone", "icon": "gi-half-body-crawling" },
+        { "attribute": "data.conditions.restrained", "reference": "/condition/restrained", "name": "Condition.Restrained", "icon": "gi-manacles" },
+        { "attribute": "data.conditions.stunned", "reference": "/condition/stunned", "name": "Condition.Stunned", "icon": "gi-knockout" },
+        { "attribute": "data.conditions.unconscious", "reference": "/condition/unconscious", "name": "Condition.Unconscious", "icon": "gi-coma" }
       ],
       "collection": {
         "detail": "{% if data.species.name %}{{data.species.name}} {% elif data.race.name %}{{data.race.name}} {% endif %}{% for class in data.classes %}{{class.name}} {{class.level}}{% if forloop.last == false  %} | {% endif %}{% endfor %}",
