@@ -17,7 +17,10 @@
   import Features from './components/Features.svelte'
   import Story from './components/Story.svelte'
   import Footer from './components/Footer.svelte'
+  import Conditions from './components/Conditions.svelte'
   import ConditionsForm from './components/ConditionsForm.svelte'
+  import Defenses from './components/Defenses.svelte'
+  import DefensesForm from './components/DefensesForm.svelte'
   import Status from './components/Status.svelte'
   import Outcome from './components/Outcome.svelte'
   import Rest from './components/Rest.svelte'
@@ -73,6 +76,9 @@
     {#if !layout.narrow}
       <fieldset class="contents" disabled={locked}>
         <div class="sheet-side">
+          <!-- on a phone among the vitals (Vitals), as the defenses are where they have room -->
+          <Conditions {character} snapshot={$character} />
+          {#if layout.tablet}<Defenses snapshot={$character} />{/if}
           <Saves {character} snapshot={$character} />
           <Senses snapshot={$character} />
         </div>
@@ -135,6 +141,7 @@
 <ChecksForm kind="saves" {character} snapshot={$character} {locked} />
 <ChecksForm kind="skills" {character} snapshot={$character} {locked} />
 <ConditionsForm {character} snapshot={$character} {locked} />
+<DefensesForm {character} snapshot={$character} {locked} />
 <SensesForm {character} snapshot={$character} {locked} />
 <ProficienciesForm {character} snapshot={$character} {locked} />
 <!-- the roll card: a cast's or an attack's rolls that follow (lib/rolls) -->

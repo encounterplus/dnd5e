@@ -2,14 +2,15 @@
   import type { Character, CharacterSnapshot } from '../lib/character'
   import { change, set } from '../lib/change'
   import { activeConditions, exhaustionCondition, exhaustionEffect, loadConditions, setCondition, type Condition } from '../lib/conditions.svelte'
-  import { label, nameOf, t, tf } from '../lib/labels'
+  import { nameOf, t, tf } from '../lib/labels'
   import { d20, endConcentration, exhaustionLevel, signed, testDice, testPenalty } from '../lib/rules'
+  import { layout } from '../lib/layout.svelte'
   import BoxHeader from '../lib/BoxHeader.svelte'
   import Reference from '../lib/Reference.svelte'
   import RollLink from '../lib/RollLink.svelte'
 
-  // What the character suffers and withstands: conditions, exhaustion, what it concentrates on, and
-  // its resistances, immunities and vulnerabilities. The pencil opens their form (components/ConditionsForm).
+  // What the character suffers: conditions, exhaustion, and what it concentrates on. The pencil opens
+  // their form (components/ConditionsForm).
   let { character, snapshot }: { character: Character, snapshot: CharacterSnapshot } = $props()
 
   const data = $derived(snapshot.model.data)
@@ -26,15 +27,6 @@
   // adds (Bless)
   const conSave = $derived(view.abilities?.con?.savingThrow?.bonus as number | undefined)
   const dice = $derived(testDice(snapshot, 'save'))
-
-  // entered in the form or added by modifiers; only those the character has
-  const damageList = (keys: string[] | undefined) => (keys ?? []).map((key) => label('Damage', key))
-  const defenses = $derived([
-    { title: t('Monster.Resistances'), values: damageList(view.damageResistances) },
-    { title: t('Monster.Immunities'), values: [...damageList(view.damageImmunities), ...(view.conditionImmunities ?? [])] },
-    { title: t('Monster.Vulnerabilities'), values: damageList(view.damageVulnerabilities) },
-    { title: t('Character.Defenses'), values: view.defensesOther ? [view.defensesOther] : [] }
-  ].filter((group) => group.values.length))
 </script>
 
 {#snippet tag(condition: Condition, remove: () => void, level?: number)}
@@ -47,8 +39,8 @@
   </li>
 {/snippet}
 
-<section class="box conditions">
-  <BoxHeader title={t('Character.ConditionsAndDefenses')} form="conditions" />
+<section class="box conditions" class:framed={!layout.narrow}>
+  <BoxHeader title={t('Character.Conditions')} form="conditions" />
 
   {#if conditions.length || exhaustion}
     <ul class="condition-tags">
@@ -73,14 +65,6 @@
         <RollLink formula={d20(conSave, penalty, dice)} label={t('Character.ConcentrationSave')} type="save" {dice}>{signed(conSave)}</RollLink>
         <button class="outline small" onclick={() => change(character, endConcentration)}>{t('Character.EndConcentration')}</button></span>
       <small>{t('Character.ConcentrationSaveHint')}</small>
-    </div>
-  {/if}
-
-  {#if defenses.length}
-    <div class="line defense-list">
-      {#each defenses as { title, values }}
-        <span><strong>{title}</strong> {values.join(', ')}</span>
-      {/each}
     </div>
   {/if}
 </section>

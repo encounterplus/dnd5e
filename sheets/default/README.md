@@ -25,12 +25,13 @@ build never includes the token.
 ## Layout
 
 The header (portrait, name, origin, level, XP, Heroic Inspiration, rests), the six abilities with
-AC, initiative and speed, then a row with the proficiency bonus, Hit Point Dice, death saves,
-hit points, and conditions and defenses (Exhaustion and concentration included). Under them, as on
-D&D Beyond: a column with saving throws, senses, skills, the tool checks (the transform's
-`toolChecks`), and proficiencies and training, beside the tabs (Actions, Spells, Inventory, Features,
-Story). At most 68rem wide, as Daggerheart's sheet; below 768 px one column, where the side column
-becomes the first tab, Abilities.
+AC, initiative and speed, then a row with the proficiency bonus, Hit Point Dice, death saves, hit
+points and defenses. Under them a column with conditions (Exhaustion and concentration included),
+saving throws, senses, skills, the tool checks (the transform's `toolChecks`), and proficiencies and
+training, beside the tabs (Actions, Spells, Inventory, Features, Story). At most 68rem wide, as
+Daggerheart's sheet. Below 960 px the defenses are in the side column, under the conditions; below
+768 px there is one column, where the side column becomes the first tab, Abilities, and the
+conditions and defenses stay above the tabs.
 
 - `src/lib/` — the store (`character.ts`), labels, `Pips`, `RollLink`, and the rules the sheet
   applies (`rules.ts`: rolls, action formulas, higher-level and critical dice, Hit Point Dice,
@@ -44,8 +45,8 @@ becomes the first tab, Abilities.
   features picker (`ClassFeatures.svelte`), the form the header's pencil opens (`StatsForm.svelte`:
   ability scores, the AC, initiative and proficiency bonus overrides, initiative proficiency, Unarmored Defense), and the forms the side boxes' pencils open
   (`lib/BoxHeader.svelte`): saving throws and skills (`ChecksForm.svelte`), senses
-  (`SensesForm.svelte`), proficiencies (`ProficienciesForm.svelte`), conditions and defenses
-  (`ConditionsForm.svelte`), all in `lib/Panel.svelte`;
+  (`SensesForm.svelte`), proficiencies (`ProficienciesForm.svelte`), conditions
+  (`ConditionsForm.svelte`), defenses (`DefensesForm.svelte`), all in `lib/Panel.svelte`;
   and how a number is worked out (`Breakdown.svelte`), opened by its name (`lib/BreakdownLabel.svelte`)
   from the parts `lib/breakdown.ts` lists.
 

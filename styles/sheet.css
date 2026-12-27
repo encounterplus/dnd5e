@@ -633,11 +633,12 @@
   }
 }
 
-/* six abilities, AC, initiative and speed in boxes of one size, three across below 768px; the
+/* six abilities, then AC, initiative and speed as low as the row under them, three across below 768px; the
    proficiency bonus and the hit points, in the row of the vitals, are drawn as they are */
 #character.sheet :is(.sheet-stats, .sheet-vitals) {
   .abilities {
     display: grid;
+    align-items: center;
     gap: var(--sheet-gap);
     grid-template-columns: repeat(9, minmax(0, 1fr));
   }
@@ -656,7 +657,7 @@
     align-items: center;
     justify-self: center;
     width: 100%;
-    max-width: 6rem;
+    max-width: 5.5rem;
     aspect-ratio: 222 / 259;
     filter: drop-shadow(0 2px 2px var(--box-shadow-color));
     text-align: center;
@@ -708,11 +709,12 @@
     }
   }
 
-  /* current / maximum, then temporary past a rule, each over its small label: inputs drawn as
-     plain values, no border or field of their own */
+  /* current / maximum, then temporary past a rule, each under its small label: inputs drawn as
+     plain values, no border or field of their own. The numbers stay on one line when a label takes
+     two (the maximum's average) */
   .hp-values {
     display: flex;
-    align-items: start;
+    align-items: end;
     gap: 0.2rem;
 
     label {
@@ -721,6 +723,11 @@
       flex-direction: column;
       align-items: center;
       min-width: 0;
+    }
+
+    label .label {
+      order: -1;
+      font-size: 0.6429rem;
     }
 
     input {
@@ -800,14 +807,14 @@
     padding-bottom: 0.25rem;
   }
 
-  /* initiative and speed: an ability's size, taller only when the speed has many notes; the text
-     sizes are parts of the width */
+  /* initiative and speed: as high as the proficiency bonus, taller only when the speed has many
+     notes; the text sizes are parts of the width */
   .abilities .stat {
     container-type: inline-size;
     justify-self: center;
     width: 100%;
     max-width: 6rem;
-    aspect-ratio: 222 / 259;
+    min-height: 5.2857rem;    /* 74px */
     padding: 0.4rem 0.4rem 0.5rem;
 
     > .label {
@@ -830,7 +837,7 @@
   }
 
   /* Armor Class: the printed sheet's shield, drawn as the abilities' frame (ac-fill.svg,
-     ac-frame.svg) and as high; its text sizes are parts of that height */
+     ac-frame.svg), as high as the initiative; its text sizes are parts of that height */
   .armor-class {
     position: relative;
     container-type: size;
@@ -840,7 +847,7 @@
     justify-self: center;
     width: 100%;
     max-width: 6rem;
-    aspect-ratio: 222 / 259;
+    height: 5.2857rem;
   }
 
   .ac-shield {
@@ -960,9 +967,8 @@
   }
 }
 
-/* one row: the proficiency bonus as wide as the box over it, the Hit Point Dice and the death
-   saves as wide as their pips need, the hit points, then conditions and defenses, which take what is
-   left */
+/* one row: the proficiency bonus as wide as the initiative, the Hit Point Dice and the death saves
+   as wide as their pips need, the hit points, then the defenses, which take what is left */
 #character.sheet .sheet-vitals {
   display: grid;
   grid-template-columns: 6rem 10rem 11.5rem 14.5rem minmax(0, 1fr);
@@ -974,7 +980,8 @@
 
   /* their names at the foot, as the proficiency bonus's; the pips in the middle of what is left */
   .hit-dice,
-  .death-saves {
+  .death-saves,
+  .defense-box {
     display: flex;
     flex-direction: column;
     padding: 0.5rem 0.8rem;
@@ -1000,6 +1007,28 @@
     }
   }
 
+  /* the pencil beside the name, at the right */
+  .defense-box .box-header {
+    order: 1;
+    position: relative;
+    margin: auto 0 0;
+    border: none;
+
+    button {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+    }
+  }
+
+  .defense-box .box-header + * {
+    margin: auto 0 0;
+  }
+
+  .defense-box .empty {
+    text-align: center;
+  }
+
   .track {
     display: flex;
     align-items: center;
@@ -1015,9 +1044,8 @@
     color: var(--muted-color);
   }
 
-  /* as far apart as the pips in a row */
   .track + .track {
-    margin-top: 0.35rem;
+    margin-top: 0.2857rem;    /* 4px, close to the gap between the pips */
   }
 
   /* at 0 hit points the death saves stand out */
@@ -1072,10 +1100,10 @@
     }
   }
 
-  /* the death saves are read as a skill's row is, not as labels */
+  /* the death saves are read as a line of text, not as labels; no taller than their pips */
   .track .label {
-    font-size: 1rem;
-    line-height: inherit;
+    font-size: 0.8571rem;
+    line-height: 1.2;
     letter-spacing: normal;
     text-transform: none;
   }
@@ -1090,6 +1118,11 @@
 
 #character.sheet .conditions {
   font-size: 1rem;
+
+  /* no word alone on a note's second line */
+  small {
+    text-wrap: balance;
+  }
 
   /* what the character has, each a tag with its rule's link and a button that takes it off */
   .condition-tags {
@@ -1144,12 +1177,6 @@
     margin: 0.45rem 0 0;
   }
 
-  /* after one another, as many on a line as fit; as small as the tags */
-  .defense-list {
-    gap: 0.1rem 1rem;
-    font-size: 0.8571rem;
-  }
-
   .line small {
     font-size: 0.8571rem;
     color: var(--muted-color);
@@ -1188,31 +1215,40 @@
   }
 }
 
-/* on a tablet two rows beside the conditions, the hit points over the dice and the death saves */
-@media (min-width: 768px) and (max-width: 959.98px) {
-  #character.sheet .sheet-vitals {
-    grid-template-columns: 6rem minmax(0, 1fr) minmax(0, 1.9fr) minmax(0, 3.4fr);
-    grid-template-rows: auto 1fr;
+/* after one another, as many on a line as fit; as small as the conditions' tags */
+#character.sheet .defense-box {
+  .defense-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1rem 1rem;
+    font-size: 0.8571rem;
+    line-height: 1.3;
+  }
 
-    .hit-points {
-      grid-area: 1 / 2 / auto / span 2;
-    }
-
-    .hit-dice {
-      grid-area: 2 / 1 / auto / span 2;
-    }
-
-    .death-saves {
-      grid-area: 2 / 3;
-    }
-
-    .conditions {
-      grid-area: 1 / 4 / span 2;
-    }
+  .empty {
+    font-size: 1rem;
   }
 }
 
-/* on a phone the same two rows, then the conditions */
+/* three classes' dice or more, smaller and closer, so the row stays low */
+#character.sheet .hit-dice:has(.dice-count ~ .dice-count ~ .dice-count) .dice-count {
+  font-size: 0.8571rem;
+  line-height: 1.2;
+
+  input {
+    font-size: inherit;
+  }
+}
+
+/* on a tablet without the defenses, which are in the side column */
+@media (min-width: 768px) and (max-width: 959.98px) {
+  #character.sheet .sheet-vitals {
+    grid-template-columns: 6rem minmax(0, 1fr) minmax(0, 1.1fr) 14.5rem;
+  }
+}
+
+/* on a phone the hit points beside the proficiency bonus, the defenses under them, then the dice and
+   the death saves, then the conditions */
 #character.sheet.narrow .sheet-vitals {
   grid-template-columns: minmax(0, 1fr) minmax(0, 0.67fr) minmax(0, 2.05fr);
 
@@ -1220,12 +1256,16 @@
     grid-area: 1 / 2 / auto / span 2;
   }
 
+  .defense-box {
+    grid-area: 2 / 1 / auto / -1;
+  }
+
   .hit-dice {
-    grid-area: 2 / 1 / auto / span 2;
+    grid-area: 3 / 1 / auto / span 2;
   }
 
   .death-saves {
-    grid-area: 2 / 3;
+    grid-area: 3 / 3;
   }
 
   .conditions {
@@ -1289,7 +1329,7 @@
 
 /******** 5. Body Columns & Tabs ********/
 
-/* saves, senses, skills and proficiencies in a column beside the tabs; below 768px one column, where App.svelte
+/* conditions, saves, senses, skills and proficiencies in a column beside the tabs; below 768px one column, where App.svelte
    leaves the side column out */
 #character.sheet .sheet-body {
   display: grid;
@@ -2745,7 +2785,7 @@
   }
 }
 
-/* the conditions to choose from, in as many columns as fit, then the defenses (components/ConditionsForm) */
+/* the conditions to choose from, in as many columns as fit (components/ConditionsForm) */
 :root.character-sheet .panel-dialog .condition-form {
   > h3 {
     margin-top: 1rem;

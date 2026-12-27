@@ -73,7 +73,7 @@ The app rejects writes that don't fit the schema. Its errors reach the status li
 | Library copies, new blank entries | `lib/library.ts` |
 | Entry forms | `lib/editing.svelte.ts` (which form is open), `lib/EditButton.svelte`, `lib/EntryForm.svelte` (the frame), the fields `lib/Field.svelte`, `lib/EnumField.svelte` and `lib/EnumSet.svelte`, the menus' keys in `lib/enums.ts`, `components/ItemForm.svelte`, `ActionForm.svelte`, `SpellForm.svelte`, `FeatureForm.svelte` (class features, species traits, feats) |
 | Panels | `lib/Panel.svelte`, `lib/dialogs.svelte.ts`, used by `components/Rest.svelte`, `components/ClassFeatures.svelte`, the header pencil's form `components/StatsForm.svelte` (ability scores and overrides) and the side boxes' forms: `components/ChecksForm.svelte` (saving throws, skills), `SensesForm.svelte`, `ProficienciesForm.svelte`, `ConditionsForm.svelte`, opened by `lib/BoxHeader.svelte` |
-| Conditions and defenses | `components/Conditions.svelte` (the box: conditions, Exhaustion, concentration, defenses), `components/ConditionsForm.svelte` (their form), `lib/conditions.svelte.ts` |
+| Conditions and defenses | `components/Conditions.svelte` (conditions, Exhaustion, concentration), `components/Defenses.svelte`, their forms `ConditionsForm.svelte` and `DefensesForm.svelte`, `lib/conditions.svelte.ts` |
 | Labels | `lib/labels.ts`: the SDK's `t` and `label` (the system's `lang/*.json`, delivered with the first state), and `tf` for placeholders |
 | Styles | `styles/sheet.css`, on top of `styles/default.css`, whose pieces it shares with the GM card |
 
@@ -118,7 +118,7 @@ The Bonuses box on the Features tab holds the character's own modifiers (the ent
 
 The pencil in the header opens the ability scores (`base`, `otherBonus` and the `value` override) and the overrides of Armor Class, initiative and the proficiency bonus, then `initiativeProficiency` and `unarmoredAC`, which are part of the calculation: a modifier can raise the stored proficiency level, and `unarmoredAC` overrides only the base Armor Class without armor, so a shield and bonuses still add to it. Last is Ignore Modifiers (`attributes.ignoreModifiers`), which leaves out the modifiers of the species, class features, feats and items. While it's on, the Features tab and the breakdown panels say so. They share one form because the boxes at the top have no headings to hold a pencil each.
 
-The pencil on Saving Throws, Skills, Senses, Proficiencies & Training and Conditions & Defenses opens the box's form in a panel, since the boxes are too narrow for one. The forms write the keys the app's form does: a proficiency level, Other Bonus (`otherBonus`), Override (`bonus`) and a skill's `ability`, the passive scores, the senses, the training lists and the defenses. The conditions are the sheet's own.
+The pencil on Saving Throws, Skills, Senses, Proficiencies & Training, Conditions and Defenses opens the box's form in a panel, since the boxes are too narrow for one. The forms write the keys the app's form does: a proficiency level, Other Bonus (`otherBonus`), Override (`bonus`) and a skill's `ability`, the passive scores, the senses, the training lists and the defenses. The conditions are the sheet's own.
 
 - **Empty fields show what stands without them**, from the view, as placeholders. Clearing a field removes the key, so the calculated value is back.
 - **An override is the final value**, 0 and negative numbers included. No item, feature or other modifier changes it.

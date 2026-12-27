@@ -1,11 +1,17 @@
 // Whether the sheet is narrow: below a tablet's width the saving throws, senses and skills leave
 // their side columns and become a tab of their own (App.svelte, sheet.css). Same width as
-// sheet.css's breakpoint.
+// sheet.css's breakpoint. And whether it's a tablet's, where the defenses have no room among the
+// vitals and stand in the side column.
 
-const query = typeof matchMedia === 'function' ? matchMedia('(max-width: 767.98px)') : null
+const media = (query: string) => typeof matchMedia === 'function' ? matchMedia(query) : null
+const narrow = media('(max-width: 767.98px)')
+const tablet = media('(min-width: 768px) and (max-width: 959.98px)')
 
-export const layout = $state({ narrow: query?.matches ?? false })
+export const layout = $state({ narrow: narrow?.matches ?? false, tablet: tablet?.matches ?? false })
 
-query?.addEventListener('change', (event) => {
+narrow?.addEventListener('change', (event) => {
   layout.narrow = event.matches
+})
+tablet?.addEventListener('change', (event) => {
+  layout.tablet = event.matches
 })

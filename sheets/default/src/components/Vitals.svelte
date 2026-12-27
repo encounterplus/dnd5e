@@ -2,10 +2,12 @@
   import { sheetList, type Character, type CharacterSnapshot } from '../lib/character'
   import { set } from '../lib/change'
   import { t, tf } from '../lib/labels'
+  import { layout } from '../lib/layout.svelte'
   import { rollDeathSave } from '../lib/rolls'
   import { averageHitPoints, d20, signed, testDice, testPenalty } from '../lib/rules'
   import BreakdownLabel from '../lib/BreakdownLabel.svelte'
   import Conditions from './Conditions.svelte'
+  import Defenses from './Defenses.svelte'
   import Pips from '../lib/Pips.svelte'
   import RollLink from '../lib/RollLink.svelte'
 
@@ -46,8 +48,9 @@
   const dice = $derived(testDice(snapshot, 'save'))
 </script>
 
-<!-- the proficiency bonus, the Hit Point Dice, the death saves, the hit points, then conditions and
-     defenses (Conditions), in one row where there is room -->
+<!-- the proficiency bonus, the Hit Point Dice, the death saves, then what the damage taken needs, near
+     the Armor Class over it: the hit points and the defenses. In one row where there is room; a
+     tablet has the defenses in the side column (App) -->
 <div class="sheet-vitals">
   <div class="stat box">
     <BreakdownLabel class="label" of={{ kind: 'proficiency' }}>{t('Character.ProficiencyBonus')}</BreakdownLabel>
@@ -115,5 +118,7 @@
     </div>
   </div>
 
-  <Conditions {character} {snapshot} />
+  {#if !layout.tablet}<Defenses {snapshot} />{/if}
+  <!-- on a phone; else over the saves, in the side column (App) -->
+  {#if layout.narrow}<Conditions {character} {snapshot} />{/if}
 </div>
