@@ -157,8 +157,8 @@
 
     &::before {
       clip-path: none;
-      -webkit-mask: url("../images/panel-fill.svg?v=2") 0 0 / 100% 100% no-repeat;
-      mask: url("../images/panel-fill.svg?v=2") 0 0 / 100% 100% no-repeat;
+      -webkit-mask: url("../images/panel-fill.svg?v=3") 0 0 / 100% 100% no-repeat;
+      mask: url("../images/panel-fill.svg?v=3") 0 0 / 100% 100% no-repeat;
     }
 
     &::after {
@@ -673,8 +673,8 @@
 
     &::before {
       background-color: var(--panel-color);
-      -webkit-mask: url("../images/ability-fill.svg") center / 100% 100% no-repeat;
-      mask: url("../images/ability-fill.svg") center / 100% 100% no-repeat;
+      -webkit-mask: url("../images/ability-fill.svg?v=2") center / 100% 100% no-repeat;
+      mask: url("../images/ability-fill.svg?v=2") center / 100% 100% no-repeat;
     }
 
     &::after {
