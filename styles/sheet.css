@@ -1673,6 +1673,45 @@
   margin-top: var(--sheet-gap);
 }
 
+/* on a narrow tablet in two columns: the skills, the longest, at the right of the rest */
+@media (min-width: 476px) and (max-width: 767.98px) {
+  #character.sheet .abilities-tab {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto 1fr;
+    align-items: start;
+    gap: var(--sheet-gap);
+
+    > .box + .box {
+      margin-top: 0;
+    }
+
+    > .box {
+      grid-column: 1;
+    }
+
+    > .skills:not(.tools) {
+      grid-area: 1 / 2 / span 3;
+    }
+
+    /* the tools, a box more at the left */
+    &:has(> .tools) {
+      grid-template-rows: auto auto auto 1fr;
+
+      > .skills:not(.tools) {
+        grid-row-end: span 4;
+      }
+    }
+  }
+}
+
+/* room for the longest skill's name on one line */
+@media (min-width: 476px) and (max-width: 599.98px) {
+  #character.sheet .abilities-tab {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr);
+  }
+}
+
 #character.sheet .senses {
   .passives {
     margin: 0 0 0.25rem;
