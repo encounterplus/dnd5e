@@ -3954,13 +3954,16 @@
     --table-row-color: color-mix(in srgb, var(--primary-color) 20%, transparent);
     --blockquote-color: color-mix(in srgb, var(--tint-color) 10%, transparent);
 
-    /* the page, dimmed; the panels as in themes/night.css */
-    --page-light-color: oklch(0.2536 calc(0.0708 * var(--class-chroma)) calc(var(--class-hue) - 0.6));
-    --page-dark-color: oklch(0.1419 calc(0.0236 * var(--class-chroma)) calc(var(--class-hue) - 4.8));
-    --page-line-color: #B08D5B;
+    /* the page near black with a trace of the class's color, so the gold frames stand out; the full
+       color stays on the header's plate, the open tab, titles and marks. The panels as in
+       themes/night.css */
+    --page-light-color: oklch(0.235 calc(0.022 * var(--class-chroma)) var(--class-hue));
+    --page-dark-color: oklch(0.145 calc(0.008 * var(--class-chroma)) var(--class-hue));
+    --page-field-color: oklch(0.17 calc(0.012 * var(--class-chroma)) var(--class-hue));
+    --page-line-color: #A88B5E;
     --plate-light-color: oklch(0.3618 calc(0.1080 * var(--class-chroma)) calc(var(--class-hue) - 0.2));
     --plate-dark-color: oklch(0.2763 calc(0.0813 * var(--class-chroma)) calc(var(--class-hue) - 0.6));
-    --panel-color: #26211D;
+    --panel-color: #211F1D;
 
     /* checked boxes and buttons: the stronger one, since their marks and text are white */
     --pico-primary-background: var(--primary-color);

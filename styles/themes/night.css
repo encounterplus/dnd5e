@@ -11,27 +11,28 @@
      link colors on :root too */
   :root[data-view-theme="night"] {
     /* the book's reds lifted so they read on the dark canvas: titles, headings and stat block text
-       a light brick, rules and dividers a stronger red */
-    --tint-color: #E39C84;
+       a light terracotta, rules and dividers a stronger red. Red is for these only: what lies behind
+       the text (panels, cells, table rows) is a neutral charcoal */
+    --tint-color: #E09F7B;
     --primary-color: #C25A47;
 
     /* body text a touch below white, less glare; greys lifted with it */
     --text-color: #E6DFD1;
     --muted-color: #A39A8C;
     --subtitle2-color: #B8AE9F;
-    --bg-color: #24201C;
+    --bg-color: #1F1D1B;
 
-    --table-row-color: #C25A4733;
+    --table-row-color: #E6DFD114;   /* the text color, faint */
     --class-row-color: #84A5D62E;
     --gold-color: #C99B2E;
 
     /* the 2024 stat block and the character card: a dark panel, the ability cells two steps lighter */
-    --panel-color: #26211D;
-    --panel-border-color: #6E665D;
+    --panel-color: #211F1D;
+    --panel-border-color: #69645E;
     --panel-shadow-color: #00000066;
-    --ability-cell-color: #352E29;
-    --ability-mod-color: #433A33;
-    --blockquote-color: #E39C841A;
+    --ability-cell-color: #2F2D2A;
+    --ability-mod-color: #3D3A36;
+    --blockquote-color: #E09F7B1A;
 
     --pico-color: var(--text-color);
     --pico-muted-color: var(--muted-color);
@@ -46,11 +47,11 @@
       filter: invert(0.9);
     }
 
-    /* the 2014 parchment: the paper and its fades multiplied into dark brown, so the grain still
+    /* the 2014 parchment: the paper and its fades multiplied into dark charcoal, so the grain still
        shows; the gold bars stay as they are */
     .stat-block.parchment,
     main#vehicle .stat-block.parchment {
-      background-color: #2E2823;
+      background-color: #2B2926;
       background-blend-mode: multiply;
     }
   }
