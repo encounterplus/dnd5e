@@ -1,0 +1,168 @@
+{
+  "sections": [
+    {
+      "title": "Character.Details",
+      "type": "group",
+      "fields": [
+        {
+          "title": "Entity.Player",
+          "type": "text",
+          "attribute": "data.player"
+        },
+        {
+          "title": "Common.Alignment",
+          "type": "picker",
+          "attribute": "data.alignment",
+          "attributeType": "Alignment"
+        },
+        {
+          "title": "Character.Gender",
+          "type": "text",
+          "attribute": "data.appearance.gender"
+        },
+        {
+          "title": "Character.Age",
+          "type": "text",
+          "attribute": "data.appearance.age"
+        },
+        {
+          "title": "Character.Height",
+          "type": "text",
+          "attribute": "data.appearance.height"
+        },
+        {
+          "title": "Character.Weight",
+          "type": "text",
+          "attribute": "data.appearance.weight"
+        },
+        {
+          "title": "Character.Eyes",
+          "type": "text",
+          "attribute": "data.appearance.eyes"
+        },
+        {
+          "title": "Character.Skin",
+          "type": "text",
+          "attribute": "data.appearance.skin"
+        },
+        {
+          "title": "Character.Hair",
+          "type": "text",
+          "attribute": "data.appearance.hair"
+        }
+      ]
+    },
+    {
+      "title": "Character.Traits",
+      "type": "group",
+      "fields": [
+        {
+          "type": "textArea",
+          "attribute": "data.personality.traits",
+          "custom": { "lines": 3 }
+        }
+      ]
+    },
+    {
+      "title": "Character.Ideals",
+      "type": "group",
+      "fields": [
+        {
+          "type": "textArea",
+          "attribute": "data.personality.ideals",
+          "custom": { "lines": 3 }
+        }
+      ]
+    },
+    {
+      "title": "Character.Bonds",
+      "type": "group",
+      "fields": [
+        {
+          "type": "textArea",
+          "attribute": "data.personality.bonds",
+          "custom": { "lines": 3 }
+        }
+      ]
+    },
+    {
+      "title": "Character.Flaws",
+      "type": "group",
+      "fields": [
+        {
+          "type": "textArea",
+          "attribute": "data.personality.flaws",
+          "custom": { "lines": 3 }
+        }
+      ]
+    },
+    {
+      "title": "Character.Appearance",
+      "type": "group",
+      "fields": [
+        {
+          "type": "textArea",
+          "attribute": "data.appearance.text",
+          "custom": { "lines": 4 }
+        }
+      ]
+    },
+    {
+      "title": "Character.Backstory",
+      "type": "group",
+      "fields": [
+        {
+          "type": "textArea",
+          "attribute": "data.backstory",
+          "custom": { "lines": 6 }
+        }
+      ]
+    },
+    {
+      "title": "Character.Allies",
+      "type": "group",
+      "fields": [
+        {
+          "type": "textArea",
+          "attribute": "data.allies",
+          "custom": { "lines": 4 }
+        }
+      ]
+    },
+    // the sheet has sliders for it (components/Appearance): the hue 0-359, the strength in percent
+    {
+      "title": "Character.SheetColor",
+      "type": "group",
+      "fields": [
+        {
+          "title": "Character.ColorHue",
+          "type": "number",
+          "attribute": "data.sheetColor.hue"
+        },
+        {
+          "title": "Character.ColorStrength",
+          "type": "number",
+          "attribute": "data.sheetColor.strength"
+        }
+      ]
+    },
+    {
+      "title": "Character.SheetBackground",
+      "type": "group",
+      "fields": [
+        {
+          "title": "Character.SheetBackground",
+          "type": "picker",
+          "attribute": "data.sheetBackground.kind",
+          "attributeType": "SheetBackground"
+        },
+        {
+          "title": "Character.PictureAddress",
+          "type": "text",
+          "attribute": "data.sheetBackground.image",
+          "visibleIf": "data.sheetBackground.kind == 'picture'"
+        }
+      ]
+    }
+  ]
+}

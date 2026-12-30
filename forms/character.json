@@ -163,6 +163,14 @@
               "type": "text",
               "attribute": "data.concentration",
               "visibleIf": "{{data.concentrating}}"
+            },
+            // the level: the status effect only turns it on (1) and off (0). The conditions have no
+            // fields here, to save space: status effects and the sheet set them
+            {
+              "title": "Character.Exhaustion",
+              "placeholder": "0",
+              "type": "number",
+              "attribute": "data.exhaustion"
             }
           ]
         },
@@ -214,6 +222,21 @@
             }
           ]
         },
+        // the sheet's Story tab, as a form of its own: the app has room for four tabs. No attribute,
+        // so it edits the character, by full paths. The notes are the entity's own, in the form's last tab
+        {
+          "type": "group",
+          "fields": [
+            {
+              "title": "Character.Story",
+              "type": "form",
+              "form": {
+                "title": "Character.Story",
+                "partial": "character-story"
+              }
+            }
+          ]
+        },
         {
           "title": "Monster.Actions",
           "type": "list",
@@ -221,121 +244,6 @@
           "form": {
             "title": "Monster.Action",
             "partial": "character-action"
-          }
-        },
-        // the conditions types.json lists, which the combatant's status effects mirror (config.json),
-        // and Exhaustion's level; any other goes under Other Conditions
-        {
-          "title": "Character.Conditions",
-          "type": "group",
-          "fields": [
-            {
-              "title": "Character.Exhaustion",
-              "placeholder": "0",
-              "type": "number",
-              "attribute": "data.exhaustion"
-            },
-            {
-              "title": "Condition.Blinded",
-              "type": "toggle",
-              "attribute": "data.conditions.blinded"
-            },
-            {
-              "title": "Condition.Charmed",
-              "type": "toggle",
-              "attribute": "data.conditions.charmed"
-            },
-            {
-              "title": "Condition.Deafened",
-              "type": "toggle",
-              "attribute": "data.conditions.deafened"
-            },
-            {
-              "title": "Condition.Frightened",
-              "type": "toggle",
-              "attribute": "data.conditions.frightened"
-            },
-            {
-              "title": "Condition.Grappled",
-              "type": "toggle",
-              "attribute": "data.conditions.grappled"
-            },
-            {
-              "title": "Condition.Incapacitated",
-              "type": "toggle",
-              "attribute": "data.conditions.incapacitated"
-            },
-            {
-              "title": "Condition.Invisible",
-              "type": "toggle",
-              "attribute": "data.conditions.invisible"
-            },
-            {
-              "title": "Condition.Paralyzed",
-              "type": "toggle",
-              "attribute": "data.conditions.paralyzed"
-            },
-            {
-              "title": "Condition.Petrified",
-              "type": "toggle",
-              "attribute": "data.conditions.petrified"
-            },
-            {
-              "title": "Condition.Poisoned",
-              "type": "toggle",
-              "attribute": "data.conditions.poisoned"
-            },
-            {
-              "title": "Condition.Prone",
-              "type": "toggle",
-              "attribute": "data.conditions.prone"
-            },
-            {
-              "title": "Condition.Restrained",
-              "type": "toggle",
-              "attribute": "data.conditions.restrained"
-            },
-            {
-              "title": "Condition.Stunned",
-              "type": "toggle",
-              "attribute": "data.conditions.stunned"
-            },
-            {
-              "title": "Condition.Unconscious",
-              "type": "toggle",
-              "attribute": "data.conditions.unconscious"
-            }
-          ]
-        },
-        {
-          "title": "Character.OtherConditions",
-          "type": "list",
-          "attribute": "data.otherConditions",
-          "form": {
-            "title": "Common.Condition",
-            "sections": [
-              {
-                "type": "group",
-                "fields": [
-                  {
-                    "placeholder": "Common.Name",
-                    "attribute": "name"
-                  }
-                ]
-              },
-              {
-                "type": "group",
-                "title": "Common.Reference",
-                "fields": [
-                  {
-                    "title": "Common.Reference",
-                    "type": "reference",
-                    "attribute": "reference",
-                    "attributeType": "Rule"
-                  }
-                ]
-              }
-            ]
           }
         }
       ]
@@ -540,177 +448,6 @@
       "title": "Entity.Spell.many",
       "icon": "bolt",
       "partial": "character-spells"
-    },
-    // STORY: the sheet's Story tab; the notes are the entity's own, in the form's last tab
-    {
-      "title": "Character.Story",
-      "icon": "book",
-      "sections": [
-        {
-          "title": "Character.Details",
-          "type": "group",
-          "fields": [
-            {
-              "title": "Entity.Player",
-              "type": "text",
-              "attribute": "data.player"
-            },
-            {
-              "title": "Common.Alignment",
-              "type": "picker",
-              "attribute": "data.alignment",
-              "attributeType": "Alignment"
-            },
-            {
-              "title": "Character.Gender",
-              "type": "text",
-              "attribute": "data.appearance.gender"
-            },
-            {
-              "title": "Character.Age",
-              "type": "text",
-              "attribute": "data.appearance.age"
-            },
-            {
-              "title": "Character.Height",
-              "type": "text",
-              "attribute": "data.appearance.height"
-            },
-            {
-              "title": "Character.Weight",
-              "type": "text",
-              "attribute": "data.appearance.weight"
-            },
-            {
-              "title": "Character.Eyes",
-              "type": "text",
-              "attribute": "data.appearance.eyes"
-            },
-            {
-              "title": "Character.Skin",
-              "type": "text",
-              "attribute": "data.appearance.skin"
-            },
-            {
-              "title": "Character.Hair",
-              "type": "text",
-              "attribute": "data.appearance.hair"
-            }
-          ]
-        },
-        {
-          "title": "Character.Traits",
-          "type": "group",
-          "fields": [
-            {
-              "type": "textArea",
-              "attribute": "data.personality.traits",
-              "custom": { "lines": 3 }
-            }
-          ]
-        },
-        {
-          "title": "Character.Ideals",
-          "type": "group",
-          "fields": [
-            {
-              "type": "textArea",
-              "attribute": "data.personality.ideals",
-              "custom": { "lines": 3 }
-            }
-          ]
-        },
-        {
-          "title": "Character.Bonds",
-          "type": "group",
-          "fields": [
-            {
-              "type": "textArea",
-              "attribute": "data.personality.bonds",
-              "custom": { "lines": 3 }
-            }
-          ]
-        },
-        {
-          "title": "Character.Flaws",
-          "type": "group",
-          "fields": [
-            {
-              "type": "textArea",
-              "attribute": "data.personality.flaws",
-              "custom": { "lines": 3 }
-            }
-          ]
-        },
-        {
-          "title": "Character.Appearance",
-          "type": "group",
-          "fields": [
-            {
-              "type": "textArea",
-              "attribute": "data.appearance.text",
-              "custom": { "lines": 4 }
-            }
-          ]
-        },
-        {
-          "title": "Character.Backstory",
-          "type": "group",
-          "fields": [
-            {
-              "type": "textArea",
-              "attribute": "data.backstory",
-              "custom": { "lines": 6 }
-            }
-          ]
-        },
-        {
-          "title": "Character.Allies",
-          "type": "group",
-          "fields": [
-            {
-              "type": "textArea",
-              "attribute": "data.allies",
-              "custom": { "lines": 4 }
-            }
-          ]
-        },
-        // the sheet has sliders for it (components/Appearance): the hue 0-359, the strength in percent
-        {
-          "title": "Character.SheetColor",
-          "type": "group",
-          "fields": [
-            {
-              "title": "Character.ColorHue",
-              "type": "number",
-              "attribute": "data.sheetColor.hue"
-            },
-            {
-              "title": "Character.ColorStrength",
-              "type": "number",
-              "attribute": "data.sheetColor.strength"
-            }
-          ]
-        },
-        {
-          "title": "Character.SheetBackground",
-          "type": "group",
-          "fields": [
-            {
-              "title": "Character.SheetBackground",
-              "type": "picker",
-              "attribute": "data.sheetBackground.kind",
-              "attributeType": "SheetBackground"
-            },
-            {
-              "title": "Character.PictureAddress",
-              "type": "text",
-              "attribute": "data.sheetBackground.image",
-              "visibleIf": "data.sheetBackground.kind == 'picture'"
-            }
-          ]
-        }
-      ]
     }
   ]
 }
