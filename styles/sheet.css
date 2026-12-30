@@ -647,11 +647,12 @@
   }
 }
 
-/* on a phone the experience and the buttons share a line under the name */
+/* on a phone the buttons stand one under another at the right; beside them, together as high as the
+   three, a smaller plate and the level and the XP under it */
 @media (max-width: 475.98px) {
   #character.sheet .sheet-title {
-    grid-template: "portrait name name" auto "experience experience actions" auto / auto minmax(0, 1fr) auto;
-    row-gap: 0.75rem;
+    grid-template: "portrait name actions" 1fr "experience experience actions" auto / auto minmax(0, 1fr) auto;
+    row-gap: 0.25rem;
 
     --plate-tail: 45%;
 
@@ -660,28 +661,42 @@
       grid-row: 1;
     }
 
-    hgroup {
-      padding-right: 1rem;
+    .portrait {
+      width: 4.1429rem;    /* 58px */
+      height: 4.1429rem;
+      margin: 12px 0.7rem 12px 14px;
     }
 
-    .portrait {
-      width: 4.5rem;
-      height: 4.5rem;
-      margin-right: 0.75rem;
+    hgroup {
+      padding: 0.7rem 0;
     }
 
     h1.title {
-      --pico-font-size: 2rem;
+      --pico-font-size: 1.7143rem;
+    }
+
+    .subtitle {
+      margin-top: 0.1rem;
+      font-size: 0.9286rem;
+      line-height: 1.2;
     }
 
     .experience {
       min-width: 0;
-      margin-left: 0;
+      margin: 0;
+      line-height: 1.2;
     }
 
     .title-actions {
-      margin-left: 1rem;
+      flex-direction: column;
+      align-self: start;
       gap: 0.4rem;
+      margin-left: 0.8rem;
+
+      button {
+        width: 2.4rem;
+        height: 2.4rem;
+      }
     }
   }
 }
