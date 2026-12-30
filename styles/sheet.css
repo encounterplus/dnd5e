@@ -1456,6 +1456,11 @@
   }
 }
 
+/* the button that folds the abilities, on a phone only */
+#character.sheet .abilities-toggle {
+  display: none;
+}
+
 /* on a narrow tablet one grid of twelve columns for the abilities and the vitals: the six abilities;
    the AC, the initiative, the speed, the proficiency bonus and the hit points; then a row of the dice,
    the death saves, the defenses and the conditions, as wide as each needs */
@@ -1613,7 +1618,7 @@
   }
 }
 
-/* on a phone the abilities three across; the AC, the initiative, the speed and the proficiency bonus;
+/* on a phone the abilities three across, which fold away; the AC, the initiative, the speed and the proficiency bonus;
    the death saves and the hit points; the defenses and the conditions. The Hit Point Dice are in the
    Rest panel only */
 @media (max-width: 475.98px) {
@@ -1621,6 +1626,31 @@
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
     gap: 0.6rem 0.5rem;
+    position: relative;
+    isolation: isolate;
+
+    /* the abilities, narrower than the rest, on a panel as wide as it: their two rows and the room
+       around them, faint on the page, its lines cut out. It fits any height: group-top.svg has the
+       upper corners and no end, group-bottom.svg the lower ones, and only what is in both is
+       painted */
+    &:not(.folded) {
+      grid-template-rows: auto auto;    /* for the panel's grid-area */
+      padding-top: 1rem;
+    }
+
+    &:not(.folded)::before {
+      content: "";
+      position: absolute;
+      grid-area: 1 / 1 / 3 / -1;
+      inset: -1rem 0 -1.4rem;
+      z-index: -1;
+      background: var(--plate-light-color);
+      opacity: 0.4;
+      -webkit-mask: url("../images/group-top.svg") top / 100% auto no-repeat, url("../images/group-bottom.svg") bottom / 100% auto no-repeat;
+      -webkit-mask-composite: source-in;
+      mask: url("../images/group-top.svg") top / 100% auto no-repeat, url("../images/group-bottom.svg") bottom / 100% auto no-repeat;
+      mask-composite: intersect;
+    }
 
     :is(.sheet-stats, .abilities, .sheet-vitals) {
       display: contents;
@@ -1628,6 +1658,59 @@
 
     .ability {
       grid-column: span 4;
+      order: -2;
+    }
+
+    &.folded .ability {
+      display: none;
+    }
+
+    /* the chevron in a pill as the tabs are, in the gap of the panel's bottom line; folded, on a
+       double gold line as theirs */
+    .abilities-toggle {
+      order: -1;
+      grid-column: 1 / -1;
+      position: relative;
+      display: grid;
+      place-items: center;
+      height: 1.5rem;
+      margin-top: -0.4rem;
+      padding: 0;
+      border: none;
+      border-radius: 0;
+      background: none;
+      box-shadow: none;
+      color: #fff;
+
+      /* a finger's room */
+      &::after {
+        content: "";
+        position: absolute;
+        inset: -0.4rem 0;
+      }
+
+      svg {
+        width: 3rem;
+        height: 1.5rem;
+        padding: 0.1rem;
+        border: 2px solid var(--page-line-color);
+        border-radius: 999px;
+        background-color: var(--page-field-color);
+      }
+
+      &[aria-expanded="true"] svg {
+        transform: rotate(180deg);
+      }
+
+      &:focus-visible svg {
+        outline: 2px solid #fff;
+        outline-offset: 2px;
+      }
+    }
+
+    &.folded .abilities-toggle {
+      margin-top: 0;
+      background: linear-gradient(var(--page-line-color) 2px, transparent 2px 4px, var(--page-line-color) 4px) center / 100% 5px no-repeat;
     }
 
     :is(.armor-class, .stat) {

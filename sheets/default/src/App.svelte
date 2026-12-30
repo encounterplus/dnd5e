@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Character } from './lib/character'
   import { t } from './lib/labels'
+  import { abilityScores, toggleAbilities } from './lib/abilities.svelte'
   import { followEdited } from './lib/editing.svelte'
   import { layout } from './lib/layout.svelte'
   import { section, openSection } from './lib/section.svelte'
@@ -48,6 +49,8 @@
   /** Whether the viewer can't change the character (a guest, or no connection): the sheet's own buttons go off with the inputs. */
   const locked = $derived(!character.writable || $character.status !== 'connected')
 
+  const foldLabel = $derived(t(abilityScores.folded ? 'Character.ShowAbilities' : 'Character.HideAbilities'))
+
   /** The open tab; one remembered from an earlier sheet, or Abilities on a wider screen, opens the first. */
   const open = $derived(sections.some(({ id }) => id === section.open) ? section.open : sections[0].id)
 
@@ -66,12 +69,20 @@
 <main id="character" class="container-fluid sheet" class:narrow={layout.narrow}>
   <fieldset class="contents" disabled={locked}>
     <Header {character} snapshot={$character} />
-    <!-- one grid for both on a narrow tablet, else each its own (sheet.css, section 3) -->
-    <div class="sheet-top">
+  </fieldset>
+  <!-- one grid for both below 768px, else each its own (sheet.css, section 3) -->
+  <div class="sheet-top" class:folded={abilityScores.folded}>
+    <!-- folds the abilities, on a phone only, at the foot of their panel; outside the fieldset, so a
+         viewer who can't write folds them too -->
+    <button class="abilities-toggle" aria-expanded={!abilityScores.folded} aria-label={foldLabel} title={foldLabel} onclick={toggleAbilities}>
+      <!-- Lucide's chevron-down (ISC) -->
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+    </button>
+    <fieldset class="contents" disabled={locked}>
       <Stats snapshot={$character} />
       <Vitals {character} snapshot={$character} />
-    </div>
-  </fieldset>
+    </fieldset>
+  </div>
 
   <!-- saves, senses and skills in a column beside the tabs; on a phone one column, where they are
        the Abilities tab (sheet.css) -->
