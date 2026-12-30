@@ -364,8 +364,8 @@
 
   &::after {
     background-color: var(--page-line-color);
-    -webkit-mask: url("../images/header-frame.svg?v=8") 0 0 / calc(100% - var(--plate-tail)) 100% no-repeat;
-    mask: url("../images/header-frame.svg?v=8") 0 0 / calc(100% - var(--plate-tail)) 100% no-repeat;
+    -webkit-mask: url("../images/header-frame.svg?v=14") 0 0 / round(down, 100% - 0.88 * var(--plate-tail), 1px) 100% no-repeat;
+    mask: url("../images/header-frame.svg?v=14") 0 0 / round(down, 100% - 0.88 * var(--plate-tail), 1px) 100% no-repeat;
   }
 
   > * {
@@ -380,7 +380,7 @@
     grid-area: portrait;
     width: 5.5rem;
     height: 5.5rem;
-    margin: 1.15rem 1rem 1.15rem 1.3rem;
+    margin: 16px 1rem 16px 18px;    /* whole pixels keep the plate's lines sharp */
     /* in the boxes' frame (section 1), its corners cut to match */
     background-color: var(--page-field-color);
     clip-path: polygon(7.7px 0, calc(100% - 7.7px) 0, 100% 7.7px, 100% calc(100% - 7.7px), calc(100% - 7.7px) 100%, 7.7px 100%, 0 calc(100% - 7.7px), 0 7.7px);

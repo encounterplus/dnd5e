@@ -1,11 +1,16 @@
 <!-- The line inside header-fill.svg, built the same way: 6px from its edge all along, as the shield's
-     inner line (ac-frame.svg), with a dot at the right ends -->
+     inner line (ac-frame.svg), and as thick as the frames' outlines: 2px on whole pixels, so it's
+     sharp on any screen. It fades out to the right: at the top at the end of the box, at the
+     foot sooner, where the plate's jagged end starts.
+     The side has no piece of its own: each corner's line runs on to where the other's curve starts,
+     one over the other. A rect between them would be a pixel off in WebKit, which moves lines to whole
+     pixels but not rects -->
 <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
 <defs>
-<g id="corner"><path fill="none" stroke="#000" stroke-width="1.5" d="M40,6.25L16.66,6.25A33.98,33.98 0 0 1 6.25,16.66L6.25,40"/></g>
-<g id="line"><svg x="-3.8" width="100%" height="20"><rect x="42.8" y="5.500" width="100%" height="1.5"/></svg><svg x="100%" overflow="visible"><circle cx="-1.9" cy="6.25" r="1.9"/></svg></g>
+<linearGradient id="fade"><stop offset="0.55"/><stop offset="1" stop-opacity="0"/></linearGradient>
+<path id="corner" fill="none" stroke="#000" stroke-width="2" d="M40,6L16.53,6A33.73,33.73 0 0 1 6,16.53L6,2000"/>
 </defs>
-<use href="#corner"/><use href="#line"/>
-<svg y="100%" overflow="visible"><g transform="scale(1,-1)"><use href="#corner"/><use href="#line"/></g></svg>
-<svg y="-39" width="20" height="100%"><rect x="5.500" y="78" width="1.5" height="100%"/></svg>
+<svg y="-17" width="100%" height="100%"><use href="#corner" y="17"/></svg>
+<svg x="39" width="100%" height="20"><rect x="-39" y="5" width="100%" height="2" fill="url(#fade)"/></svg>
+<svg y="100%" overflow="visible"><g transform="scale(1,-1)"><svg y="-17" width="100%" height="100%"><use href="#corner" y="17"/></svg><svg x="39" width="100%" height="20"><rect x="-39" y="5" width="90%" height="2" fill="url(#fade)"/></svg></g></svg>
 </svg>
