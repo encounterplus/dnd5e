@@ -84,8 +84,10 @@
 }
 
 /* the classes' colors, by the first class's reference (App.svelte sets data-class); one that isn't
-   here, homebrew too, keeps the red */
+   here, homebrew too, keeps the red. Without the attribute the character hasn't loaded yet: grey,
+   so no other class's color flashes before its own */
 :root.character-sheet {
+  &:not([data-class]) { --class-chroma: 0; }
   &[data-class="artificer"] { --class-hue: 66; --class-chroma: 0.8; }     /* copper */
   &[data-class="barbarian"] { --class-hue: 47; --class-chroma: 1; }       /* ember orange */
   &[data-class="bard"] { --class-hue: 350; --class-chroma: 1; }           /* magenta */
@@ -93,12 +95,12 @@
   &[data-class="druid"] { --class-hue: 125; --class-chroma: 0.65; }       /* moss */
   &[data-class="fighter"] { --class-hue: 55; --class-chroma: 0.42; }      /* leather brown */
   &[data-class="monk"] { --class-hue: 215; --class-chroma: 0.55; }        /* teal */
-  &[data-class="paladin"] { --class-hue: 88; --class-chroma: 0.65; }      /* gold */
+  &[data-class="paladin"] { --class-hue: 258; --class-chroma: 1; }        /* royal blue */
   &[data-class="ranger"] { --class-hue: 158; --class-chroma: 0.6; }       /* forest green */
   &[data-class="rogue"] { --class-hue: 270; --class-chroma: 0.1; }        /* slate */
   &[data-class="sorcerer"] { --class-hue: 18; --class-chroma: 1.1; }      /* crimson */
   &[data-class="warlock"] { --class-hue: 308; --class-chroma: 1; }        /* violet */
-  &[data-class="wizard"] { --class-hue: 262; --class-chroma: 1; }         /* blue */
+  &[data-class="wizard"] { --class-hue: 280; --class-chroma: 1; }         /* indigo */
 }
 
 #character.sheet,
