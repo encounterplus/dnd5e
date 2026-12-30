@@ -1219,8 +1219,18 @@ main:is(#class, #subclass) {
     color: var(--subtitle2-color);
   }
 
+  /* a link to the app's damage and healing panel, not in a browser */
   .hit-points {
     flex-grow: 1.6;
+    text-decoration: none;
+
+    &:is(:hover, :focus-visible) {
+      border-color: var(--tint-color);
+    }
+
+    :root.in-browser & {
+      pointer-events: none;
+    }
   }
 
   /* Armor Class: the sheet's shield (sheet.css .ac-shield) filled with the tint color, light text */

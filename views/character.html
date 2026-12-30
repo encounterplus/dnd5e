@@ -41,11 +41,12 @@
       <span class="value">{{data.ac|default: 10}}</span>
       <span class="label">{{'Common.AC'|l}}</span>
     </div>
-    <div class="box hit-points">
+    {# opens the app's own damage and healing panel; a browser has none (see the script) #}
+    <a class="box hit-points" href="/health/data.hp">
       <span class="label">{{'Common.HitPoints'|l}}</span>
       {% if data.hp.temporary %}<span class="detail">+<span data-text="data.hp.temporary">{{data.hp.temporary}}</span> {{'Character.TemporaryShort'|l}}</span>{% endif %}
       <span class="value"><span data-text="data.hp.current">{{data.hp.current|default: 0}}</span><small> / {{data.hp.maximum|default: 0}}</small></span>
-    </div>
+    </a>
     <div class="box">
       <span class="label">{{'Common.Initiative'|l}}</span>
       <a class="value" href="/roll/d20{{data.initiativeBonus|default: 0|signed}}{{testPenalty}}{{testDice.check}}/{{'Common.Initiative'|l}}">{{data.initiativeBonus|default: 0|signed}}{{testDice.check}}</a>
@@ -177,6 +178,11 @@
   // renders <main> again. The card's texts come from the template, so it needs no labels
   EP.configure({ labels: false })
   EP.bind(document, EP.entity, { refresh: "main" })
+
+  // only the app has the panel the hit points open: in a browser they are plain text (default.css)
+  EP.entity.subscribe(() => {
+    document.documentElement.classList.toggle("in-browser", EP.entity.client === "browser")
+  })
 })()
 </script>
 {% endblock %}
