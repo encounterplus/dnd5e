@@ -58,6 +58,14 @@
     document.title = $character.model.name || t('Entity.Character')
   })
 
+  // the sheet's color is the first class's (sheet.css, section 1), told by its reference
+  // (/class/wizard/srd-521), whatever the language; by its name when it was written by hand
+  $effect(() => {
+    const first = $character.model.data.classes?.[0]
+    const slug = first?.reference?.split('/').filter(Boolean)[1] ?? first?.name ?? ''
+    document.documentElement.dataset.class = slug.trim().toLowerCase()
+  })
+
   // the open entry form stays on its entry, and closes when the entry goes
   $effect(() => {
     void $character

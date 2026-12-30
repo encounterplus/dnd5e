@@ -6,7 +6,8 @@
  68rem wide as Daggerheart's; below 768px one column, where the side column becomes the Abilities
  tab (App.svelte).
 
- The page is dark red in either theme, as Daggerheart's is violet. The boxes on it follow the app's
+ The page is dark in either theme, in the color of the character's first class (section 1), red
+ without one. The boxes on it follow the app's
  interface as the views do: light, or with the night view theme under a dark interface
  (themes/night.css, and section 11 here) dark with light text. Colors are variables, so the theme only redefines them.
 
@@ -40,7 +41,7 @@
   overflow-y: scroll;
 }
 
-/* Pico's checked boxes, radios and primary buttons in the sheet's red, not its blue: on the page,
+/* Pico's checked boxes, radios and primary buttons in the sheet's color, not its blue: on the page,
    so the panels outside #character (section 10) have it too */
 :root.character-sheet {
   --pico-primary-background: var(--tint-color);
@@ -54,18 +55,50 @@
      is on, not the interface; the night theme turns it */
   --sheet-color-scheme: light;
 
-  /* the page behind the boxes: a dark red in either theme, lit from the top. Past the sheet's ends
-     too, where the page is pulled further */
-  --page-light-color: #6A1B10;
-  --page-dark-color: #1B0806;
+  /* the sheet's color: a hue and how strong it is, the books' red unless the first class has its own
+     (below). Everything tinted is that hue at a set lightness, so text reads the same in all of them */
+  --class-hue: 32;
+  --class-chroma: 1;
+
+  /* default.css's reds in that color: titles, headings and links; rules, dividers and marks */
+  --tint-color: oklch(0.3131 calc(0.0965 * var(--class-chroma)) calc(var(--class-hue) + 0.2));
+  --primary-color: oklch(0.4636 calc(0.1517 * var(--class-chroma)) calc(var(--class-hue) - 0.8));
+  --table-row-color: color-mix(in srgb, var(--primary-color) 20%, transparent);
+  --blockquote-color: color-mix(in srgb, var(--tint-color) 10%, transparent);
+
+  /* what is wrong or suffered: red for every class */
+  --alert-color: #9C2B1B;
+
+  /* the page behind the boxes: dark in either theme, lit from the top. Past the sheet's ends too,
+     where the page is pulled further */
+  --page-light-color: oklch(0.3519 calc(0.1139 * var(--class-chroma)) calc(var(--class-hue) - 0.9));
+  --page-dark-color: oklch(0.1652 calc(0.0346 * var(--class-chroma)) calc(var(--class-hue) - 3.1));
   --page-line-color: #D3AE73;      /* gold: the frames, the tabs, the lines on the page */
   --page-text-color: #E3CBA8;      /* small text that stands on the page itself */
-  --page-field-color: #1A0502;     /* the tabs and buttons on it */
-  --plate-light-color: #8A2819;    /* the header's plate */
-  --plate-dark-color: #611A10;
+  --page-field-color: oklch(0.1537 calc(0.0411 * var(--class-chroma)) calc(var(--class-hue) + 3.6));    /* the tabs and buttons on it */
+  --plate-light-color: oklch(0.4275 calc(0.1355 * var(--class-chroma)) calc(var(--class-hue) - 0.5));    /* the header's plate */
+  --plate-dark-color: oklch(0.3334 calc(0.1045 * var(--class-chroma)) calc(var(--class-hue) - 0.9));
   --box-shadow-color: #00000066;
   --panel-color: #FBF7EF;
   background-color: var(--page-dark-color);
+}
+
+/* the classes' colors, by the first class's reference (App.svelte sets data-class); one that isn't
+   here, homebrew too, keeps the red */
+:root.character-sheet {
+  &[data-class="artificer"] { --class-hue: 66; --class-chroma: 0.8; }     /* copper */
+  &[data-class="barbarian"] { --class-hue: 47; --class-chroma: 1; }       /* ember orange */
+  &[data-class="bard"] { --class-hue: 350; --class-chroma: 1; }           /* magenta */
+  &[data-class="cleric"] { --class-hue: 250; --class-chroma: 0.4; }       /* silver blue */
+  &[data-class="druid"] { --class-hue: 125; --class-chroma: 0.65; }       /* moss */
+  &[data-class="fighter"] { --class-hue: 55; --class-chroma: 0.42; }      /* leather brown */
+  &[data-class="monk"] { --class-hue: 215; --class-chroma: 0.55; }        /* teal */
+  &[data-class="paladin"] { --class-hue: 88; --class-chroma: 0.65; }      /* gold */
+  &[data-class="ranger"] { --class-hue: 158; --class-chroma: 0.6; }       /* forest green */
+  &[data-class="rogue"] { --class-hue: 270; --class-chroma: 0.1; }        /* slate */
+  &[data-class="sorcerer"] { --class-hue: 18; --class-chroma: 1.1; }      /* crimson */
+  &[data-class="warlock"] { --class-hue: 308; --class-chroma: 1; }        /* violet */
+  &[data-class="wizard"] { --class-hue: 262; --class-chroma: 1; }         /* blue */
 }
 
 #character.sheet,
@@ -239,7 +272,7 @@
   /* more than the rules allow, such as four attuned items */
   .over,
   .summary.over {
-    color: var(--primary-color);
+    color: var(--alert-color);
     font-weight: 600;
   }
 
@@ -564,7 +597,7 @@
     margin-top: 0.3rem;
     overflow: hidden;
     border-radius: 999px;
-    background-color: #1A050299;
+    background-color: color-mix(in srgb, var(--page-field-color) 60%, transparent);
 
     span {
       display: block;
@@ -1084,7 +1117,7 @@
 
   .reduced .value,
   .untrained .value {
-    color: var(--primary-color);
+    color: var(--alert-color);
   }
 
   /* the average maximum beside a stored one that differs */
@@ -1209,8 +1242,8 @@
 
   /* at 0 hit points the death saves stand out */
   .death-saves.dying {
-    --frame-color: var(--primary-color);
-    --frame-fill: color-mix(in srgb, var(--primary-color) 12%, var(--panel-color));
+    --frame-color: var(--alert-color);
+    --frame-fill: color-mix(in srgb, var(--alert-color) 12%, var(--panel-color));
   }
 
   /* a line of Hit Point Dice: the die, the class when there are several, the number left of the most.
@@ -1299,14 +1332,19 @@
     min-width: 0;
     margin: 0;
     padding-left: 0.55rem;
-    border: 1px solid var(--primary-color);
+    border: 1px solid var(--alert-color);
     border-radius: 1rem;
-    background: color-mix(in srgb, var(--primary-color) 10%, transparent);
+    background: color-mix(in srgb, var(--alert-color) 10%, transparent);
     font-size: 0.8571rem;
     font-weight: 600;
     line-height: 1.2;
     list-style: none;
     overflow-wrap: anywhere;
+
+    /* the name in the tag's red too, darker (lighter in the night theme) so it reads */
+    &:not(.concentration-tag) a {
+      color: color-mix(in srgb, var(--alert-color) 60%, var(--text-color));
+    }
   }
 
   .condition-tags button {
@@ -1315,7 +1353,7 @@
     padding: 0.25rem 0.45rem 0.25rem 0.3rem;
     border: none;
     background: none;
-    color: var(--primary-color);
+    color: var(--alert-color);
 
     svg {
       width: 0.8rem;
@@ -1378,7 +1416,7 @@
   .condition-tags .level {
     margin-left: 0.35rem;
     font-weight: 700;
-    color: var(--primary-color);
+    color: var(--alert-color);
   }
 
   .exhaustion-effect {
@@ -1386,7 +1424,7 @@
     margin-top: 0.3rem;
     font-size: 0.8571rem;
     line-height: 1.3;
-    color: var(--primary-color);
+    color: var(--alert-color);
   }
 
   /* the spell takes the room, the save and End stay at the right; the save's DC rule under them */
@@ -2211,7 +2249,7 @@
 /* Stealth's Disadvantage from the equipped armor, beside the skill */
 #character.sheet .checks .disadvantage {
   font-size: 0.7143rem;
-  color: var(--primary-color);
+  color: var(--alert-color);
 }
 
 /******** 7. Tables: Actions, Spells, Items ********/
@@ -2968,7 +3006,7 @@
   }
 
   li.over {
-    border-color: var(--primary-color);
+    border-color: var(--alert-color);
   }
 }
 
@@ -3031,7 +3069,7 @@
 
 /* a choice not made yet (a trait's or feat's options, none chosen): marked for a review */
 #character.sheet .feature summary small.open-choice {
-  color: var(--primary-color);
+  color: var(--alert-color);
   font-style: italic;
 }
 
@@ -3207,7 +3245,7 @@
   }
 
   small.over {
-    color: var(--primary-color);
+    color: var(--alert-color);
   }
 }
 
@@ -3662,7 +3700,7 @@
     small {
       flex-basis: 100%;
       font-size: 0.8571rem;
-      color: var(--primary-color);
+      color: var(--alert-color);
     }
   }
 
@@ -3796,18 +3834,25 @@
   :root[data-view-theme="night"].character-sheet {
     --sheet-color-scheme: dark;
 
+    /* themes/night.css's lifted reds in the class's color, and the red of what is wrong */
+    --tint-color: oklch(0.7565 calc(0.0921 * var(--class-chroma)) calc(var(--class-hue) + 7.5));
+    --primary-color: oklch(0.5926 calc(0.1377 * var(--class-chroma)) var(--class-hue));
+    --alert-color: #C25A47;
+    --table-row-color: color-mix(in srgb, var(--primary-color) 20%, transparent);
+    --blockquote-color: color-mix(in srgb, var(--tint-color) 10%, transparent);
+
     /* the page, dimmed; the panels as in themes/night.css */
-    --page-light-color: #3E120B;
-    --page-dark-color: #120605;
+    --page-light-color: oklch(0.2536 calc(0.0708 * var(--class-chroma)) calc(var(--class-hue) - 0.6));
+    --page-dark-color: oklch(0.1419 calc(0.0236 * var(--class-chroma)) calc(var(--class-hue) - 4.8));
     --page-line-color: #B08D5B;
-    --plate-light-color: #6B2115;
-    --plate-dark-color: #48140C;
+    --plate-light-color: oklch(0.3618 calc(0.1080 * var(--class-chroma)) calc(var(--class-hue) - 0.2));
+    --plate-dark-color: oklch(0.2763 calc(0.0813 * var(--class-chroma)) calc(var(--class-hue) - 0.6));
     --panel-color: #26211D;
 
-    /* checked boxes and buttons: the stronger red, since their marks and text are white */
+    /* checked boxes and buttons: the stronger one, since their marks and text are white */
     --pico-primary-background: var(--primary-color);
     --pico-primary-border: var(--primary-color);
-    --pico-primary-hover-background: #A94A39;
-    --pico-primary-hover-border: #A94A39;
+    --pico-primary-hover-background: oklch(0.5290 calc(0.1290 * var(--class-chroma)) calc(var(--class-hue) - 0.1));
+    --pico-primary-hover-border: var(--pico-primary-hover-background);
   }
 }
