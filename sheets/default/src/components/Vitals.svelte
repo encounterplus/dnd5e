@@ -50,51 +50,13 @@
 
 <!-- the proficiency bonus, the Hit Point Dice, the death saves, then what the damage taken needs, near
      the Armor Class over it: the hit points and the defenses. In one row where there is room; a
-     tablet has the defenses in the side column (App) -->
+     tablet has the defenses in the side column (App). In less room the hit points come second and
+     the conditions last (sheet.css) -->
 <div class="sheet-vitals">
   <div class="stat box">
     <BreakdownLabel class="label" of={{ kind: 'proficiency' }}>{t('Character.ProficiencyBonus')}</BreakdownLabel>
     <span class="value">{signed(snapshot.view.data.proficiencyBonus ?? 2)}</span>
   </div>
-
-  <!-- each class's Hit Point Dice, left of the most (3/5) and the spent ones ticked, or the number left to write in: a Short Rest spends them in the Rest panel
-       (components/Rest), and they're set here by hand for what else spends or changes them
-       (Lifedrinker) -->
-  <section class="box hit-dice">
-    <h3>{t('Class.HitDice')}</h3>
-    {#if pipsAlone}<span class="dice-left">{dieOf(0)} {diceLeft(0)}/{levelOf(0)}</span>{/if}
-    {#each data.classes ?? [] as entry, index}
-      {@const level = entry.level ?? 1}
-      {@const several = (data.classes?.length ?? 0) > 1}
-      {@const name = several ? `${dieOf(index)} ${entry.name ?? ''}` : dieOf(index)}
-      {#if several || level > manyDice}
-        <label class="dice-count">
-          <span>{dieOf(index)}</span>
-          <span class="class-name" title={entry.name}>{several ? entry.name : ''}</span>
-          <input type="number" min="0" max={level} value={diceLeft(index)} aria-label={tf('Character.HitDiceLeftOf', { name })} onchange={(event) => setDiceLeft(index, event)}>
-          <span>/{level}</span>
-        </label>
-      {:else}
-        <Pips value={entry.hitDiceSpent} boxes={level} label={tf('Character.HitDiceSpentOf', { name })}
-          onchange={(count) => set(character, `data.classes[${index}].hitDiceSpent`, count || null)} />
-      {/if}
-    {:else}
-      <p class="empty">{t('Character.NoClass')}</p>
-    {/each}
-  </section>
-
-  <section class="box death-saves" class:dying>
-    <!-- the roll writes its result to the pips (lib/rules deathSave); they stay for corrections -->
-    <h3><RollLink formula={d20(0, penalty, dice)} label={t('Character.DeathSavingThrow')} type="save" run={() => rollDeathSave(character, penalty, dice)}>{t('Character.DeathSaves')}</RollLink></h3>
-    <div class="track">
-      <span class="label">{t('Character.Successes')}</span>
-      <Pips value={data.deathSaves?.successes} boxes={3} label={t('Character.Successes')} onchange={(count) => set(character, 'data.deathSaves.successes', count || null)} />
-    </div>
-    <div class="track">
-      <span class="label">{t('Character.Failures')}</span>
-      <Pips value={data.deathSaves?.failures} boxes={3} label={t('Character.Failures')} onchange={(count) => set(character, 'data.deathSaves.failures', count || null)} />
-    </div>
-  </section>
 
   <!-- current / maximum, then temporary; plain numbers written where they stand -->
   <div class="stat box hit-points">
@@ -118,7 +80,49 @@
     </div>
   </div>
 
-  {#if !layout.tablet}<Defenses {snapshot} />{/if}
-  <!-- on a phone; else over the saves, in the side column (App) -->
-  {#if layout.narrow}<Conditions {character} {snapshot} />{/if}
+  <!-- a row of its own on a narrow tablet, else in the vitals' grid (sheet.css) -->
+  <div class="vitals-row">
+    <!-- each class's Hit Point Dice, left of the most (3/5) and the spent ones ticked, or the number left to write in: a Short Rest spends them in the Rest panel
+         (components/Rest), and they're set here by hand for what else spends or changes them
+         (Lifedrinker) -->
+    <section class="box hit-dice">
+      <h3>{t('Class.HitDice')}</h3>
+      {#if pipsAlone}<span class="dice-left">{dieOf(0)} {diceLeft(0)}/{levelOf(0)}</span>{/if}
+      {#each data.classes ?? [] as entry, index}
+        {@const level = entry.level ?? 1}
+        {@const several = (data.classes?.length ?? 0) > 1}
+        {@const name = several ? `${dieOf(index)} ${entry.name ?? ''}` : dieOf(index)}
+        {#if several || level > manyDice}
+          <label class="dice-count" title={entry.name}>
+            <span>{dieOf(index)}</span>
+            <span class="class-name">{several ? entry.name : ''}</span>
+            <input type="number" min="0" max={level} value={diceLeft(index)} aria-label={tf('Character.HitDiceLeftOf', { name })} onchange={(event) => setDiceLeft(index, event)}>
+            <span>/{level}</span>
+          </label>
+        {:else}
+          <Pips value={entry.hitDiceSpent} boxes={level} label={tf('Character.HitDiceSpentOf', { name })}
+            onchange={(count) => set(character, `data.classes[${index}].hitDiceSpent`, count || null)} />
+        {/if}
+      {:else}
+        <p class="empty">{t('Character.NoClass')}</p>
+      {/each}
+    </section>
+
+    <section class="box death-saves" class:dying>
+      <!-- the roll writes its result to the pips (lib/rules deathSave); they stay for corrections -->
+      <h3><RollLink formula={d20(0, penalty, dice)} label={t('Character.DeathSavingThrow')} type="save" run={() => rollDeathSave(character, penalty, dice)}>{t('Character.DeathSaves')}</RollLink></h3>
+      <div class="track">
+        <span class="label">{t('Character.Successes')}</span>
+        <Pips value={data.deathSaves?.successes} boxes={3} label={t('Character.Successes')} onchange={(count) => set(character, 'data.deathSaves.successes', count || null)} />
+      </div>
+      <div class="track">
+        <span class="label">{t('Character.Failures')}</span>
+        <Pips value={data.deathSaves?.failures} boxes={3} label={t('Character.Failures')} onchange={(count) => set(character, 'data.deathSaves.failures', count || null)} />
+      </div>
+    </section>
+
+    {#if !layout.tablet}<Defenses {snapshot} />{/if}
+    <!-- below 768px; else over the saves, in the side column (App) -->
+    {#if layout.narrow}<Conditions {character} {snapshot} />{/if}
+  </div>
 </div>
