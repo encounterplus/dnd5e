@@ -1136,11 +1136,9 @@ main:is(#class, #subclass) {
   color: var(--tint-color);
 }
 
-/* defense row: the Armor Class shield, then boxes with a small label over a value */
+/* defense row: the Armor Class shield, then boxes with a value over its name, as the sheet's */
 .defenses {
   display: flex;
-  flex-wrap: wrap;
-  align-items: stretch;
   gap: 0.4286rem;
 
   .box,
@@ -1149,29 +1147,63 @@ main:is(#class, #subclass) {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 0.3rem 0.35rem;
+    padding: 0.3rem 0.25rem;
     text-align: center;
   }
 
-  /* the boxes share the row evenly; a long label wraps to two lines rather than the row, and its
-     longest word stays inside */
+  /* the boxes share the row, a little more for the hit points; a long label wraps to two lines,
+     and its longest word stays inside */
   .box {
-    flex: 1 1 4.2rem;
+    flex: 1 1 0;
     min-width: min-content;
     border: 1px solid var(--card-line-color);
     border-radius: 6px;
     background-color: var(--card-fill);
+
+    /* the name at the foot, under a detail too; the value in the middle of what is left */
+    > .label {
+      order: 1;
+      margin-top: auto;
+      padding-top: 0.15rem;
+    }
+
+    > .value,
+    > .detail:nth-child(2) {
+      margin-top: auto;
+    }
+
+    /* the temporary hit points over the others: set tight, so the box is no higher than one
+       without them */
+    &:has(> .detail + .value) {
+      padding-top: 0.0714rem;
+
+      > .label {
+        padding-top: 0;
+      }
+    }
+
+    > .detail:has(+ .value) {
+      font-size: 0.7143rem;
+      line-height: 1;
+    }
+
+    > .detail + .value {
+      margin-top: 0;
+      line-height: 0.95;
+    }
   }
 
   .label {
     font-size: 0.7143rem;
+    font-weight: 700;
     line-height: 1.15;
+    letter-spacing: -0.03em;
     text-transform: uppercase;
     color: var(--muted-color);
   }
 
   .value {
-    font-size: 1.2857rem;
+    font-size: 1.4286rem;
     font-weight: 700;
     line-height: 1.2;
     color: var(--tint-color);
@@ -1187,26 +1219,40 @@ main:is(#class, #subclass) {
     color: var(--subtitle2-color);
   }
 
-  /* the hit points take the room the others leave */
   .hit-points {
-    flex: 1.6 1 6rem;
+    flex-grow: 1.6;
   }
 
-  /* Armor Class: a shield in the tint color, light text */
+  /* Armor Class: the sheet's shield (sheet.css .ac-shield) filled with the tint color, light text */
   .shield {
+    position: relative;
+    isolation: isolate;
     flex: none;
-    width: 4.6rem;
-    padding: 0.35rem 0.3rem 0.9rem;
-    background-color: var(--tint-color);
-    clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%);
+    align-self: center;
+    justify-content: flex-start;
+    height: 3.4286rem;    /* as the boxes */
+    aspect-ratio: 201 / 230;
+    padding: 0.5714rem 0 0;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background-color: var(--tint-color);
+      -webkit-mask: url("../images/ac-fill.svg") center / 100% 100% no-repeat;
+      mask: url("../images/ac-fill.svg") center / 100% 100% no-repeat;
+    }
 
     .value {
-      font-size: 1.7143rem;
+      font-size: 1.4286rem;
       line-height: 1;
       color: var(--panel-color);
     }
 
     .label {
+      font-size: 0.6429rem;
+      line-height: 1;
       color: var(--ability-cell-color);
     }
   }

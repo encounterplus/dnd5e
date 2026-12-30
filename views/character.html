@@ -17,7 +17,7 @@
     {% endif %}
     <hgroup>
       <h1 class="title">{{name}}</h1>
-      <p class="subtitle">{% if data.species.name %}{% include "reference-link.html" data.species %} {% endif %}{% for class in data.classes %}{% include "reference-link.html" class %} {{class.level|default: 1}}{{class.subclass|brackets|prefix: ' '}}{% if not forloop.last %} / {% endif %}{% endfor %}</p>
+      <p class="subtitle">{% if data.species.name %}{{data.species.size|default: 'M'|map: 'Size'}} {% include "reference-link.html" data.species %}{% if data.classes %}, {% endif %}{% endif %}{% for class in data.classes %}{% include "reference-link.html" class %} {{class.level|default: 1}}{{class.subclass|brackets|prefix: ' '}}{% if not forloop.last %} / {% endif %}{% endfor %}</p>
       {% if data.background.name %}<p class="background">{{'Entity.Background'|l}}: {% include "reference-link.html" data.background %}</p>{% endif %}
       {% if data.player %}<p class="background">{{'Entity.Player'|l}}: {{data.player}}</p>{% endif %}
       {% if data.alignment %}<p class="background">{{'Common.Alignment'|l}}: {{data.alignment|map: 'Alignment'}}</p>{% endif %}
@@ -34,7 +34,8 @@
   {% endif %}
 
   {# the defense row, as the sheet's: the Armor Class shield, hit points (live through EP.bind,
-     below), hit dice when the classes carry them, then the numbers a GM asks for #}
+     below), initiative and speed, what a GM asks for in a fight. The size is in the subtitle, the
+     proficiency bonus and the passives are under the abilities; the hit dice are the sheet's only #}
   <div class="defenses">
     <div class="shield" title="{{'Common.ArmorClass'|l}}">
       <span class="value">{{data.ac|default: 10}}</span>
@@ -42,50 +43,29 @@
     </div>
     <div class="box hit-points">
       <span class="label">{{'Common.HitPoints'|l}}</span>
+      {% if data.hp.temporary %}<span class="detail">+<span data-text="data.hp.temporary">{{data.hp.temporary}}</span> {{'Character.TemporaryShort'|l}}</span>{% endif %}
       <span class="value"><span data-text="data.hp.current">{{data.hp.current|default: 0}}</span><small> / {{data.hp.maximum|default: 0}}</small></span>
-      {% if data.hp.temporary %}<span class="detail">+<span data-text="data.hp.temporary">{{data.hp.temporary}}</span> {{'Character.Temporary'|l}}</span>{% endif %}
     </div>
-    {% for class in data.classes %}{% if class.hd %}
-    <div class="box">
-      <span class="label">{{'Class.HitDice'|l}}</span>
-      <span class="value">{{class.level|default: 1}}d{{class.hd}}</span>
-      {% if data.classes.count > 1 %}<span class="detail">{{class.name}}</span>{% endif %}
-      {% if class.hitDiceSpent %}<span class="detail">{{class.hitDiceSpent}} {{'Character.Used'|l}}</span>{% endif %}
-    </div>
-    {% endif %}{% endfor %}
     <div class="box">
       <span class="label">{{'Common.Initiative'|l}}</span>
       <a class="value" href="/roll/d20{{data.initiativeBonus|default: 0|signed}}{{testPenalty}}{{testDice.check}}/{{'Common.Initiative'|l}}">{{data.initiativeBonus|default: 0|signed}}{{testDice.check}}</a>
     </div>
     <div class="box">
       <span class="label">{{'Common.Speed'|l}}</span>
-      <span class="value">{{walkingSpeed|units: 'ft'}}</span>
-      {% if data.species.speed.fly %}<span class="detail">{{'Movement.Fly'|l}} {{data.species.speed.fly|units: 'ft'}}{% if data.species.speed.hover %} ({{'Movement.Hover'|l|lowercase}}){% endif %}</span>{% endif %}
-      {% if data.species.speed.swim %}<span class="detail">{{'Movement.Swim'|l}} {{data.species.speed.swim|units: 'ft'}}</span>{% endif %}
-      {% if data.species.speed.climb %}<span class="detail">{{'Movement.Climb'|l}} {{data.species.speed.climb|units: 'ft'}}</span>{% endif %}
-      {% if data.species.speed.burrow %}<span class="detail">{{'Movement.Burrow'|l}} {{data.species.speed.burrow|units: 'ft'}}</span>{% endif %}
-      {% if data.species.speed.other %}<span class="detail">{{data.species.speed.other}}</span>{% endif %}
-    </div>
-    <div class="box">
-      <span class="label">{{'Common.Size'|l}}</span>
-      <span class="value" title="{{data.species.size|default: 'M'|map: 'Size'}}">{{data.species.size|default: 'M'}}</span>
-    </div>
-    <div class="box">
-      <span class="label">{{'Monster.ProficiencyBonus'|l}}</span>
-      <a class="value" href="/roll/{{data.proficiencyBonus|default: 2|signed}}/{{'Character.ProficiencyBonus'|l}}">{{data.proficiencyBonus|default: 2|signed}}</a>
-    </div>
-    <div class="box">
-      <span class="label">{{'Sense.PassivePerception'|l}}</span>
-      <span class="value">{{data.passivePerception}}</span>
+      {# the unit small, after the number #}
+      {% set speed %}{{walkingSpeed|units: 'ft'}}{% endset %}
+      <span class="value">{% for part in speed|split:' ' %}{% if forloop.first %}{{part}}{% else %} <small>{{part}}</small>{% endif %}{% endfor %}</span>
     </div>
   </div>
 
-  {# the state in play, only what there is: Heroic Inspiration, conditions with Exhaustion's level (its
+  {# under the row, only what there is: the speeds besides walking, and the state in play: Heroic Inspiration, conditions with Exhaustion's level (its
      speed and penalty are in the numbers above and the rolls), death saves. Concentration is under
      Spellcasting. A .list line shows only with a <span> in it (default.css) #}
   {% set conditions %}{% for key, on in data.conditions %}{% if on %}<span>{{key|map: 'Condition'}}</span>{% endif %}{% endfor %}{% for condition in data.otherConditions %}<span>{% include "reference-link.html" condition %}</span>{% endfor %}{% if data.exhaustion > 0 %}<span>{{'Character.Exhaustion'|l}} {{data.exhaustion}}</span>{% endif %}{% endset %}
-  {% if data.inspiration or conditions or data.deathSaves.successes or data.deathSaves.failures %}
+  {% set speeds %}{% if data.species.speed.fly %}<span>{{'Movement.Fly'|l}} {{data.species.speed.fly|units: 'ft'}}{% if data.species.speed.hover %} ({{'Movement.Hover'|l|lowercase}}){% endif %}</span>{% endif %}{% if data.species.speed.swim %}<span>{{'Movement.Swim'|l}} {{data.species.speed.swim|units: 'ft'}}</span>{% endif %}{% if data.species.speed.climb %}<span>{{'Movement.Climb'|l}} {{data.species.speed.climb|units: 'ft'}}</span>{% endif %}{% if data.species.speed.burrow %}<span>{{'Movement.Burrow'|l}} {{data.species.speed.burrow|units: 'ft'}}</span>{% endif %}{% if data.species.speed.other %}<span>{{data.species.speed.other}}</span>{% endif %}{% endset %}
+  {% if speeds or data.inspiration or conditions or data.deathSaves.successes or data.deathSaves.failures %}
   <div class="details">
+    {% if speeds %}<p class="list"><strong>{{'Common.Speed'|l}}</strong> {{speeds}}</p>{% endif %}
     {% if data.inspiration %}<p><strong>{{'Character.HeroicInspiration'|l}}</strong></p>{% endif %}
     {% if conditions %}<p class="list"><strong>{{'Character.Conditions'|l}}</strong> {{conditions}}</p>{% endif %}
     {% if data.deathSaves.successes or data.deathSaves.failures %}<p class="list"><strong>{{'Character.DeathSaves'|l}}</strong> <span>{{'Character.Successes'|l}} {{data.deathSaves.successes|default: 0}}</span><span>{{'Character.Failures'|l}} {{data.deathSaves.failures|default: 0}}</span></p>{% endif %}

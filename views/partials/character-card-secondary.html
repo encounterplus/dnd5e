@@ -1,8 +1,9 @@
 {# the GM card's lines under the abilities, as the sheet's Equipment Training & Proficiencies:
-   senses with the other passives, defenses (entered in the form), languages, armor, weapons and
+   the proficiency bonus, senses with the passives, defenses (entered in the form), languages, armor, weapons and
    tools, each list with its free text after it. Items of a .list are
    <span>s, which default.css separates with commas; a .list without any is hidden #}
-<p><strong>{{'Monster.Senses'|l}}</strong> {% include "senses.md" data.senses %}{{'Sense.PassiveInvestigation'|l}} {{data.passiveInvestigation}}, {{'Sense.PassiveInsight'|l}} {{data.passiveInsight}}</p>
+<p><strong>{{'Monster.ProficiencyBonus'|l}}</strong> <a href="/roll/{{data.proficiencyBonus|default: 2|signed}}/{{'Character.ProficiencyBonus'|l}}">{{data.proficiencyBonus|default: 2|signed}}</a></p>
+<p><strong>{{'Monster.Senses'|l}}</strong> {{'Sense.PassivePerception'|l}} {{data.passivePerception}}, {% include "senses.md" data.senses %}{{'Sense.PassiveInvestigation'|l}} {{data.passiveInvestigation}}, {{'Sense.PassiveInsight'|l}} {{data.passiveInsight}}</p>
 <p class="list"><strong>{{'Monster.Resistances'|l}}</strong> {% for type in data.damageResistances %}<span>{{type|map: 'Damage'}}</span>{% endfor %}</p>
 <p class="list"><strong>{{'Monster.Immunities'|l}}</strong> {% for type in data.damageImmunities %}<span>{{type|map: 'Damage'}}</span>{% endfor %}{% for condition in data.conditionImmunities %}<span>{{condition}}</span>{% endfor %}</p>
 <p class="list"><strong>{{'Monster.Vulnerabilities'|l}}</strong> {% for type in data.damageVulnerabilities %}<span>{{type|map: 'Damage'}}</span>{% endfor %}</p>
