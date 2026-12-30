@@ -37,6 +37,12 @@
     --pico-color: var(--text-color);
     --pico-muted-color: var(--muted-color);
 
+    /* the character card's outlines: the sheet's gold (--page-line-color in sheet.css, section 11).
+       The rules under its headings and the proficiency marks stay red, as on the sheet */
+    .character-card {
+      --card-line-color: #A88B5E;
+    }
+
     /* the dark canvas shows through instead of the paper */
     main {
       background: none;

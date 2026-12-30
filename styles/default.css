@@ -972,7 +972,7 @@ main:is(#class, #subclass) {
    (.defenses, .shield, .box, .ability-box, .checks, .mark) are the pieces the sheet will reuse,
    so its look and the card's stay the same */
 .character-card {
-  --card-line-color: var(--primary-color);
+  --card-line-color: var(--primary-color);    /* the outlines; gold in the night theme */
   --card-fill: var(--ability-cell-color);
   --card-fill-dark: var(--ability-mod-color);
 
@@ -1016,7 +1016,7 @@ main:is(#class, #subclass) {
   h3.stats-section {
     margin: 1rem 0 0.5rem;
     padding-bottom: 0.1rem;
-    border-bottom: 1px solid var(--card-line-color);
+    border-bottom: 1px solid var(--primary-color);
     font-family: var(--pico-font-family);
     --pico-font-size: 1.2857rem;
     --pico-font-weight: 400;
@@ -1366,7 +1366,7 @@ main:is(#class, #subclass) {
   flex: none;
   width: 0.6rem;
   height: 0.6rem;
-  border: 1px solid var(--card-line-color);
+  border: 1px solid var(--primary-color);
   border-radius: 50%;
 
   .half > & {
