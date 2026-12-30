@@ -202,6 +202,10 @@
     if (spell.rangeType) return label('SpellRange', spell.rangeType)
     return spell.range ? `${spell.range} ${spell.rangeUnits === 'miles' ? 'mi.' : 'ft.'}` : '—'
   }
+
+  // the cells with only a dash, left out where a row is two lines (sheet.css)
+  const noHit = ({ attack, saveAbility, dc }: Effect) => (attack === null || attack === undefined) && (!saveAbility || dc === undefined || dc === null)
+  const noEffect = ({ damage, extraDamage, healing }: Effect) => !damage && !extraDamage && !healing
 </script>
 
 <!-- an opened spell, the character's or a granted one: what the columns leave out, then its
@@ -409,10 +413,10 @@
                     {/if}
                   </div>
                 </td>
-                <td>{castingTime(spell)}</td>
-                <td>{range(spell)}</td>
-                <td>{@render hit(base)}</td>
-                <td>{@render effectCell(base)}</td>
+                <td class:none={!spell.activation?.unit}>{castingTime(spell)}</td>
+                <td class:none={!spell.rangeType && !spell.range}>{range(spell)}</td>
+                <td class:none={noHit(base)}>{@render hit(base)}</td>
+                <td class:none={noEffect(base)}>{@render effectCell(base)}</td>
                 <td class="narrow">
                   {#if castable(spell)}
                     <CastButton name={spell.name ?? ''} options={ownCastOptions(spell, slotData, path, ritualOnly(spell))}
@@ -488,10 +492,10 @@
                     {/if}
                   </div>
                 </td>
-                <td>{castingTime(spell)}</td>
-                <td>{range(spell)}</td>
-                <td>{@render hit(base)}</td>
-                <td>{@render effectCell(base)}</td>
+                <td class:none={!spell.activation?.unit}>{castingTime(spell)}</td>
+                <td class:none={!spell.rangeType && !spell.range}>{range(spell)}</td>
+                <td class:none={noHit(base)}>{@render hit(base)}</td>
+                <td class:none={noEffect(base)}>{@render effectCell(base)}</td>
                 <td class="cost">
                   {#if spell.charges && spell.sourcePath}
                     {@const left = (spell.sourceCharges ?? 0) - (spell.sourceChargesUsed ?? 0)}

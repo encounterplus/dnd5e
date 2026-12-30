@@ -198,8 +198,9 @@
                   <small class="mastery">{t('Item.Mastery')} <Reference entry={{ name: label('ItemMastery', action.mastery), reference: `/combat/${action.mastery}` }} /></small>
                 {/if}
               </td>
-              <td>{action.range ? `${action.range} ft.` : '—'}</td>
-              <td>
+              <!-- a cell with only a dash (none) is left out where a row is two lines (sheet.css) -->
+              <td class:none={!action.range}>{action.range ? `${action.range} ft.` : '—'}</td>
+              <td class:none={bonus === null && !action.savingThrow}>
                 {#if bonus !== null}
                   <RollLink formula={d20(bonus, penalty, dice)} label={action.name} type="attack" {dice} run={() => rollAttack(effect)}>{signed(bonus)}</RollLink>
                 {:else if action.savingThrow}
@@ -209,7 +210,7 @@
               </td>
               <!-- the damage (its type picked here when the action offers a choice: Breath Weapon's),
                    the healing, and Use for an action that heals the character (Second Wind) -->
-              <td>
+              <td class="effect" class:none={!damage && !healing && !other && !spends}>
                 {#if damage}
                   <span class="effect-roll">
                     <RollLink formula={damage} label={tf('Common.NameDamage', { name: action.name ?? '' })} type="damage">{damage}</RollLink>
