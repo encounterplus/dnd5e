@@ -50,6 +50,7 @@
       {/if}
       <EnumField {character} path={`${path}.dmgType`} label={t('Item.DamageType')} set="Damage" />
       <Field {character} path={`${path}.range`} label={t('Item.Range')} unit={t('Common.Feet')} placeholder={item.type === 'rangedWeapon' ? '80/320' : '5'} />
+      <EnumField {character} path={`${path}.weaponCategory`} label={t('Item.WeaponCategory')} set="Weapon" />
       <EnumField {character} path={`${path}.mastery`} label={t('Item.Mastery')} set="ItemMastery" />
       <Field {character} path={`${path}.attackBonus`} label={t('Item.AttackBonus')} type="number" />
       <Field {character} path={`${path}.damageBonus`} label={t('Item.DamageBonus')} type="number" />

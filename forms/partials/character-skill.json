@@ -2,29 +2,29 @@
   "sections": [
     {
       "type": "group",
-      "title": "Skill",
+      "title": "RuleType.Skill",
       "fields": [
         {
-          "title": "Other Bonus",
+          "title": "Character.OtherBonus",
           "type": "number",
           "attribute": "otherBonus"
         },
         {
-          "title": "Override Bonus",
+          "title": "Character.Override",
           "type": "number",
           "attribute": "bonus"
         },
         {
-          "title": "Proficiency Level",
+          "title": "Character.ProficiencyLevel",
           "type": "picker",
-          "placeholder": "None",
+          "placeholder": "Common.None",
           "attribute": "proficiency",
           "attributeType": "ProficiencyLevel"
         },
         {
-          "title": "Custom Ability",
+          "title": "Common.Ability",
           "type": "picker",
-          "placeholder": "Default",
+          "placeholder": "Common.Default",
           "attribute": "ability",
           "attributeType": "Ability"
         },

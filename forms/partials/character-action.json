@@ -4,7 +4,7 @@
       "type": "group",
       "fields": [
         {
-          "placeholder": "Name",
+          "placeholder": "Common.Name",
           "attribute": "name"
         },
         // the character level a species trait's or a feat's action needs (Draconic Flight: 5); a
@@ -18,11 +18,11 @@
       ]
     },
     {
-      "title": "Description",
+      "title": "Common.Description",
       "type": "group",
       "fields": [
         {
-          "title": "Description",
+          "title": "Common.Description",
           "type": "textArea",
           "attribute": "descr"
         }
@@ -32,7 +32,7 @@
       "type": "group",
       "fields": [
         {
-          "title": "Attack Type",
+          "title": "Action.AttackType",
           "type": "picker",
           "attribute": "attackType",
           "attributeType": "Attack"
@@ -44,12 +44,12 @@
       "type": "group",
       "fields": [
         {
-          "title": "Attack Bonus",
+          "title": "Item.AttackBonus",
           "attribute": "attack",
-          "placeholder": "Default"
+          "placeholder": "Common.Default"
         },
         {
-          "title": "Saving Throw DC",
+          "title": "Action.SavingThrowDC",
           "placeholder": "8 + @abilityModifier + @proficiency",
           "attribute": "savingThrow",
         },
@@ -61,12 +61,12 @@
           "attributeType": "Ability",
         },
         {
-          "title": "Damage",
+          "title": "Common.Damage",
           "attribute": "damage",
-          "placeholder": "Default"
+          "placeholder": "Common.Default"
         },
         {
-          "title": "Damage Type",
+          "title": "Item.DamageType",
           "type": "picker",
           "attribute": "damageType",
           "attributeType": "Damage"
@@ -110,20 +110,20 @@
           "attribute": "roll"
         },
         {
-          "title": "Ability",
+          "title": "Common.Ability",
           "type": "picker",
           "attribute": "ability",
           "attributeType": "Ability"
         },
         {
-          "title": "Proficiency",
+          "title": "Character.ProficiencyLevel",
           "type": "picker",
           "visibleIf": "{% if attackType == 'melee' or attackType == 'ranged' %}true{% endif %}",
           "attribute": "proficiency",
           "attributeType": "ProficiencyLevel"
         },
         {
-          "title": "Time",
+          "title": "Common.Time",
           "type": "form",
           "attribute": "activation",
           "text": "{% include 'activation.md' %}",
@@ -134,14 +134,14 @@
                 "type": "group",
                 "fields": [
                   {
-                    "title": "Time",
+                    "title": "Common.Time",
                     "type": "number",
                     "attribute": "time"
                   }
                 ]
               },
               {
-                "title": "Unit",
+                "title": "Common.Unit",
                 "type": "picker",
                 "attribute": "unit",
                 "attributeType": "ActivationUnit",
@@ -150,7 +150,7 @@
           }
         },
         {
-          "title": "Reach/Range",
+          "title": "Common.Range",
           "attribute": "range",
         },
       ]
@@ -292,10 +292,10 @@
     },
     {
       "type": "group",
-      "title": "Reference",
+      "title": "Common.Reference",
       "fields": [
         {
-          "title": "Reference",
+          "title": "Common.Reference",
           "type": "reference",
           "attribute": "reference",
         },

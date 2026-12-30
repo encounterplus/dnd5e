@@ -1,43 +1,43 @@
 {
-  "title": "Inventory",
+  "title": "Character.Inventory",
   "sections": [
     {
       "type": "group",
-      "title": "Currency: {% eval %} ({{data.currency.cp|default: 0}} / 100) + ({{data.currency.sp|default: 0}} / 10) + ({{data.currency.ep|default: 0}} / 2) + {{data.currency.gp|default: 0}} + ({{data.currency.pp|default: 0}} * 10) {% endeval %} gp",
+      "title": "{{'Character.Currency'|l}}: {% eval %} ({{data.currency.cp|default: 0}} / 100) + ({{data.currency.sp|default: 0}} / 10) + ({{data.currency.ep|default: 0}} / 2) + {{data.currency.gp|default: 0}} + ({{data.currency.pp|default: 0}} * 10) {% endeval %} {{'Common.Currency.gp'|l}}",
       "fields": [
         {
           "type": "hStack",
           "fields": [
             {
-              "title": "Copper",
+              "title": "Common.Coin.cp",
               "placeholder": "—",
               "type": "number",
               "alignment": "top",
               "attribute": "data.currency.cp",
             },
             {
-              "title": "Silver",
+              "title": "Common.Coin.sp",
               "placeholder": "—",
               "type": "number",
               "alignment": "top",
               "attribute": "data.currency.sp",
             },
             {
-              "title": "Electrum",
+              "title": "Common.Coin.ep",
               "placeholder": "—",
               "type": "number",
               "alignment": "top",
               "attribute": "data.currency.ep",
             },
             {
-              "title": "Gold",
+              "title": "Common.Coin.gp",
               "placeholder": "—",
               "type": "number",
               "alignment": "top",
               "attribute": "data.currency.gp",
             },
             {
-              "title": "Platinum",
+              "title": "Common.Coin.pp",
               "placeholder": "—",
               "type": "number",
               "alignment": "top",
@@ -49,7 +49,7 @@
       ]
     },
     {
-      "title": "Items",
+      "title": "Entity.Item.many",
       "type": "list",
       "attribute": "data.items",
       "attributeType": "Item",
@@ -93,7 +93,7 @@
         }
       },
       "form": {
-        "title": "Item",
+        "title": "Entity.Item",
         "partial": "character-item"
       }
     },

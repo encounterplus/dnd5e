@@ -1,14 +1,14 @@
 {
-  "title": "Character",
+  "title": "Entity.Character",
   // tabbed form
   "tabs": [
     // MAIN
     {
-      "title": "Main",
+      "title": "Character.Main",
       "icon": "person",
       "sections": [
         {
-          "title": "Species",
+          "title": "Entity.Species",
           "type": "group",
           "fields": [
             {
@@ -25,14 +25,14 @@
                 },
               },
               "form": {
-                "title": "Species",
+                "title": "Entity.Species",
                 "partial": "character-species"
               }
             }
           ]
         },
         {
-          "title": "Background",
+          "title": "Entity.Background",
           "type": "group",
           "fields": [
             {
@@ -41,7 +41,7 @@
               "attribute": "data.background",
               "attributeType": "Background",
               "form": {
-                "title": "Background",
+                "title": "Entity.Background",
                 "partial": "character-background"
               },
               "custom": {
@@ -53,12 +53,12 @@
           ]
         },
         {
-          "title": "Class",
+          "title": "Entity.Class",
           "type": "list",
           "attribute": "data.classes",
           "attributeType": "Class",
           "custom": {
-            "itemDetail": "{{level|ordinal|default: '1st'}} level",
+            "itemDetail": "{{'Common.Level'|l}} {{level|default: 1}}",
             // the copy keeps the class's hit die and spellcasting (schemas/character.json)
             "map": {
               "hd": "data.hd",
@@ -70,17 +70,17 @@
             },
           },
           "form": {
-            "title": "Class",
+            "title": "Entity.Class",
             "partial": "character-class"
           }
         },
         {
-          "title": "Feats",
+          "title": "Entity.Feat.many",
           "type": "list",
           "attribute": "data.feats",
           "attributeType": "Feat",
           "form": {
-            "title": "Feat",
+            "title": "Entity.Feat",
             "partial": "character-feat"
           },
           "custom": {
@@ -96,34 +96,51 @@
           },
         },
         {
-          "title": "Experience",
+          "title": "Common.XP",
           "type": "group",
           "fields": [
             {
-              "title": "Current XP",
+              "title": "Character.Current",
               "type": "number",
               "attribute": "data.xp.current"
             }
           ]
         },
         {
-          "title": "Hit Points",
+          "title": "Common.HitPoints",
           "type": "group",
           "fields": [
             {
-              "title": "Current HP",
+              "title": "Character.Current",
               "type": "number",
               "attribute": "data.hp.current"
             },
             {
-              "title": "Temporary HP",
+              "title": "Character.TemporaryHP",
               "type": "number",
               "attribute": "data.hp.temporary"
             },
             {
-              "title": "Maximum HP",
+              "title": "Character.Maximum",
               "type": "number",
               "attribute": "data.hp.maximum"
+            }
+          ]
+        },
+        // the play state the sheet ticks (schemas/character.json, PLAY STATE)
+        {
+          "title": "Character.DeathSaves",
+          "type": "group",
+          "fields": [
+            {
+              "title": "Character.Successes",
+              "type": "number",
+              "attribute": "data.deathSaves.successes"
+            },
+            {
+              "title": "Character.Failures",
+              "type": "number",
+              "attribute": "data.deathSaves.failures"
             }
           ]
         },
@@ -131,20 +148,42 @@
           "type": "group",
           "fields": [
             {
-              "title": "Armor Class",
-              "placeholder": "Default",
+              "title": "Character.HeroicInspiration",
+              "type": "toggle",
+              "attribute": "data.inspiration"
+            },
+            {
+              "title": "Character.Concentrating",
+              "type": "toggle",
+              "attribute": "data.concentrating"
+            },
+            // the spell it concentrates on
+            {
+              "title": "Entity.Spell",
+              "type": "text",
+              "attribute": "data.concentration",
+              "visibleIf": "{{data.concentrating}}"
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "fields": [
+            {
+              "title": "Common.ArmorClass",
+              "placeholder": "Common.Default",
               "type": "number",
               "attribute": "data.ac"
             },
             {
-              "title": "Initiative Bonus",
-              "placeholder": "Default",
+              "title": "Monster.InitiativeBonus",
+              "placeholder": "Common.Default",
               "type": "number",
               "attribute": "data.initiativeBonus"
             },
             {
-              "title": "Proficiency Bonus",
-              "placeholder": "Default",
+              "title": "Monster.ProficiencyBonus",
+              "placeholder": "Common.Default",
               "type": "number",
               "attribute": "data.proficiencyBonus"
             },
@@ -164,7 +203,7 @@
             },
             {
               "title": "Character.UnarmoredAC",
-              "placeholder": "Default",
+              "placeholder": "Common.Default",
               "type": "number",
               "attribute": "data.unarmoredAC"
             },
@@ -176,83 +215,198 @@
           ]
         },
         {
-          "title": "Actions",
+          "title": "Monster.Actions",
           "type": "list",
           "attribute": "data.actions",
           "form": {
-            "title": "Action",
+            "title": "Monster.Action",
             "partial": "character-action"
+          }
+        },
+        // the conditions types.json lists, which the combatant's status effects mirror (config.json),
+        // and Exhaustion's level; any other goes under Other Conditions
+        {
+          "title": "Character.Conditions",
+          "type": "group",
+          "fields": [
+            {
+              "title": "Character.Exhaustion",
+              "placeholder": "0",
+              "type": "number",
+              "attribute": "data.exhaustion"
+            },
+            {
+              "title": "Condition.Blinded",
+              "type": "toggle",
+              "attribute": "data.conditions.blinded"
+            },
+            {
+              "title": "Condition.Charmed",
+              "type": "toggle",
+              "attribute": "data.conditions.charmed"
+            },
+            {
+              "title": "Condition.Deafened",
+              "type": "toggle",
+              "attribute": "data.conditions.deafened"
+            },
+            {
+              "title": "Condition.Frightened",
+              "type": "toggle",
+              "attribute": "data.conditions.frightened"
+            },
+            {
+              "title": "Condition.Grappled",
+              "type": "toggle",
+              "attribute": "data.conditions.grappled"
+            },
+            {
+              "title": "Condition.Incapacitated",
+              "type": "toggle",
+              "attribute": "data.conditions.incapacitated"
+            },
+            {
+              "title": "Condition.Invisible",
+              "type": "toggle",
+              "attribute": "data.conditions.invisible"
+            },
+            {
+              "title": "Condition.Paralyzed",
+              "type": "toggle",
+              "attribute": "data.conditions.paralyzed"
+            },
+            {
+              "title": "Condition.Petrified",
+              "type": "toggle",
+              "attribute": "data.conditions.petrified"
+            },
+            {
+              "title": "Condition.Poisoned",
+              "type": "toggle",
+              "attribute": "data.conditions.poisoned"
+            },
+            {
+              "title": "Condition.Prone",
+              "type": "toggle",
+              "attribute": "data.conditions.prone"
+            },
+            {
+              "title": "Condition.Restrained",
+              "type": "toggle",
+              "attribute": "data.conditions.restrained"
+            },
+            {
+              "title": "Condition.Stunned",
+              "type": "toggle",
+              "attribute": "data.conditions.stunned"
+            },
+            {
+              "title": "Condition.Unconscious",
+              "type": "toggle",
+              "attribute": "data.conditions.unconscious"
+            }
+          ]
+        },
+        {
+          "title": "Character.OtherConditions",
+          "type": "list",
+          "attribute": "data.otherConditions",
+          "form": {
+            "title": "Common.Condition",
+            "sections": [
+              {
+                "type": "group",
+                "fields": [
+                  {
+                    "placeholder": "Common.Name",
+                    "attribute": "name"
+                  }
+                ]
+              },
+              {
+                "type": "group",
+                "title": "Common.Reference",
+                "fields": [
+                  {
+                    "title": "Common.Reference",
+                    "type": "reference",
+                    "attribute": "reference",
+                    "attributeType": "Rule"
+                  }
+                ]
+              }
+            ]
           }
         }
       ]
     },
     // ABILITIES, SKILLS
     {
-      "title": "Abilities, Skills",
+      "title": "Character.AbilitiesSkills",
       "icon": "flag.fill",
       "sections": [
         {
-          "title": "Abilities",
+          "title": "Character.Abilities",
           "type": "group",
           "fields": [
             {
-              "title": "STR",
+              "title": "Ability.STR",
               "type": "form",
               "attribute": "data.abilities.str",
               "form": {
-                "title": "STR",
+                "title": "Ability.STR",
                 "partial": "character-ability"
               }
             },
             {
-              "title": "DEX",
+              "title": "Ability.DEX",
               "type": "form",
               "attribute": "data.abilities.dex",
               "form": {
-                "title": "DEX",
+                "title": "Ability.DEX",
                 "partial": "character-ability"
               }
             },
             {
-              "title": "CON",
+              "title": "Ability.CON",
               "type": "form",
               "attribute": "data.abilities.con",
               "form": {
-                "title": "CON",
+                "title": "Ability.CON",
                 "partial": "character-ability"
               }
             },
             {
-              "title": "INT",
+              "title": "Ability.INT",
               "type": "form",
               "attribute": "data.abilities.int",
               "form": {
-                "title": "INT",
+                "title": "Ability.INT",
                 "partial": "character-ability"
               }
             },
             {
-              "title": "WIS",
+              "title": "Ability.WIS",
               "type": "form",
               "attribute": "data.abilities.wis",
               "form": {
-                "title": "WIS",
+                "title": "Ability.WIS",
                 "partial": "character-ability"
               }
             },
             {
-              "title": "CHA",
+              "title": "Ability.CHA",
               "type": "form",
               "attribute": "data.abilities.cha",
               "form": {
-                "title": "CHA",
+                "title": "Ability.CHA",
                 "partial": "character-ability"
               }
             }
           ]
         },
         {
-          "title": "Skills",
+          "title": "Character.Skills",
           "type": "group",
           "attribute": "data.skills",
           "attributeType": "Skill",
@@ -266,10 +420,10 @@
         },
         {
           "type": "group",
-          "title": "Senses",
+          "title": "Common.Senses",
           "fields": [
             {
-              "title": "Senses",
+              "title": "Common.Senses",
               "type": "form",
               "attribute": "data.senses",
               "text": "{% include \"senses.md\" data.senses %}",
@@ -278,17 +432,17 @@
               }
             },
             {
-              "title": "Passive Perception",
+              "title": "Sense.PassivePerception",
               "type": "number",
               "attribute": "data.passivePerception",
             },
             {
-              "title": "Passive Investigation",
+              "title": "Sense.PassiveInvestigation",
               "type": "number",
               "attribute": "data.passiveInvestigation",
             },
             {
-              "title": "Passive Insight",
+              "title": "Sense.PassiveInsight",
               "type": "number",
               "attribute": "data.passiveInsight",
             }
@@ -296,16 +450,16 @@
         },
         {
           "type": "group",
-          "title": "Proficiencies",
+          "title": "Class.Proficiencies",
           "fields": [
             {
-              "title": "Armor",
+              "title": "Class.Armor",
               "type": "multiPicker",
               "attribute": "data.armorProficiencies",
               "attributeType": "Armor"
             },
             {
-              "title": "Weapons",
+              "title": "Class.Weapons",
               "type": "multiPicker",
               "attribute": "data.weaponProficiencies",
               "attributeType": "Weapon"
@@ -317,13 +471,13 @@
               "attribute": "data.weaponProficienciesOther"
             },
             {
-              "title": "Tools",
+              "title": "Class.Tools",
               "type": "multiPicker",
               "attribute": "data.toolProficiencies",
               "attributeType": "Tool"
             },
             {
-              "title": "Languages",
+              "title": "Monster.Languages",
               "type": "multiPicker",
               "attribute": "data.languages",
               "attributeType": "Language"
@@ -377,15 +531,151 @@
     },
     // INVENTORY
     {
-      "title": "Inventory",
+      "title": "Character.Inventory",
       "partial": "character-items",
       "icon": "archivebox"
     },
     // SPELLS
     {
-      "title": "Spells",
+      "title": "Entity.Spell.many",
       "icon": "bolt",
       "partial": "character-spells"
+    },
+    // STORY: the sheet's Story tab; the notes are the entity's own, in the form's last tab
+    {
+      "title": "Character.Story",
+      "icon": "book",
+      "sections": [
+        {
+          "title": "Character.Details",
+          "type": "group",
+          "fields": [
+            {
+              "title": "Entity.Player",
+              "type": "text",
+              "attribute": "data.player"
+            },
+            {
+              "title": "Common.Alignment",
+              "type": "picker",
+              "attribute": "data.alignment",
+              "attributeType": "Alignment"
+            },
+            {
+              "title": "Character.Gender",
+              "type": "text",
+              "attribute": "data.appearance.gender"
+            },
+            {
+              "title": "Character.Age",
+              "type": "text",
+              "attribute": "data.appearance.age"
+            },
+            {
+              "title": "Character.Height",
+              "type": "text",
+              "attribute": "data.appearance.height"
+            },
+            {
+              "title": "Character.Weight",
+              "type": "text",
+              "attribute": "data.appearance.weight"
+            },
+            {
+              "title": "Character.Eyes",
+              "type": "text",
+              "attribute": "data.appearance.eyes"
+            },
+            {
+              "title": "Character.Skin",
+              "type": "text",
+              "attribute": "data.appearance.skin"
+            },
+            {
+              "title": "Character.Hair",
+              "type": "text",
+              "attribute": "data.appearance.hair"
+            }
+          ]
+        },
+        {
+          "title": "Character.Traits",
+          "type": "group",
+          "fields": [
+            {
+              "type": "textArea",
+              "attribute": "data.personality.traits",
+              "custom": { "lines": 3 }
+            }
+          ]
+        },
+        {
+          "title": "Character.Ideals",
+          "type": "group",
+          "fields": [
+            {
+              "type": "textArea",
+              "attribute": "data.personality.ideals",
+              "custom": { "lines": 3 }
+            }
+          ]
+        },
+        {
+          "title": "Character.Bonds",
+          "type": "group",
+          "fields": [
+            {
+              "type": "textArea",
+              "attribute": "data.personality.bonds",
+              "custom": { "lines": 3 }
+            }
+          ]
+        },
+        {
+          "title": "Character.Flaws",
+          "type": "group",
+          "fields": [
+            {
+              "type": "textArea",
+              "attribute": "data.personality.flaws",
+              "custom": { "lines": 3 }
+            }
+          ]
+        },
+        {
+          "title": "Character.Appearance",
+          "type": "group",
+          "fields": [
+            {
+              "type": "textArea",
+              "attribute": "data.appearance.text",
+              "custom": { "lines": 4 }
+            }
+          ]
+        },
+        {
+          "title": "Character.Backstory",
+          "type": "group",
+          "fields": [
+            {
+              "type": "textArea",
+              "attribute": "data.backstory",
+              "custom": { "lines": 6 }
+            }
+          ]
+        },
+        {
+          "title": "Character.Allies",
+          "type": "group",
+          "fields": [
+            {
+              "type": "textArea",
+              "attribute": "data.allies",
+              "custom": { "lines": 4 }
+            }
+          ]
+        }
+      ]
     }
   ]
 }

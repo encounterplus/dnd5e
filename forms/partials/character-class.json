@@ -4,13 +4,13 @@
       "type": "group",
       "fields": [
         {
-          "placeholder": "Name",
+          "placeholder": "Common.Name",
           "attribute": "name"
         }
       ]
     },
     {
-      "title": "Description",
+      "title": "Common.Description",
       "type": "group",
       "fields": [
         {
@@ -23,7 +23,7 @@
       "type": "group",
       "fields": [
         {
-          "title": "Level",
+          "title": "Common.Level",
           "type": "number",
           "attribute": "level",
         },
@@ -33,8 +33,15 @@
           "attribute": "hd",
           "attributeType": "HitDie"
         },
+        // the sheet's: spent on a Short Rest, back on a Long one
         {
-          "title": "Subclass",
+          "title": "Character.HitDiceSpent",
+          "placeholder": "0",
+          "type": "number",
+          "attribute": "hitDiceSpent"
+        },
+        {
+          "title": "Entity.Subclass",
           "type": "picker",
           "attribute": "subclass",
           "attributeType": "Subclass",
@@ -43,15 +50,15 @@
       ]
     },
     {
-      "title": "Features",
+      "title": "Class.Features",
       "type": "list",
       "attribute": "features",
       "custom": {
         "extendedType": "dnd5eClassFeaturePicker",
-        "itemDetail": "{{level|ordinal}} level{{subclass|prefix:' • '}}{% if optional %} • Optional{% endif %}",
+        "itemDetail": "{{'Common.Level'|l}} {{level}}{{subclass|prefix:' • '}}{% if optional %} • {{'Common.Optional'|l}}{% endif %}",
       },
       "form": {
-        "title": "Class Feature",
+        "title": "Class.Feature",
         "partial": "class-feature"
       }
     },
@@ -59,17 +66,17 @@
       "type": "group",
       "fields": [
         {
-          "title": "Cast Spells",
+          "title": "Class.CastSpells",
           "type": "toggle",
           "attribute": "castSpells",
         },
         {
-          "title": "Prepare Spells",
+          "title": "Class.PrepareSpells",
           "type": "toggle",
           "attribute": "prepareSpells",
         },
         {
-          "title": "Spellcasting Ability",
+          "title": "Trait.SpellcastingAbility",
           "type": "picker",
           "attribute": "spellcastingAbility",
           "attributeType": "Ability"
@@ -93,19 +100,19 @@
       "title": "Class.SpellcastingLevels",
       "attribute": "spellcastingLevels",
       "custom": {
-        "itemTitle": "{{array.counter|ordinal}} level",
+        "itemTitle": "{{'Common.Level'|l}} {{array.counter}}",
       },
       "form": {
-        "title": "Spellcasting {{array.counter|ordinal}} level",
+        "title": "{{'Character.Spellcasting'|l}}: {{'Common.Level'|l}} {{array.counter}}",
         "partial": "spellcasting-level"
       }
     },
     {
       "type": "group",
-      "title": "Reference",
+      "title": "Common.Reference",
       "fields": [
         {
-          "title": "Reference",
+          "title": "Common.Reference",
           "type": "reference",
           "attribute": "reference",
           "attributeType": "Class"

@@ -102,6 +102,14 @@
           "attribute": "data.properties",
           "attributeType": "ItemProperty"
         },
+        // the training it needs (a character's weaponProficiencies)
+        {
+          "title": "Item.WeaponCategory",
+          "type": "picker",
+          "attribute": "data.weaponCategory",
+          "attributeType": "Weapon",
+          "visibleIf": "data.type != 'ammunition'"
+        },
         {
           "title": "Item.Mastery",
           "type": "picker",

@@ -4,17 +4,17 @@
       "type": "group",
       "fields": [
         {
-          "placeholder": "Name",
+          "placeholder": "Common.Name",
           "attribute": "name"
         }
       ]
     },
     {
-      "title": "Description",
+      "title": "Common.Description",
       "type": "group",
       "fields": [
         {
-          "title": "Description",
+          "title": "Common.Description",
           "type": "textArea",
           "attribute": "descr"
         }
@@ -203,16 +203,16 @@
       "type": "group",
       "fields": [
         {
-          "title": "Source",
+          "title": "Common.Source",
           "attribute": "source",
         },
         {
-          "title": "Prepared",
+          "title": "Character.Prepared",
           "type": "toggle",
           "attribute": "prepared",
         },
         {
-          "title": "Always Prepared",
+          "title": "Character.AlwaysPrepared",
           "type": "toggle",
           "attribute": "alwaysPrepared",
         },
@@ -222,12 +222,12 @@
       "type": "group",
       "fields": [
         {
-          "title": "Count as Know Spell",
+          "title": "Spell.CountsAsKnown",
           "type": "toggle",
           "attribute": "countsAsKnownSpell",
         },
         {
-          "title": "Cast only as Ritual",
+          "title": "Spell.CastOnlyAsRitual",
           "type": "toggle",
           "attribute": "castOnlyAsRitual",
         },
@@ -321,10 +321,10 @@
     },
     {
       "type": "group",
-      "title": "Reference",
+      "title": "Common.Reference",
       "fields": [
         {
-          "title": "Reference",
+          "title": "Common.Reference",
           "type": "reference",
           "attribute": "reference",
           "attributeType": "Spell"

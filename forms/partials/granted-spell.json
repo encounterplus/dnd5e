@@ -125,13 +125,13 @@
         {
           "title": "Character.SpellSaveDC",
           "type": "number",
-          "placeholder": "Default",
+          "placeholder": "Common.Default",
           "attribute": "saveDC"
         },
         {
           "title": "Character.SpellAttack",
           "type": "number",
-          "placeholder": "Default",
+          "placeholder": "Common.Default",
           "attribute": "attackBonus"
         },
         {
@@ -213,10 +213,10 @@
     },
     {
       "type": "group",
-      "title": "Reference",
+      "title": "Common.Reference",
       "fields": [
         {
-          "title": "Reference",
+          "title": "Common.Reference",
           "type": "reference",
           "attribute": "reference",
           "attributeType": "Spell"

@@ -1,17 +1,17 @@
   {
-  "title": "Background",
+  "title": "Entity.Background",
   "sections": [
     {
       "type": "group",
       "fields": [
         {
-          "placeholder": "Name",
+          "placeholder": "Common.Name",
           "attribute": "name"
         }
       ]
     },
     {
-      "title": "Description",
+      "title": "Common.Description",
       "type": "group",
       "fields": [
         {
@@ -21,20 +21,20 @@
       ]
     },
     {
-      "title": "Entries",
+      "title": "Common.Entries",
       "type": "list",
       "attribute": "entries",
       "form": {
-        "title": "Entries",
+        "title": "Common.Entries",
         "partial": "generic-feature"
       }
     },
     {
       "type": "group",
-      "title": "Reference",
+      "title": "Common.Reference",
       "fields": [
         {
-          "title": "Reference",
+          "title": "Common.Reference",
           "type": "reference",
           "attribute": "reference",
           "attributeType": "Background"

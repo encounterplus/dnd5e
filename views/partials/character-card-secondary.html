@@ -11,3 +11,6 @@
 <p class="list"><strong>{{'Class.Armor'|l}}</strong> {% for armor in data.armorProficiencies %}<span>{{armor|map: 'Armor'}}</span>{% endfor %}</p>
 <p class="list"><strong>{{'Class.Weapons'|l}}</strong> {% for weapon in data.weaponProficiencies %}<span>{{weapon|map: 'Weapon'}}</span>{% endfor %}{% if data.weaponProficienciesOther %}<span>{{data.weaponProficienciesOther}}</span>{% endif %}</p>
 <p class="list"><strong>{{'Class.Tools'|l}}</strong> {% for tool in data.toolProficiencies %}<span>{{tool}}</span>{% endfor %}</p>
+{# the checks of the tools the character carries (the transform's toolChecks), as the sheet's Tools;
+   a group of tools has no ability, so no roll #}
+<p class="list"><strong>{{'Character.ToolChecks'|l}}</strong> {% for tool in toolChecks %}{% if tool.toolAbility %}<span>{{tool.name}} <a href="/roll/d20{{tool.bonus|default: 0|signed}}{{testPenalty}}{{testDice.check}}/{{tool.name|urlencode}}/check">{{tool.bonus|default: 0|signed}}{{testDice.check}}</a></span>{% endif %}{% endfor %}</p>

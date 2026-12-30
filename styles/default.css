@@ -1153,10 +1153,11 @@ main:is(#class, #subclass) {
     text-align: center;
   }
 
-  /* the boxes share the row evenly; a long label wraps to two lines rather than the row */
+  /* the boxes share the row evenly; a long label wraps to two lines rather than the row, and its
+     longest word stays inside */
   .box {
     flex: 1 1 4.2rem;
-    min-width: 0;
+    min-width: min-content;
     border: 1px solid var(--card-line-color);
     border-radius: 6px;
     background-color: var(--card-fill);

@@ -25,63 +25,63 @@
           "type": "hStack",
           "fields": [
             {
-              "title": "1st",
+              "title": "1",
               "placeholder": "—",
               "alignment": "top",
               "type": "number",
               "attribute": "spellSlots.1"
             },
             {
-              "title": "2nd",
+              "title": "2",
               "placeholder": "—",
               "alignment": "top",
               "type": "number",
               "attribute": "spellSlots.2"
             },
             {
-              "title": "3rd",
+              "title": "3",
               "placeholder": "—",
               "alignment": "top",
               "type": "number",
               "attribute": "spellSlots.3"
             },
             {
-              "title": "4th",
+              "title": "4",
               "placeholder": "—",
               "alignment": "top",
               "type": "number",
               "attribute": "spellSlots.4"
             },
             {
-              "title": "5th",
+              "title": "5",
               "placeholder": "—",
               "alignment": "top",
               "type": "number",
               "attribute": "spellSlots.5"
             },
             {
-              "title": "6th",
+              "title": "6",
               "placeholder": "—",
               "alignment": "top",
               "type": "number",
               "attribute": "spellSlots.6"
             },
             {
-              "title": "7th",
+              "title": "7",
               "placeholder": "—",
               "alignment": "top",
               "type": "number",
               "attribute": "spellSlots.7"
             },
             {
-              "title": "8th",
+              "title": "8",
               "placeholder": "—",
               "alignment": "top",
               "type": "number",
               "attribute": "spellSlots.8"
             },
             {
-              "title": "9th",
+              "title": "9",
               "placeholder": "—",
               "alignment": "top",
               "type": "number",

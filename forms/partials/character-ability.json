@@ -2,44 +2,44 @@
   "sections": [
     {
       "type": "group",
-      "title": "Ability Score",
+      "title": "RuleType.AbilityScore",
       "fields": [
         {
-          "title": "Base Value",
+          "title": "Character.BaseScore",
           "type": "number",
           "placeholder": "8",
           "attribute": "base"
         },
         {
-          "title": "Other Bonus",
+          "title": "Character.OtherBonus",
           "type": "number",
           "attribute": "otherBonus"
         },
         {
-          "title": "Override Value",
+          "title": "Character.Override",
           "type": "number",
           "attribute": "value"
         },
       ]
     },
     {
-      "title": "Saving Throw",
+      "title": "Character.SavingThrow",
       "type": "group",
       "fields": [
         {
-          "title": "Other Bonus",
+          "title": "Character.OtherBonus",
           "type": "number",
           "attribute": "savingThrow.otherBonus"
         },
         {
-          "title": "Override Bonus",
+          "title": "Character.Override",
           "type": "number",
           "attribute": "savingThrow.bonus"
         },
         {
-          "title": "Proficiency Level",
+          "title": "Character.ProficiencyLevel",
           "type": "picker",
-          "placeholder": "None",
+          "placeholder": "Common.None",
           "attribute": "savingThrow.proficiency",
           "attributeType": "ProficiencyLevel"
         },

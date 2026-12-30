@@ -1,72 +1,72 @@
 {
-  "title": "Spells",
+  "title": "Entity.Spell.many",
   "icon": "bolt",
   "sections": [
     {
       "type": "group",
-      "title": "Spell Slots",
+      "title": "Class.SpellSlots",
       "fields": [
         {
           "type": "hStack",
           "fields": [
             {
-              "title": "1st",
+              "title": "1",
               "placeholder": "—",
               "alignment": "top",
               "type": "number",
               "attribute": "data.spellSlots.1.available"
             },
             {
-              "title": "2nd",
+              "title": "2",
               "placeholder": "—",
               "alignment": "top",
               "type": "number",
               "attribute": "data.spellSlots.2.available"
             },
             {
-              "title": "3rd",
+              "title": "3",
               "placeholder": "—",
               "alignment": "top",
               "type": "number",
               "attribute": "data.spellSlots.3.available"
             },
             {
-              "title": "4th",
+              "title": "4",
               "placeholder": "—",
               "alignment": "top",
               "type": "number",
               "attribute": "data.spellSlots.4.available"
             },
             {
-              "title": "5th",
+              "title": "5",
               "placeholder": "—",
               "alignment": "top",
               "type": "number",
               "attribute": "data.spellSlots.5.available"
             },
             {
-              "title": "6th",
+              "title": "6",
               "placeholder": "—",
               "alignment": "top",
               "type": "number",
               "attribute": "data.spellSlots.6.available"
             },
             {
-              "title": "7th",
+              "title": "7",
               "placeholder": "—",
               "alignment": "top",
               "type": "number",
               "attribute": "data.spellSlots.7.available"
             },
             {
-              "title": "8th",
+              "title": "8",
               "placeholder": "—",
               "alignment": "top",
               "type": "number",
               "attribute": "data.spellSlots.8.available"
             },
             {
-              "title": "9th",
+              "title": "9",
               "placeholder": "—",
               "alignment": "top",
               "type": "number",
@@ -76,24 +76,104 @@
         },
       ]
     },
+    // spent: the sheet ticks them, a rest gives them back
     {
-      "title": "Pact Magic",
+      "type": "group",
+      "title": "Character.SlotsUsed",
+      "fields": [
+        {
+          "type": "hStack",
+          "fields": [
+            {
+              "title": "1",
+              "placeholder": "—",
+              "alignment": "top",
+              "type": "number",
+              "attribute": "data.spellSlots.1.used"
+            },
+            {
+              "title": "2",
+              "placeholder": "—",
+              "alignment": "top",
+              "type": "number",
+              "attribute": "data.spellSlots.2.used"
+            },
+            {
+              "title": "3",
+              "placeholder": "—",
+              "alignment": "top",
+              "type": "number",
+              "attribute": "data.spellSlots.3.used"
+            },
+            {
+              "title": "4",
+              "placeholder": "—",
+              "alignment": "top",
+              "type": "number",
+              "attribute": "data.spellSlots.4.used"
+            },
+            {
+              "title": "5",
+              "placeholder": "—",
+              "alignment": "top",
+              "type": "number",
+              "attribute": "data.spellSlots.5.used"
+            },
+            {
+              "title": "6",
+              "placeholder": "—",
+              "alignment": "top",
+              "type": "number",
+              "attribute": "data.spellSlots.6.used"
+            },
+            {
+              "title": "7",
+              "placeholder": "—",
+              "alignment": "top",
+              "type": "number",
+              "attribute": "data.spellSlots.7.used"
+            },
+            {
+              "title": "8",
+              "placeholder": "—",
+              "alignment": "top",
+              "type": "number",
+              "attribute": "data.spellSlots.8.used"
+            },
+            {
+              "title": "9",
+              "placeholder": "—",
+              "alignment": "top",
+              "type": "number",
+              "attribute": "data.spellSlots.9.used"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Character.PactMagic",
       "type": "group",
       "fields": [
         {
-          "title": "Spell Slots",
+          "title": "Class.SpellSlots",
           "type": "number",
           "attribute": "data.pactMagic.available"
         },
         {
-          "title": "Spell Level",
+          "title": "Character.SlotsUsed",
+          "type": "number",
+          "attribute": "data.pactMagic.used"
+        },
+        {
+          "title": "Character.PactLevel",
           "type": "number",
           "attribute": "data.pactMagic.level"
         }
       ]
     },
     {
-      "title": "Spells",
+      "title": "Entity.Spell.many",
       "type": "list",
       "attribute": "data.spells",
       "attributeType": "Spell",
@@ -129,7 +209,7 @@
         "itemDetail": "{% if level > 0 %}{{'Common.Level'|l}} {{level}} {{school|map: 'SpellSchool'}}{% else %}{{school|map: 'SpellSchool'}} {{'SpellLevel.Cantrip'|l}}{% endif %}"
       },
       "form": {
-        "title": "Spell",
+        "title": "Entity.Spell",
         "partial": "character-spell"
       }
     },

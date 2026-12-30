@@ -1,21 +1,21 @@
 {
-  "title": "Item",
+  "title": "Entity.Item",
   "sections": [
     {
       "type": "group",
       "fields": [
         {
-          "placeholder": "Name",
+          "placeholder": "Common.Name",
           "attribute": "name"
         }
       ]
     },
     {
-      "title": "Description",
+      "title": "Common.Description",
       "type": "group",
       "fields": [
         {
-          "title": "Description",
+          "title": "Common.Description",
           "type": "textArea",
           "attribute": "descr"
         }
@@ -107,6 +107,14 @@
           "type": "multiPicker",
           "attribute": "properties",
           "attributeType": "ItemProperty"
+        },
+        // the training it needs (a character's weaponProficiencies)
+        {
+          "title": "Item.WeaponCategory",
+          "type": "picker",
+          "attribute": "weaponCategory",
+          "attributeType": "Weapon",
+          "visibleIf": "type != 'ammunition'"
         },
         {
           "title": "Item.Mastery",
@@ -242,7 +250,7 @@
       "type": "group",
       "fields": [
         {
-          "title": "Quantity",
+          "title": "Common.Quantity",
           "placeholder": "1",
           "type": "number",
           "attribute": "quantity",
@@ -270,12 +278,12 @@
       "type": "group",
       "fields": [
         {
-          "title": "Equipped",
+          "title": "Character.Equipped",
           "type": "toggle",
           "attribute": "equipped",
         },
         {
-          "title": "Attuned",
+          "title": "Character.AttunedLabel",
           "type": "toggle",
           "attribute": "attuned",
         },
@@ -292,7 +300,7 @@
       ]
     },
     {
-      "title": "Items",
+      "title": "Entity.Item.many",
       "type": "list",
       "attribute": "data.items",
       "attributeType": "Item",
@@ -392,10 +400,10 @@
     },
     {
       "type": "group",
-      "title": "Reference",
+      "title": "Common.Reference",
       "fields": [
         {
-          "title": "Reference",
+          "title": "Common.Reference",
           "type": "reference",
           "attribute": "reference",
           "attributeType": "Item"

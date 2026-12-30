@@ -77,7 +77,11 @@
       // tools ability checks
       "testDice.save": "{% for dice in data.savingThrowDice %}{% include 'test-dice.md' %}{% endfor %}",
       "testDice.check": "{% for dice in data.abilityCheckDice %}{% include 'test-dice.md' %}{% endfor %}",
-      "testDice.attack": "{% for dice in data.attackDice %}{% include 'test-dice.md' %}{% endfor %}"
+      "testDice.attack": "{% for dice in data.attackDice %}{% include 'test-dice.md' %}{% endfor %}",
+      // what Exhaustion takes, for the GM card (the sheet works it out itself, lib/rules.ts): from
+      // every D20 Test, "-4" or empty, and from the Speed, in feet; none under the 2014 rules
+      "testPenalty": "{% if data.exhaustion > 0 and attributes.ruleset != '5e' %}{% eval %}0 - 2 * {{data.exhaustion}}{% endeval %}{% endif %}",
+      "speedPenalty": "#{% if data.exhaustion > 0 and attributes.ruleset != '5e' %}5 * {{data.exhaustion}}{% else %}0{% endif %}"
     },
     {
       // a class without a level is at its first: everything below reads its level from here
@@ -600,6 +604,11 @@
         "attribute": "data.items",
         "transform": "items"
       },
+    },
+    {
+      // the walking Speed for the GM card, as the sheet's (lib/rules.ts walkingSpeed): the species',
+      // less Exhaustion's and 10 ft. in heavy armor whose Strength requirement isn't met
+      "walkingSpeed": "#max(0, {{data.species.speed.walk|default: 30}} - {{speedPenalty|default: 0}}{% if activeArmor.type == 'heavyArmor' and activeArmor.str > data.abilities.str.value %} - 10{% endif %})"
     },
     // ARMOR
     {

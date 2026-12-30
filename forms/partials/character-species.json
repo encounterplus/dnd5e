@@ -4,13 +4,13 @@
       "type": "group",
       "fields": [
         {
-          "placeholder": "Name",
+          "placeholder": "Common.Name",
           "attribute": "name"
         }
       ]
     },
     {
-      "title": "Description",
+      "title": "Common.Description",
       "type": "group",
       "fields": [
         {
@@ -46,20 +46,20 @@
       ]
     },
     {
-      "title": "Traits",
+      "title": "Species.Traits",
       "type": "list",
       "attribute": "traits",
       "form": {
-        "title": "Trait",
+        "title": "Species.Trait",
         "partial": "species-trait"
       }
     },
     {
       "type": "group",
-      "title": "Reference",
+      "title": "Common.Reference",
       "fields": [
         {
-          "title": "Reference",
+          "title": "Common.Reference",
           "type": "reference",
           "attribute": "reference",
           "attributeType": "Species"

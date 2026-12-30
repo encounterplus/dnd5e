@@ -19,6 +19,8 @@
       <h1 class="title">{{name}}</h1>
       <p class="subtitle">{% if data.species.name %}{% include "reference-link.html" data.species %} {% endif %}{% for class in data.classes %}{% include "reference-link.html" class %} {{class.level|default: 1}}{{class.subclass|brackets|prefix: ' '}}{% if not forloop.last %} / {% endif %}{% endfor %}</p>
       {% if data.background.name %}<p class="background">{{'Entity.Background'|l}}: {% include "reference-link.html" data.background %}</p>{% endif %}
+      {% if data.player %}<p class="background">{{'Entity.Player'|l}}: {{data.player}}</p>{% endif %}
+      {% if data.alignment %}<p class="background">{{'Common.Alignment'|l}}: {{data.alignment|map: 'Alignment'}}</p>{% endif %}
     </hgroup>
     <div class="level">
       <span class="value">{{data.level|default: 1}}</span>
@@ -48,29 +50,47 @@
       <span class="label">{{'Class.HitDice'|l}}</span>
       <span class="value">{{class.level|default: 1}}d{{class.hd}}</span>
       {% if data.classes.count > 1 %}<span class="detail">{{class.name}}</span>{% endif %}
+      {% if class.hitDiceSpent %}<span class="detail">{{class.hitDiceSpent}} {{'Character.Used'|l}}</span>{% endif %}
     </div>
     {% endif %}{% endfor %}
     <div class="box">
       <span class="label">{{'Common.Initiative'|l}}</span>
-      <a class="value" href="/roll/d20{{data.initiativeBonus|default: 0|signed}}{{testDice.check}}/{{'Common.Initiative'|l}}">{{data.initiativeBonus|default: 0|signed}}{{testDice.check}}</a>
+      <a class="value" href="/roll/d20{{data.initiativeBonus|default: 0|signed}}{{testPenalty}}{{testDice.check}}/{{'Common.Initiative'|l}}">{{data.initiativeBonus|default: 0|signed}}{{testDice.check}}</a>
     </div>
     <div class="box">
       <span class="label">{{'Common.Speed'|l}}</span>
-      <span class="value">{{data.species.speed.walk|default: 30|units: 'ft'}}</span>
+      <span class="value">{{walkingSpeed|units: 'ft'}}</span>
+      {% if data.species.speed.fly %}<span class="detail">{{'Movement.Fly'|l}} {{data.species.speed.fly|units: 'ft'}}{% if data.species.speed.hover %} ({{'Movement.Hover'|l|lowercase}}){% endif %}</span>{% endif %}
+      {% if data.species.speed.swim %}<span class="detail">{{'Movement.Swim'|l}} {{data.species.speed.swim|units: 'ft'}}</span>{% endif %}
+      {% if data.species.speed.climb %}<span class="detail">{{'Movement.Climb'|l}} {{data.species.speed.climb|units: 'ft'}}</span>{% endif %}
+      {% if data.species.speed.burrow %}<span class="detail">{{'Movement.Burrow'|l}} {{data.species.speed.burrow|units: 'ft'}}</span>{% endif %}
+      {% if data.species.speed.other %}<span class="detail">{{data.species.speed.other}}</span>{% endif %}
     </div>
     <div class="box">
       <span class="label">{{'Common.Size'|l}}</span>
-      <span class="value">{{data.species.size|default: 'M'}}</span>
+      <span class="value" title="{{data.species.size|default: 'M'|map: 'Size'}}">{{data.species.size|default: 'M'}}</span>
     </div>
     <div class="box">
       <span class="label">{{'Monster.ProficiencyBonus'|l}}</span>
-      <a class="value" href="/roll/{{data.proficiencyBonus|default: 2|signed}}/Proficiency">{{data.proficiencyBonus|default: 2|signed}}</a>
+      <a class="value" href="/roll/{{data.proficiencyBonus|default: 2|signed}}/{{'Character.ProficiencyBonus'|l}}">{{data.proficiencyBonus|default: 2|signed}}</a>
     </div>
     <div class="box">
       <span class="label">{{'Sense.PassivePerception'|l}}</span>
       <span class="value">{{data.passivePerception}}</span>
     </div>
   </div>
+
+  {# the state in play, only what there is: Heroic Inspiration, conditions with Exhaustion's level (its
+     speed and penalty are in the numbers above and the rolls), death saves. Concentration is under
+     Spellcasting. A .list line shows only with a <span> in it (default.css) #}
+  {% set conditions %}{% for key, on in data.conditions %}{% if on %}<span>{{key|map: 'Condition'}}</span>{% endif %}{% endfor %}{% for condition in data.otherConditions %}<span>{% include "reference-link.html" condition %}</span>{% endfor %}{% if data.exhaustion > 0 %}<span>{{'Character.Exhaustion'|l}} {{data.exhaustion}}</span>{% endif %}{% endset %}
+  {% if data.inspiration or conditions or data.deathSaves.successes or data.deathSaves.failures %}
+  <div class="details">
+    {% if data.inspiration %}<p><strong>{{'Character.HeroicInspiration'|l}}</strong></p>{% endif %}
+    {% if conditions %}<p class="list"><strong>{{'Character.Conditions'|l}}</strong> {{conditions}}</p>{% endif %}
+    {% if data.deathSaves.successes or data.deathSaves.failures %}<p class="list"><strong>{{'Character.DeathSaves'|l}}</strong> <span>{{'Character.Successes'|l}} {{data.deathSaves.successes|default: 0}}</span><span>{{'Character.Failures'|l}} {{data.deathSaves.failures|default: 0}}</span></p>{% endif %}
+  </div>
+  {% endif %}
 
   {# the six abilities, as the sheet's boxes: modifier, score, saving throw and the ability's
      skills, each with its proficiency mark #}
@@ -114,17 +134,17 @@
   {% if spellCasters or slotsLine or data.spellbook or grantedSpells or data.concentrating %}
   <h3 class="stats-section">{{'Character.Spellcasting'|l}}</h3>
   {% for caster in spellCasters %}
-  <p class="list"><strong>{{caster.name}}</strong> {{'Character.SpellAttack'|l}} <a href="/roll/d20{{caster.spellAttack|default: 0|signed}}{{testDice.attack}}/{{'Character.SpellAttack'|l}}">{{caster.spellAttack|default: 0|signed}}{{testDice.attack}}</a>, {{'Character.SpellSaveDC'|l}} {{caster.spellDC}}{{caster.spellcastingAbility|map: 'Ability'|brackets|prefix: ' '}}</p>
+  <p class="list"><strong>{{caster.name}}</strong> <span>{{'Character.SpellAttack'|l}} <a href="/roll/d20{{caster.spellAttack|default: 0|signed}}{{testPenalty}}{{testDice.attack}}/{{'Character.SpellAttack'|l}}">{{caster.spellAttack|default: 0|signed}}{{testDice.attack}}</a>, {{'Character.SpellSaveDC'|l}} {{caster.spellDC}}{{caster.spellcastingAbility|map: 'Ability'|brackets|prefix: ' '}}</span></p>
   {% endfor %}
   {% if slotsLine %}<p class="list"><strong>{{'Class.SpellSlots'|l}}</strong> {{slotsLine}}</p>{% endif %}
-  {% if data.concentrating %}<p class="list"><strong>{{'ActiveEffect.Concentration'|l}}</strong> {% if data.concentration %}{{data.concentration}}{% else %}{{'Character.Concentrating'|l}}{% endif %}</p>{% endif %}
+  {% if data.concentrating %}<p class="list"><strong>{{'ActiveEffect.Concentration'|l}}</strong> <span>{% if data.concentration %}{{data.concentration}}{% else %}{{'Character.Concentrating'|l}}{% endif %}</span></p>{% endif %}
   {% for group in data.spellbook %}
   <p class="list"><strong>{% if group.level == 0 %}{{'Character.Cantrips'|l}}{% else %}{{group.level|map: 'SpellLevel'}}{% endif %}</strong>
-    {% for spell in group.spells %}<span>{% include "reference-link.html" spell %}{% if spell.prepared or spell.alwaysPrepared %}<sup title="{{'Character.Prepared'|l}}">P</sup>{% endif %}{% if spell.limitedUse.maxUses %} ({{spell.limitedUse.maxUses}}/{{spell.limitedUse.resetOn|map: 'limitedUseResetType'}}){% endif %}</span>{% endfor %}</p>
+    {% for spell in group.spells %}<span>{% include "reference-link.html" spell %}{% if spell.prepared or spell.alwaysPrepared %}<sup title="{{'Character.Prepared'|l}}">P</sup>{% endif %}{% if spell.limitedUse.maxUses %} ({{spell.limitedUse.maxUses}}{{spell.limitedUse.resetOn|map: 'limitedUseResetType'|prefix: '/'}}){% endif %}</span>{% endfor %}</p>
   {% endfor %}
   {% for spell in grantedSpells %}
   {# as an action's line: the DC only for a save, the attack only for a spell attack, then what casting costs #}
-  <p class="list"><strong>{{spell.source}}</strong> <span>{% include "reference-link.html" spell %}{% if spell.saveAbility or spell.attackType or spell.charges or spell.limitedUse.maxUses %} ({% if spell.saveAbility %}{{'Character.SaveDC'|l}} {{spell.saveDC}}{% endif %}{% if spell.attackType %}{% if spell.saveAbility %}, {% endif %}{{'Character.SpellAttack'|l}} {{spell.attackBonus|signed}}{% endif %}{% if spell.charges or spell.limitedUse.maxUses %}{% if spell.saveAbility or spell.attackType %}, {% endif %}{% if spell.charges %}{{spell.charges}} {% if spell.charges == 1 %}{{'Character.Charge'|l}}{% else %}{{'Character.ChargesLower'|l}}{% endif %}{% else %}{{spell.limitedUse.maxUses}}/{{spell.limitedUse.resetOn|map: 'limitedUseResetType'}}{% endif %}{% endif %}){% endif %}</span></p>
+  <p class="list"><strong>{{spell.source}}</strong> <span>{% include "reference-link.html" spell %}{% if spell.saveAbility or spell.attackType or spell.charges or spell.limitedUse.maxUses %} ({% if spell.saveAbility %}{{'Character.SaveDC'|l}} {{spell.saveDC}}{% endif %}{% if spell.attackType %}{% if spell.saveAbility %}, {% endif %}{{'Character.SpellAttack'|l}} {{spell.attackBonus|signed}}{% endif %}{% if spell.charges or spell.limitedUse.maxUses %}{% if spell.saveAbility or spell.attackType %}, {% endif %}{% if spell.charges %}{{spell.charges}} {% if spell.charges == 1 %}{{'Character.Charge'|l}}{% else %}{{'Character.ChargesLower'|l}}{% endif %}{% else %}{{spell.limitedUse.maxUses}}{{spell.limitedUse.resetOn|map: 'limitedUseResetType'|prefix: '/'}}{% endif %}{% endif %}){% endif %}</span></p>
   {% endfor %}
   {% endif %}
 
@@ -148,7 +168,7 @@
   <h3 class="stats-section">{{'Character.Equipment'|l}}</h3>
   <p class="list">{% for item in data.items.standard %}{% if item.equipped %}<span>{% if item.quantity > 1 %}{{item.quantity}} {% endif %}{% include "reference-link.html" item %}{% if item.attuned %} ({{'Character.Attuned'|l}}){% endif %}</span>{% endif %}{% endfor %}</p>
   {% if data.currency.total %}
-  <p><strong>{{'Character.Currency'|l}}</strong> {% if data.currency.pp %}{{data.currency.pp}} pp {% endif %}{% if data.currency.gp %}{{data.currency.gp}} gp {% endif %}{% if data.currency.ep %}{{data.currency.ep}} ep {% endif %}{% if data.currency.sp %}{{data.currency.sp}} sp {% endif %}{% if data.currency.cp %}{{data.currency.cp}} cp{% endif %}</p>
+  <p><strong>{{'Character.Currency'|l}}</strong> {% if data.currency.pp %}{{data.currency.pp}} {{'Common.Currency.pp'|l}} {% endif %}{% if data.currency.gp %}{{data.currency.gp}} {{'Common.Currency.gp'|l}} {% endif %}{% if data.currency.ep %}{{data.currency.ep}} {{'Common.Currency.ep'|l}} {% endif %}{% if data.currency.sp %}{{data.currency.sp}} {{'Common.Currency.sp'|l}} {% endif %}{% if data.currency.cp %}{{data.currency.cp}} {{'Common.Currency.cp'|l}}{% endif %}</p>
   {% endif %}
   {% endif %}
 </section>
