@@ -2448,15 +2448,16 @@
 }
 
 /* beside the side column a tablet's spells are short of room: their columns closer together */
-@media (min-width: 768px) and (max-width: 959.98px) {
+@media (min-width: 834px) and (max-width: 959.98px) {
   #character.sheet .sheet-main table.spells :is(th, td):not(.check) {
-    padding-inline: 0.25rem;
+    padding-inline: 0.15rem;
   }
 }
 
-/* "120 ft." and "DC 16 DEX" stay on one line (the cells after the name) where the table fits so */
-@media (min-width: 820px) {
-  #character.sheet .sheet-main table:is(.actions, .spells) tr:not(.detail) td:not(:first-child, .name) {
+/* "120 ft." and "DC 16 DEX" stay on one line (the cells after the name) where the table fits so;
+   a spell's damage type may go under its roll, as other languages' words are longer */
+@media (min-width: 834px) {
+  #character.sheet .sheet-main table:is(.actions, .spells) tr:not(.detail) td:not(:first-child, .name, .spell-effect) {
     white-space: nowrap;
   }
 }
@@ -2477,10 +2478,10 @@
   }
 }
 
-/* below 600px the spells and the actions have no room for their columns: a row is two lines, the name
-   with Cast and the entry's buttons, then the rest one after another. The headings go, and the cells
-   that have only a dash */
-@media (max-width: 599.98px) {
+/* below 600px, and on the narrowest tablets beside the side column, the spells and the actions have no
+   room for their columns: a row is two lines, the name with Cast and the entry's buttons, then the
+   rest one after another. The headings go, and the cells that have only a dash */
+@media (max-width: 599.98px), (min-width: 768px) and (max-width: 833.98px) {
   #character.sheet .sheet-main table:is(.spells, .actions) {
     &,
     tbody,

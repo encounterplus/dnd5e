@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { CharacterSnapshot } from '../lib/character'
-  import { label, t } from '../lib/labels'
+  import { inFeet, label, t } from '../lib/labels'
   import { passives, senses as senseKeys } from '../lib/rules'
   import BoxHeader from '../lib/BoxHeader.svelte'
   import BreakdownLabel from '../lib/BreakdownLabel.svelte'
@@ -9,7 +9,7 @@
 
   const view = $derived(snapshot.view.data)
 
-  const senses = $derived(senseKeys.filter((key) => view.senses?.[key]).map((key) => `${label('Sense', key)} ${view.senses[key]} ft.`))
+  const senses = $derived(senseKeys.filter((key) => view.senses?.[key]).map((key) => `${label('Sense', key)} ${inFeet(view.senses[key])}`))
 </script>
 
 <section class="box framed senses">

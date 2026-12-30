@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { CharacterSnapshot } from '../lib/character'
-  import { label, t, tf } from '../lib/labels'
+  import { inFeet, label, t, tf } from '../lib/labels'
   import { abilities, d20, signed, testDice, testPenalty, walkingSpeed } from '../lib/rules'
   import BreakdownLabel from '../lib/BreakdownLabel.svelte'
   import RollLink from '../lib/RollLink.svelte'
@@ -22,7 +22,7 @@
   // armor or a shield the character has no training with
   const untrained = $derived(!!trained.length && ((!!armor && !!armorKind(armor.type) && !trained.includes(armorKind(armor.type)!)) || (!!shield && !trained.includes('shield'))))
   // the other speeds, small under the walking one
-  const otherSpeeds = $derived((['fly', 'swim', 'climb', 'burrow'] as const).filter((key) => species?.speed?.[key]).map((key) => `${label('Movement', key)} ${species.speed[key]} ft.`))
+  const otherSpeeds = $derived((['fly', 'swim', 'climb', 'burrow'] as const).filter((key) => species?.speed?.[key]).map((key) => `${label('Movement', key)} ${inFeet(species.speed[key])}`))
 
   /** The training an armor type needs (types.json Armor): light, medium or heavy; none known for plain `armor`. */
   function armorKind(type: string) {
@@ -59,7 +59,7 @@
     <!-- the walking speed, less Exhaustion's and too heavy armor's; the other speeds under it -->
     <div class="stat box speed" class:reduced={exhausted || tooHeavy}>
       <BreakdownLabel class="label" of={{ kind: 'speed' }}>{t('Common.Speed')}</BreakdownLabel>
-      <span class="value">{speed} <small>ft.</small></span>
+      <span class="value">{speed} <small>{t('Common.Feet')}</small></span>
       {#if exhausted || tooHeavy}
         <small class="stat-note">{[exhausted ? tf('Character.ExhaustionSpeed', { speed: exhausted }) : '', tooHeavy ? t('Character.HeavyArmorSpeed') : ''].filter(Boolean).join(' · ')}</small>
       {/if}

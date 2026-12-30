@@ -36,7 +36,7 @@
     {/if}
     <EnumField {character} path={`${path}.rangeType`} label={t('Common.Range')} set="SpellRange" />
     {#if !spell.rangeType}
-      <Field {character} path={`${path}.range`} label={t('Common.Range')} unit={spell.rangeUnits === 'miles' ? 'mi.' : 'ft.'} type="number" min={0} step="any" />
+      <Field {character} path={`${path}.range`} label={t('Common.Range')} unit={t(spell.rangeUnits === 'miles' ? 'Common.Miles' : 'Common.Feet')} type="number" min={0} step="any" />
     {/if}
     <EnumField {character} path={`${path}.durationType`} label={t('Spell.Duration')} set="SpellDuration" />
     {#if timed}
@@ -45,7 +45,7 @@
     {/if}
     <EnumField {character} path={`${path}.areaEffectShape`} label={t('Spell.AreaEffect')} set="AreaEffectShape" />
     {#if spell.areaEffectShape}
-      <Field {character} path={`${path}.areaEffectSize`} label={t('AreaEffect.Size')} unit="ft." type="number" min={0} step="any" />
+      <Field {character} path={`${path}.areaEffectSize`} label={t('AreaEffect.Size')} unit={t('Common.Feet')} type="number" min={0} step="any" />
     {/if}
     <EnumSet {character} path={`${path}.components`} label={t('Spell.Components')} set="SpellComponent" />
     {#if spell.components?.includes('M')}

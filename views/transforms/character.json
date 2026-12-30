@@ -80,6 +80,13 @@
       "testDice.attack": "{% for dice in data.attackDice %}{% include 'test-dice.md' %}{% endfor %}"
     },
     {
+      // a class without a level is at its first: everything below reads its level from here
+      "data.classes": {
+        "attribute": "data.classes",
+        "map": { "level": "#{{self.level|default: 1}}" }
+      }
+    },
+    {
       // total level as sum from all classes
       "data.level": {
         "attribute": "data.classes.level",

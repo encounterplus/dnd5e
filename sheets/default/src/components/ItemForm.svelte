@@ -26,8 +26,8 @@
       <Field {character} path={`${path}.typeDetail`} label={t('Common.TypeDetail')} />
     {/if}
     <EnumField {character} path={`${path}.rarity`} label={t('Item.Rarity')} set="ItemRarity" />
-    <Field {character} path={`${path}.weight`} label={t('Common.Weight')} unit="lb." type="number" min={0} step="any" />
-    <Field {character} path={`${path}.value`} label={t('Item.Value')} unit="gp" type="number" min={0} step="any" />
+    <Field {character} path={`${path}.weight`} label={t('Common.Weight')} unit={t('Common.Pounds')} type="number" min={0} step="any" />
+    <Field {character} path={`${path}.value`} label={t('Item.Value')} unit={t('Common.Currency.gp')} type="number" min={0} step="any" />
     <Field {character} path={`${path}.descr`} label={t('Common.Description')} type="markdown" />
   </div>
 
@@ -49,7 +49,7 @@
         <Field {character} path={`${path}.dmg2`} label={t('Item.DamageVersatile')} placeholder="1d10" />
       {/if}
       <EnumField {character} path={`${path}.dmgType`} label={t('Item.DamageType')} set="Damage" />
-      <Field {character} path={`${path}.range`} label={t('Item.Range')} unit="ft." placeholder={item.type === 'rangedWeapon' ? '80/320' : '5'} />
+      <Field {character} path={`${path}.range`} label={t('Item.Range')} unit={t('Common.Feet')} placeholder={item.type === 'rangedWeapon' ? '80/320' : '5'} />
       <EnumField {character} path={`${path}.mastery`} label={t('Item.Mastery')} set="ItemMastery" />
       <Field {character} path={`${path}.attackBonus`} label={t('Item.AttackBonus')} type="number" />
       <Field {character} path={`${path}.damageBonus`} label={t('Item.DamageBonus')} type="number" />
@@ -86,7 +86,7 @@
     {/if}
     <Field {character} path={`${path}.container`} label={t('Item.Container')} type="switch" />
     {#if item.container}
-      <Field {character} path={`${path}.capacity`} label={t('Item.ContainerCapacity')} unit="lb." type="number" min={0} placeholder={t('Common.Unlimited')} />
+      <Field {character} path={`${path}.capacity`} label={t('Item.ContainerCapacity')} unit={t('Common.Pounds')} type="number" min={0} placeholder={t('Common.Unlimited')} />
       <Field {character} path={`${path}.ignoreWeight`} label={t('Item.IgnoreWeight')} type="switch" />
     {/if}
   </div>

@@ -4,7 +4,7 @@
 
 import type { CharacterData } from '../../../../cache/schemas/character'
 import type { Character } from './character'
-import { ordinal, t, tf } from './labels'
+import { levelValues, ordinal, t, tf } from './labels'
 import { atLevel, itemChargesLeft, itemQuantity, rollFormula, startConcentration } from './rules'
 import { change } from './change'
 import { consumesItem, showCast, useUpItem, type Effect } from './rolls'
@@ -30,7 +30,7 @@ function slotOptions(level: number, data: CharacterData): CastOption[] {
     const left = available - (slots?.used ?? 0)
     options.push({
       id: `slot${slot}`, level: slot, disabled: left <= 0,
-      label: tf('Character.CastSlot', { level: ordinal(slot), left: Math.max(left, 0) }),
+      label: tf('Character.CastSlot', { ...levelValues(slot), left: Math.max(left, 0) }),
       spend: (character) => character.increment(`data.spellSlots.${slot}.used`, 1)
     })
   }
@@ -40,7 +40,7 @@ function slotOptions(level: number, data: CharacterData): CastOption[] {
     const left = pact.available - (pact.used ?? 0)
     options.push({
       id: 'pact', level: pactLevel, disabled: left <= 0,
-      label: tf('Character.CastPact', { level: ordinal(pactLevel), left: Math.max(left, 0) }),
+      label: tf('Character.CastPact', { ...levelValues(pactLevel), left: Math.max(left, 0) }),
       spend: (character) => character.increment('data.pactMagic.used', 1)
     })
   }
@@ -95,7 +95,7 @@ export function grantedCastOptions(spell: Record<string, any>, data: CharacterDa
       const cost = spell.charges + (spell.upcastCharges ?? 0) * (at - level)
       options.push({
         id: `charges${at}`, level: at, disabled: left < cost,
-        label: tf(cost === 1 ? 'Character.CastCharge' : 'Character.CastCharges', { level: at ? ordinal(at) : t('SpellLevel.Cantrip'), count: cost }),
+        label: tf(cost === 1 ? 'Character.CastCharge' : 'Character.CastCharges', { level: at ? ordinal(at) : t('SpellLevel.Cantrip'), number: at, count: cost }),
         spend: (character) => character.increment(`${spell.sourcePath}.chargesUsed`, cost)
       })
     }

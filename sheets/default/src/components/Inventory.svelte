@@ -3,7 +3,7 @@
   import { change, set } from '../lib/change'
   import { entryPaths, renderedOf, sheetList, type Character, type CharacterSnapshot } from '../lib/character'
   import { isEditing, rowKey } from '../lib/editing.svelte'
-  import { label, nameOf, properties, t, tf } from '../lib/labels'
+  import { inPounds, label, nameOf, properties, t, tf } from '../lib/labels'
   import { addBlank, addFromLibrary, addToContainer, copyKeys } from '../lib/library'
   import { openedRows } from '../lib/opened.svelte'
   import { rechargeDice, rechargeItem } from '../lib/rolls'
@@ -179,7 +179,7 @@
               <!-- library copies come without a quantity: one -->
               <input type="number" class="quantity" min="0" placeholder="1" aria-label={t('Common.Quantity')} use:EP.field={{ store: character, path: `${entry.path}.quantity` }}>
             </td>
-            <td class="narrow">{item.weight ? `${item.weight} lb.` : '—'}</td>
+            <td class="narrow">{item.weight ? inPounds(item.weight) : '—'}</td>
             <td class="narrow">
               <div class="row-actions">
                 {#if targets.length || inContainer}
@@ -250,7 +250,7 @@
   <div class="coins">
     {#each coins as coin}
       <label>
-        <span class="label">{coin}</span>
+        <span class="label">{t(`Common.Currency.${coin}`)}</span>
         <input type="number" min="0" placeholder="0" use:EP.field={{ store: character, path: `data.currency.${coin}` }}>
       </label>
     {/each}

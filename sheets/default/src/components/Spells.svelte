@@ -3,7 +3,7 @@
   import { ownSpells, type Character, type CharacterSnapshot } from '../lib/character'
   import { set } from '../lib/change'
   import { isEditing, rowKey } from '../lib/editing.svelte'
-  import { label, ordinal, properties, t, tf } from '../lib/labels'
+  import { inFeet, label, levelValues, ordinal, properties, t, tf } from '../lib/labels'
   import { addBlank, addFromLibrary, copyKeys } from '../lib/library'
   import { openedRows } from '../lib/opened.svelte'
   import { cast, grantedCastOptions, ownCastOptions, spellEffect, type CastOption } from '../lib/casting'
@@ -170,7 +170,7 @@
   const opened = openedRows()
 
   function levelTitle(level: number) {
-    return level ? tf('Character.LevelSpells', { level: ordinal(level) }) : t('Character.Cantrips')
+    return level ? tf('Character.LevelSpells', levelValues(level)) : t('Character.Cantrips')
   }
 
   /** Casting time, range and duration, as short as the 2024 sheet's spell table. */
@@ -193,14 +193,15 @@
       list.push({ label: t('Spell.Components'), text: `${spell.components.join(', ')}${spell.componentsDetail ? ` (${spell.componentsDetail})` : ''}` })
     }
     if (spell.areaEffectSize && spell.areaEffectShape) {
-      list.push({ label: t('Spell.AreaEffect'), text: `${spell.areaEffectSize} ft. ${label('AreaEffectShape', spell.areaEffectShape)}` })
+      list.push({ label: t('Spell.AreaEffect'), text: tf('Spell.AreaEffectOf', { size: inFeet(spell.areaEffectSize), shape: label('AreaEffectShape', spell.areaEffectShape) }) })
     }
     return list
   }
 
   function range(spell: any) {
     if (spell.rangeType) return label('SpellRange', spell.rangeType)
-    return spell.range ? `${spell.range} ${spell.rangeUnits === 'miles' ? 'mi.' : 'ft.'}` : '—'
+    if (!spell.range) return '—'
+    return spell.rangeUnits === 'miles' ? `${spell.range} ${t('Common.Miles')}` : inFeet(spell.range)
   }
 
   // the cells with only a dash, left out where a row is two lines (sheet.css)
@@ -416,7 +417,7 @@
                 <td class:none={!spell.activation?.unit}>{castingTime(spell)}</td>
                 <td class:none={!spell.rangeType && !spell.range}>{range(spell)}</td>
                 <td class:none={noHit(base)}>{@render hit(base)}</td>
-                <td class:none={noEffect(base)}>{@render effectCell(base)}</td>
+                <td class="spell-effect" class:none={noEffect(base)}>{@render effectCell(base)}</td>
                 <td class="narrow">
                   {#if castable(spell)}
                     <CastButton name={spell.name ?? ''} options={ownCastOptions(spell, slotData, path, ritualOnly(spell))}
@@ -495,7 +496,7 @@
                 <td class:none={!spell.activation?.unit}>{castingTime(spell)}</td>
                 <td class:none={!spell.rangeType && !spell.range}>{range(spell)}</td>
                 <td class:none={noHit(base)}>{@render hit(base)}</td>
-                <td class:none={noEffect(base)}>{@render effectCell(base)}</td>
+                <td class="spell-effect" class:none={noEffect(base)}>{@render effectCell(base)}</td>
                 <td class="cost">
                   {#if spell.charges && spell.sourcePath}
                     {@const left = (spell.sourceCharges ?? 0) - (spell.sourceChargesUsed ?? 0)}

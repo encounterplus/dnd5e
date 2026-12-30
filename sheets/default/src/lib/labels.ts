@@ -21,9 +21,21 @@ export function nameOf(entry: { name?: string } | undefined) {
   return entry?.name?.trim() || t('Common.Unnamed')
 }
 
-/** 1st, 2nd, 3rd, 4th… for spell and class levels. */
+/** 1st, 2nd, 3rd, 4th… for spell and class levels, as the language writes them. */
 export function ordinal(value: number) {
-  const tens = value % 100
-  const suffix = tens >= 11 && tens <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][value % 10] ?? 'th'
-  return `${value}${suffix}`
+  return tf(`Common.Ordinal.${value >= 1 && value <= 3 ? value : 'other'}`, { number: value })
+}
+
+/** A level for a text's placeholders: `{level}` as 3rd, `{number}` as 3 ("3rd Level", "Niveau 3"). */
+export function levelValues(level: number) {
+  return { level: ordinal(level), number: level }
+}
+
+/** A distance or a weight with the language's unit. */
+export function inFeet(value: string | number) {
+  return `${value} ${t('Common.Feet')}`
+}
+
+export function inPounds(value: string | number) {
+  return `${value} ${t('Common.Pounds')}`
 }

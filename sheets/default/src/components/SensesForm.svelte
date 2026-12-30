@@ -25,7 +25,7 @@
     <h3>{t('Character.SpecialSenses')}</h3>
     <div class="fields">
       {#each senses as key (key)}
-        <Field {character} path={`data.senses.${key}`} label={label('Sense', key)} unit="ft." type="number" min={0} step="any" placeholder={view.senses?.[key] ? String(view.senses[key]) : '—'} />
+        <Field {character} path={`data.senses.${key}`} label={label('Sense', key)} unit={t('Common.Feet')} type="number" min={0} step="any" placeholder={view.senses?.[key] ? String(view.senses[key]) : '—'} />
       {/each}
       <div class="wide"><Field {character} path="data.senses.other" label={t('Sense.Other')} /></div>
     </div>

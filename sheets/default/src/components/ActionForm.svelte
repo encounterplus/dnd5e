@@ -42,7 +42,7 @@
     {#if action.activation?.unit === 'minute' || action.activation?.unit === 'hour'}
       <Field {character} path={`${path}.activation.time`} label={t('Common.Count')} type="number" min={0} placeholder="1" />
     {/if}
-    <Field {character} path={`${path}.range`} label={t('Common.Range')} unit="ft." placeholder="5" />
+    <Field {character} path={`${path}.range`} label={t('Common.Range')} unit={t('Common.Feet')} placeholder="5" />
     {#if waits}
       <Field {character} path={`${path}.minLevel`} label={t('GrantedSpell.MinLevel')} type="number" min={1} max={20} placeholder="1" />
     {/if}

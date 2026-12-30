@@ -2,7 +2,7 @@
   import type { Character, CharacterSnapshot } from '../lib/character'
   import { set } from '../lib/change'
   import { isEditing, rowKey } from '../lib/editing.svelte'
-  import { label, properties, t, tf } from '../lib/labels'
+  import { inFeet, label, properties, t, tf } from '../lib/labels'
   import { addBlank } from '../lib/library'
   import { chargeCost, consumesItem, rollAttack, useAction, useSelfHealing, type Effect } from '../lib/rolls'
   import { attackBonus, d20, damageFormula, healingFormula, itemChargesLeft, itemQuantity, otherRoll, poolOf, rollFormula, saveDC, signed, testDice, testPenalty, usesLeft } from '../lib/rules'
@@ -199,7 +199,7 @@
                 {/if}
               </td>
               <!-- a cell with only a dash (none) is left out where a row is two lines (sheet.css) -->
-              <td class:none={!action.range}>{action.range ? `${action.range} ft.` : '—'}</td>
+              <td class:none={!action.range}>{action.range ? inFeet(action.range) : '—'}</td>
               <td class:none={bonus === null && !action.savingThrow}>
                 {#if bonus !== null}
                   <RollLink formula={d20(bonus, penalty, dice)} label={action.name} type="attack" {dice} run={() => rollAttack(effect)}>{signed(bonus)}</RollLink>

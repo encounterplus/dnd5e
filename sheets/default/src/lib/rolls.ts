@@ -8,7 +8,7 @@
 import type { Character } from './character'
 import { change } from './change'
 import { rollDice } from './dice'
-import { label, ordinal, t, tf } from './labels'
+import { label, levelValues, t, tf } from './labels'
 import { during, report } from './notice.svelte'
 import { show, type OutcomeAction } from './outcome.svelte'
 import { criticalFormula, d20, deathSave, heal, healingFormula, itemChargesLeft, itemQuantity, naturalD20, signed, signedDice, usesLeft } from './rules'
@@ -193,7 +193,7 @@ export function showCast(effect: Effect, level: number, ended?: string, ritual =
     actions.push({ label: tf('Character.AttackButton', { bonus: signed(effect.attack) + signedDice(effect.dice) }), run: () => rollAttack(effect) })
   }
   actions.push(...effectRolls(effect))
-  show({ title: level ? tf('Character.CastAt', { name: effect.name, level: ordinal(level) }) : effect.name, lines, actions })
+  show({ title: level ? tf('Character.CastAt', { name: effect.name, ...levelValues(level) }) : effect.name, lines, actions })
 }
 
 /** The item charges an action's use spends: its `charges`, when it comes from an item. */

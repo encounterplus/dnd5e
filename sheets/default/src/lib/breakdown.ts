@@ -6,7 +6,7 @@
 
 import type { Ability, Skill } from '../../../../cache/schemas/character'
 import type { CharacterSnapshot } from './character'
-import { label, t, tf } from './labels'
+import { inFeet, label, t, tf } from './labels'
 import { evaluate, fillFormula, passives, signed, signedDice, testDice, testPenalty, walkingSpeed } from './rules'
 
 /** What a breakdown can be opened for. */
@@ -233,7 +233,7 @@ function speed(snapshot: CharacterSnapshot): Section[] {
     const armor = view.activeArmor as any
     sum.bonus(armor?.name ?? t('Class.Armor'), -10, tf('Character.NeedsStrength', { score: armor?.str }))
   }
-  return [{ parts: sum.parts, totals: [{ name: t('Common.Speed'), value: `${speed} ft.` }] }]
+  return [{ parts: sum.parts, totals: [{ name: t('Common.Speed'), value: inFeet(speed) }] }]
 }
 
 function savingThrow(snapshot: CharacterSnapshot, key: Ability): Section {
