@@ -382,6 +382,21 @@ export function naturalD20(roll: EPRoll | null | undefined) {
 
 type Draft = CharacterData
 
+/** Damage: the temporary hit points go first, and the others stop at 0. */
+export function damage(data: Draft, amount: number) {
+  data.hp ??= {}
+  const temporary = data.hp.temporary ?? 0
+  const absorbed = Math.min(temporary, amount)
+  if (temporary > absorbed) data.hp.temporary = temporary - absorbed
+  else delete data.hp.temporary
+  data.hp.current = Math.max(0, (data.hp.current ?? 0) - (amount - absorbed))
+}
+
+/** The DC of the Constitution save that keeps concentration after `amount` of damage: half of it, 10 to 30. */
+export function concentrationDC(amount: number) {
+  return Math.min(30, Math.max(10, Math.floor(amount / 2)))
+}
+
 /**
  * Healing up to the maximum: the stored one, else `average` (the transform's, worked out from the
  * classes), else no limit rather than none at all; any healing at 0 hit points clears the death saves.
@@ -389,9 +404,10 @@ type Draft = CharacterData
  */
 export function heal(data: Draft, amount: number, average?: number) {
   data.hp ??= {}
-  const current = Math.max(0, data.hp.current ?? 0) + amount
+  const current = Math.max(0, data.hp.current ?? 0)
   const maximum = data.hp.maximum ?? average ?? 0
-  data.hp.current = maximum > 0 ? Math.min(current, maximum) : current
+  // hit points over the maximum, written by hand, stay as they are
+  data.hp.current = maximum > 0 ? Math.max(current, Math.min(current + amount, maximum)) : current + amount
   delete data.deathSaves
 }
 

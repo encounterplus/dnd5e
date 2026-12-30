@@ -6,8 +6,9 @@
 
   // A panel from the right (sheet.css, section 10), open while `dialogs.open` names it: a rest, a
   // class's features. Escape, the close button and a tap outside close it. As Pirate Borg's and
-  // Dračí Hlídka's sheets have it.
-  let { name, title, children }: { name: DialogName, title: string, children: Snippet } = $props()
+  // Dračí Hlídka's sheets have it. `centered` makes it a small dialog in the middle instead, over the
+  // same darkening (components/HitPoints).
+  let { name, title, centered = false, children }: { name: DialogName, title: string, centered?: boolean, children: Snippet } = $props()
 
   let dialog: HTMLDialogElement
   let closing = $state(false)
@@ -33,7 +34,7 @@
 </script>
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
-<dialog class="panel-dialog" class:closing bind:this={dialog} aria-label={title} {onclose}
+<dialog class="panel-dialog" class:centered class:closing bind:this={dialog} aria-label={title} {onclose}
   oncancel={(event) => { event.preventDefault(); close() }}
   onclick={(event) => { if (event.target === dialog) close() }}>
   <article>

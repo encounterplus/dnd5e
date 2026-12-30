@@ -2,6 +2,7 @@
   import { sheetList, type Character, type CharacterSnapshot } from '../lib/character'
   import { set } from '../lib/change'
   import { t, tf } from '../lib/labels'
+  import { dialogs } from '../lib/dialogs.svelte'
   import { layout } from '../lib/layout.svelte'
   import { rollDeathSave } from '../lib/rolls'
   import { averageHitPoints, d20, signed, testDice, testPenalty } from '../lib/rules'
@@ -18,6 +19,8 @@
   const storedMaximum = $derived(data.hp?.maximum)
   const average = $derived(averageHitPoints(snapshot))
   const dying = $derived((data.hp?.maximum ?? 0) > 0 && (data.hp?.current ?? 0) <= 0)
+
+  const damageOrHealing = $derived(`${t('Common.Damage')} / ${t('Spell.Healing')}`)
 
   // each class's hit die (the transform's sheet.classes)
   const classes = $derived(sheetList(snapshot, 'classes'))
@@ -59,9 +62,14 @@
     <span class="value">{signed(snapshot.view.data.proficiencyBonus ?? 2)}</span>
   </div>
 
-  <!-- current / maximum, then temporary; plain numbers written where they stand -->
+  <!-- current / maximum, then temporary; plain numbers written where they stand. The heart beside the
+       name opens damage and healing (components/HitPoints) -->
   <div class="stat box hit-points">
     <BreakdownLabel class="label" of={{ kind: 'hp' }}>{t('Common.HitPoints')}</BreakdownLabel>
+    <button class="edit" aria-haspopup="dialog" aria-label={damageOrHealing} title={damageOrHealing} onclick={() => { dialogs.open = 'hitPoints' }}>
+      <!-- Lucide's heart-pulse (ISC) -->
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" /><path d="M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27" /></svg>
+    </button>
     <div class="hp-values">
       <label>
         <input type="number" aria-label={t('Character.Current')} use:EP.field={{ store: character, path: 'data.hp.current' }}>

@@ -205,6 +205,7 @@
   "Character.TakeRest": "Genomför: {rest}",
   "Character.TemporaryHP": "Tillf.",
   "Character.TemporaryShort": "tillf.",
+  "Character.TemporaryHitPoints": "Tillfälliga träffpoäng",
   "Character.Token": "Token",
   "Character.Traits": "Personlighetsdrag",
   "Character.Used": "använda",

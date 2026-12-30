@@ -1150,6 +1150,13 @@
     order: 1;
   }
 
+  /* the heart beside the name, where the defenses have their pencil */
+  .hit-points .edit {
+    position: absolute;
+    right: 0.7143rem;
+    bottom: 0.1429rem;    /* its middle at the name's */
+  }
+
   .defense-box {
     order: 2;
   }
@@ -3485,6 +3492,109 @@
   input[type="radio"] {
     flex: none;
     margin: 0 0.35rem 0 0;
+  }
+}
+
+/* a small dialog in the middle (components/HitPoints), over the same darkening; higher on a phone, so
+   its keyboard leaves it in view */
+:root.character-sheet dialog.panel-dialog.centered {
+  justify-content: center;
+  align-items: center;
+
+  > article {
+    width: min(22rem, 100% - 2rem);
+    height: auto;
+    max-height: calc(100% - 2rem);
+    padding-bottom: 1.1rem;
+    border: 2px solid var(--primary-color);
+    border-radius: 12px;
+    animation-name: dialog-in;
+  }
+
+  &.closing > article {
+    animation-name: dialog-out;
+  }
+
+  @media (max-width: 475.98px) {
+    align-items: flex-start;
+    padding-top: 12vh;
+  }
+}
+
+/* damage and healing: the hit points now, the amount over its two buttons, the save that keeps
+   concentration, and the temporary hit points */
+:root.character-sheet .panel-dialog .hit-points-form {
+  input,
+  button {
+    margin: 0;
+  }
+
+  input {
+    text-align: center;
+  }
+
+  .now {
+    margin: 0 0 0.6rem;
+    text-align: center;
+    color: var(--muted-color);
+
+    strong {
+      font-size: 1.5rem;
+      line-height: 1.15;
+      color: var(--tint-color);
+    }
+  }
+
+  form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+    margin: 0;
+
+    input {
+      grid-column: 1 / -1;
+      height: auto;
+      padding: 0.4rem;
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    button {
+      padding: 0.55rem;
+      font-size: 1rem;
+    }
+  }
+
+  .save {
+    margin: 0.8rem 0 0;
+  }
+
+  .temporary {
+    display: grid;
+    grid-template-columns: 1fr 5.5rem;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0.9rem 0 0;
+
+    input {
+      height: auto;
+      padding: 0.35rem;
+      font-size: 1rem;
+    }
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@keyframes dialog-out {
+  to {
+    opacity: 0;
+    transform: scale(0.96);
   }
 }
 

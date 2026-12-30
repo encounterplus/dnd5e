@@ -25,6 +25,7 @@
   import Status from './components/Status.svelte'
   import Outcome from './components/Outcome.svelte'
   import Rest from './components/Rest.svelte'
+  import HitPoints from './components/HitPoints.svelte'
   import ClassFeatures from './components/ClassFeatures.svelte'
   import Breakdown from './components/Breakdown.svelte'
   import StatsForm from './components/StatsForm.svelte'
@@ -157,6 +158,8 @@
 <Status {character} snapshot={$character} />
 <!-- the panels from the right (lib/Panel): outside the fieldsets, so they always close -->
 <Rest {character} snapshot={$character} {locked} />
+<!-- damage and healing, in the middle -->
+<HitPoints {character} snapshot={$character} {locked} />
 <ClassFeatures {character} snapshot={$character} {locked} />
 <Breakdown snapshot={$character} {locked} />
 <StatsForm {character} snapshot={$character} {locked} />
