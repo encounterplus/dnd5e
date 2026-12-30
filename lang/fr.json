@@ -1010,7 +1010,6 @@
   "Character.ProficiencyLevel": "Maîtrise",
   "Character.OtherBonus": "Autre bonus",
   "Character.Override": "Valeur imposée",
-  "Character.StatsForm": "Caractéristiques et valeurs imposées",
   "Character.BaseScore": "Base",
   "Character.Overrides": "Valeurs imposées",
   "Character.OverridesFormHint": "Une valeur saisie ici est définitive : l'armure, les objets et les aptitudes ne la modifient plus. Effacez-la pour revenir à la valeur calculée.",
@@ -1043,5 +1042,18 @@
   "Action.AttackType": "Type d'attaque",
   "Action.SavingThrowDC": "DD du jet de sauvegarde",
   "Spell.CountsAsKnown": "Compte comme sort connu",
-  "Spell.CastOnlyAsRitual": "Lancé uniquement en rituel"
+  "Spell.CastOnlyAsRitual": "Lancé uniquement en rituel",
+  "Character.SheetColor": "Couleur de la fiche",
+  "Character.ColorHue": "Teinte",
+  "Character.ColorStrength": "Intensité",
+  "Character.UseClassColor": "Couleur de la classe",
+  "Character.SheetBackground": "Arrière-plan",
+  "Character.Picture": "Image",
+  "Character.PictureAddress": "Adresse de l'image",
+  "Character.PictureAddressHint": "Une adresse web (https://…) ou un fichier du dossier du module ou de la campagne du personnage.",
+  "Character.AppearanceHint": "Tous ceux qui ouvrent cette fiche voient sa couleur et son arrière-plan.",
+  "Theme.Title": "Thème",
+  "Theme.Default": "Par défaut",
+  "Theme.night": "Nuit",
+  "Theme.Hint": "Pour ce navigateur uniquement, dans toutes les fiches et pages que vous ouvrez. Le thème Nuit s'affiche quand votre appareil est en mode sombre."
 }

@@ -674,6 +674,41 @@
               "custom": { "lines": 4 }
             }
           ]
+        },
+        // the sheet has sliders for it (components/Appearance): the hue 0-359, the strength in percent
+        {
+          "title": "Character.SheetColor",
+          "type": "group",
+          "fields": [
+            {
+              "title": "Character.ColorHue",
+              "type": "number",
+              "attribute": "data.sheetColor.hue"
+            },
+            {
+              "title": "Character.ColorStrength",
+              "type": "number",
+              "attribute": "data.sheetColor.strength"
+            }
+          ]
+        },
+        {
+          "title": "Character.SheetBackground",
+          "type": "group",
+          "fields": [
+            {
+              "title": "Character.SheetBackground",
+              "type": "picker",
+              "attribute": "data.sheetBackground.kind",
+              "attributeType": "SheetBackground"
+            },
+            {
+              "title": "Character.PictureAddress",
+              "type": "text",
+              "attribute": "data.sheetBackground.image",
+              "visibleIf": "data.sheetBackground.kind == 'picture'"
+            }
+          ]
         }
       ]
     }

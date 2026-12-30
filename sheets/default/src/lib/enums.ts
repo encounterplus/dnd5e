@@ -5,7 +5,7 @@
 import type {
   Ability, ActivationUnit, AreaEffectShape, Armor, Attack, Condition, Damage, ItemMastery, ItemProperty, ItemRarity, ItemType, Language,
   limitedUseResetType, ProficiencyLevel, SpellComponent, SpellDuration, SpellDurationUnit, SpellLevel, SpellRange, SpellSchool,
-  Weapon, WeaponProficiency
+  SheetBackground, Weapon, WeaponProficiency
 } from '../../../../cache/schemas/character'
 
 const keys = <Key extends string | number>(set: Record<Key, true>) => Object.keys(set) as string[]
@@ -44,6 +44,7 @@ export const enums = {
   }),
   ItemMastery: keys<ItemMastery>({ cleave: true, graze: true, nick: true, push: true, sap: true, slow: true, topple: true, vex: true }),
   WeaponProficiency: keys<WeaponProficiency>({ proficient: true, notProficient: true }),
+  SheetBackground: keys<SheetBackground>({ portrait: true, picture: true }),
   Attack: keys<Attack>({ melee: true, ranged: true, spell: true }),
   ActivationUnit: keys<ActivationUnit>({ action: true, bonusAction: true, reaction: true, minute: true, hour: true }),
   limitedUseResetType: keys<limitedUseResetType>({ longRest: true, shortRest: true, dawn: true, other: true }),

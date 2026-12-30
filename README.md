@@ -43,6 +43,28 @@ For an overview of the data model and the character sheet, see [docs/model-schem
 
 `rules/` (the SRD converted to Markdown, used as a reference while editing) and `cache/` (written by the app) are local only and not committed.
 
+## Styling the character sheet
+
+The pencil in the sheet's header opens a form whose last section, Appearance, gives the character a color of its own in place of its class's, and a background: its portrait, or a picture by its address. In a browser it also has the theme, for that browser only; in the app the theme is the one in the system settings.
+
+For more, add a `styles/custom.css` to the module or campaign the character is in. It loads after the sheet's own styles, for every character there. To style one character, use its id, the `id=` in the address of its sheet:
+
+```css
+/* every character in this campaign */
+:root.character-sheet {
+  --class-hue: 200;                 /* 0-359 */
+  --class-chroma: 0.8;              /* 0 is grey, 1 the usual strength */
+  --page-background-opacity: 0.5;   /* how much of the picture shows, 0.4 unless set */
+}
+
+/* a picture behind one character's sheet: images/forest.jpg in the campaign's folder */
+:root[data-entity-id="CHARACTER-ID"] #character.sheet::before {
+  background-image: url("../images/forest.jpg");
+}
+```
+
+A color or picture set here wins over the one set on the sheet. These names stay as they are; other parts of the sheet's styles may change with any update.
+
 ## Localization
 
 `en.json` is the reference language. To list the localization keys the system uses that are missing from it:

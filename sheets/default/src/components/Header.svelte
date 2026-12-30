@@ -15,7 +15,7 @@
   const portrait = $derived(character.resolvePath(model.image || model.token))
   const species = $derived(data.species?.name ? data.species : data.race)
   const level = $derived(view.level ?? 1)
-  const edit = $derived(tf('Common.EditName', { name: t('Character.StatsForm') }))
+  const edit = $derived(tf('Common.EditName', { name: t('Entity.Character') }))
 
   /** The XP the next level needs; none at level 20. */
   const nextLevelXP = $derived(levelXP[level + 1] ?? null)

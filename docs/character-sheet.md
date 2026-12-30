@@ -59,7 +59,7 @@ The app rejects writes that don't fit the schema. Its errors reach the status li
 3. **Nothing locked.** Limits such as prepared spell counts, attunement slots, armor training or carrying capacity are shown and marked, never enforced. The quick controls write only what the form can write. Choices are stored as data (`TraitOption.chosen`) so they can be reviewed later.
 4. **Light automation.** Only effects that are clear and easy to model are automated: spending uses, slots and charges, rests, death saves, Exhaustion, concentration. Situational bonuses stay as text. When in doubt, show the information and let the player apply it.
 5. **Stored overrides win.** A stored value (AC, maximum hit points, slots per level…) replaces the derived one. The sheet shows the derived value as a placeholder or hint and never overwrites the stored one.
-6. **Shipped data shape.** dnd5e has shipped. The sheet may add optional keys (`inspiration`, `exhaustion`, `deathSaves`, `hitDiceSpent`, `concentrating`, `conditions`, `otherConditions`, the story fields), but changing an existing key needs a migration in `migrations/`.
+6. **Shipped data shape.** dnd5e has shipped. The sheet may add optional keys (`inspiration`, `exhaustion`, `deathSaves`, `hitDiceSpent`, `concentrating`, `conditions`, `otherConditions`, the story fields, `sheetColor`, `sheetBackground`), but changing an existing key needs a migration in `migrations/`.
 
 ## Where things live
 
@@ -75,6 +75,7 @@ The app rejects writes that don't fit the schema. Its errors reach the status li
 | Panels | `lib/Panel.svelte`, `lib/dialogs.svelte.ts`, used by `components/Rest.svelte`, `components/ClassFeatures.svelte`, the header pencil's form `components/StatsForm.svelte` (ability scores and overrides) and the side boxes' forms: `components/ChecksForm.svelte` (saving throws, skills), `SensesForm.svelte`, `ProficienciesForm.svelte`, `ConditionsForm.svelte`, opened by `lib/BoxHeader.svelte` |
 | Conditions and defenses | `components/Conditions.svelte` (conditions, Exhaustion, concentration), `components/Defenses.svelte`, their forms `ConditionsForm.svelte` and `DefensesForm.svelte`, `lib/conditions.svelte.ts` |
 | Labels | `lib/labels.ts`: the SDK's `t` and `label` (the system's `lang/*.json`, delivered with the first state), and `tf` for placeholders |
+| The sheet's color and background | `components/Appearance.svelte` (in the header pencil's form), `lib/appearance.svelte.ts`; what `custom.css` can change is in the [README](../README.md#styling-the-character-sheet) |
 | Styles | `styles/sheet.css`, on top of `styles/default.css`, whose pieces it shares with the GM card |
 
 ## Key mechanisms

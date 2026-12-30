@@ -85,22 +85,50 @@
 
 /* the classes' colors, by the first class's reference (App.svelte sets data-class); one that isn't
    here, homebrew too, keeps the red. Without the attribute the character hasn't loaded yet: grey,
-   so no other class's color flashes before its own */
+   so no other class's color flashes before its own. In :where(), so they weigh no more than a
+   custom.css rule on :root.character-sheet, which comes later and wins */
 :root.character-sheet {
-  &:not([data-class]) { --class-chroma: 0; }
-  &[data-class="artificer"] { --class-hue: 66; --class-chroma: 0.8; }     /* copper */
-  &[data-class="barbarian"] { --class-hue: 47; --class-chroma: 1; }       /* ember orange */
-  &[data-class="bard"] { --class-hue: 350; --class-chroma: 1; }           /* magenta */
-  &[data-class="cleric"] { --class-hue: 250; --class-chroma: 0.4; }       /* silver blue */
-  &[data-class="druid"] { --class-hue: 125; --class-chroma: 0.65; }       /* moss */
-  &[data-class="fighter"] { --class-hue: 55; --class-chroma: 0.42; }      /* leather brown */
-  &[data-class="monk"] { --class-hue: 215; --class-chroma: 0.55; }        /* teal */
-  &[data-class="paladin"] { --class-hue: 258; --class-chroma: 1; }        /* royal blue */
-  &[data-class="ranger"] { --class-hue: 158; --class-chroma: 0.6; }       /* forest green */
-  &[data-class="rogue"] { --class-hue: 270; --class-chroma: 0.1; }        /* slate */
-  &[data-class="sorcerer"] { --class-hue: 18; --class-chroma: 1.1; }      /* crimson */
-  &[data-class="warlock"] { --class-hue: 308; --class-chroma: 1; }        /* violet */
-  &[data-class="wizard"] { --class-hue: 280; --class-chroma: 1; }         /* indigo */
+  &:where(:not([data-class])) { --class-chroma: 0; }
+  &:where([data-class="artificer"]) { --class-hue: 66; --class-chroma: 0.8; }     /* copper */
+  &:where([data-class="barbarian"]) { --class-hue: 47; --class-chroma: 1; }       /* ember orange */
+  &:where([data-class="bard"]) { --class-hue: 350; --class-chroma: 1; }           /* magenta */
+  &:where([data-class="cleric"]) { --class-hue: 250; --class-chroma: 0.4; }       /* silver blue */
+  &:where([data-class="druid"]) { --class-hue: 125; --class-chroma: 0.65; }       /* moss */
+  &:where([data-class="fighter"]) { --class-hue: 55; --class-chroma: 0.42; }      /* leather brown */
+  &:where([data-class="monk"]) { --class-hue: 215; --class-chroma: 0.55; }        /* teal */
+  &:where([data-class="paladin"]) { --class-hue: 258; --class-chroma: 1; }        /* royal blue */
+  &:where([data-class="ranger"]) { --class-hue: 158; --class-chroma: 0.6; }       /* forest green */
+  &:where([data-class="rogue"]) { --class-hue: 270; --class-chroma: 0.1; }        /* slate */
+  &:where([data-class="sorcerer"]) { --class-hue: 18; --class-chroma: 1.1; }      /* crimson */
+  &:where([data-class="warlock"]) { --class-hue: 308; --class-chroma: 1; }        /* violet */
+  &:where([data-class="wizard"]) { --class-hue: 280; --class-chroma: 1; }         /* indigo */
+  /* the character's own, over the class's (lib/color.svelte.ts sets the attribute and its values) */
+  &:where([data-own-color]) { --class-hue: var(--own-hue); --class-chroma: var(--own-chroma); }
+}
+
+/* a picture behind the boxes: the character's (lib/appearance.svelte.ts), or the one a module's or
+   campaign's custom.css sets as this layer's background-image, which wins (not through a variable: a relative url() in one is looked up beside this file).
+   It stays in place while the page scrolls, and shows only in part, so it takes the page's color and
+   the text on the page stays readable. This selector, --page-background-opacity, --class-hue and
+   --class-chroma are what README.md documents for custom.css: don't rename them */
+#character.sheet {
+  isolation: isolate;
+
+  &::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--own-background, none) center / cover no-repeat;
+    opacity: var(--page-background-opacity, 0.4);
+    pointer-events: none;
+  }
+}
+
+/* the portrait, drawn far larger than it is: blurred, its soft edges off the screen */
+:root[data-portrait-background] #character.sheet::before {
+  inset: -3rem;
+  filter: blur(12px);
 }
 
 #character.sheet,
@@ -3714,6 +3742,33 @@
   .hint {
     font-size: 0.8571rem;
     color: var(--muted-color);
+  }
+
+  /* the sheet's look (components/Appearance): each slider's track shows what it picks */
+  .sheet-color {
+    --pico-range-thumb-color: var(--primary-color);
+    align-items: end;
+
+    input[type="range"] {
+      --track: linear-gradient(to right, oklch(0.55 0 0), oklch(0.55 0.18 var(--class-hue)));
+
+      &.hue {
+        --track: linear-gradient(to right in oklch longer hue, oklch(0.6 0.14 0), oklch(0.6 0.14 359));
+      }
+
+      &::-webkit-slider-runnable-track {
+        background: var(--track);
+      }
+
+      &::-moz-range-track {
+        background: var(--track);
+      }
+    }
+  }
+
+  .sheet-background,
+  .sheet-theme {
+    margin-top: 0.6rem;
   }
 
   /* the ability scores, saving throws and skills: a row each, its fields in columns named once at the top; in a

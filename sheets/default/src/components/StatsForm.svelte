@@ -5,12 +5,13 @@
   import EnumField from '../lib/EnumField.svelte'
   import Field from '../lib/Field.svelte'
   import Panel from '../lib/Panel.svelte'
+  import Appearance from './Appearance.svelte'
 
   // The form of the numbers at the top of the sheet, the panel the header's pencil opens: the
   // ability scores (forms/partials/character-ability.json) and the values that replace the
   // worked-out Armor Class, initiative and proficiency bonus, then what the worked-out initiative and
   // Armor Class count in (forms/character.json), and the switch that leaves out the modifiers of
-  // items and features (the entity's attribute, as the app's form has it). Empty fields show what
+  // items and features (the entity's attribute, as the app's form has it), and last the sheet's look. Empty fields show what
   // stands without them, from the view.
   let { character, snapshot, locked }: { character: Character, snapshot: CharacterSnapshot, locked: boolean } = $props()
 
@@ -27,7 +28,7 @@
   }
 </script>
 
-<Panel name="stats" title={t('Character.StatsForm')}>
+<Panel name="stats" title={t('Entity.Character')}>
   <fieldset class="panel-form" disabled={locked}>
     <div class="check-fields scores">
       <!-- the columns' names; each field has its own, with the row's, for a screen reader -->
@@ -71,5 +72,7 @@
       <Field {character} path="attributes.ignoreModifiers" label={t('Character.IgnoreModifiers')} type="switch" />
     </div>
     <p class="hint">{t('Character.IgnoreModifiersHint')}</p>
+
+    <Appearance {character} {snapshot} />
   </fieldset>
 </Panel>

@@ -43,7 +43,7 @@ conditions and defenses stay above the tabs.
   (`Outcome.svelte`), the entries' forms (`ItemForm.svelte`, `ActionForm.svelte`, `SpellForm.svelte`,
   `FeatureForm.svelte`), and the panels from the right: the rest (`Rest.svelte`) and a class's
   features picker (`ClassFeatures.svelte`), the form the header's pencil opens (`StatsForm.svelte`:
-  ability scores, the AC, initiative and proficiency bonus overrides, initiative proficiency, Unarmored Defense), and the forms the side boxes' pencils open
+  ability scores, the AC, initiative and proficiency bonus overrides, initiative proficiency, Unarmored Defense, and the sheet's color and background, and in a browser its theme, `Appearance.svelte`), and the forms the side boxes' pencils open
   (`lib/BoxHeader.svelte`): saving throws and skills (`ChecksForm.svelte`), senses
   (`SensesForm.svelte`), proficiencies (`ProficienciesForm.svelte`), conditions
   (`ConditionsForm.svelte`), defenses (`DefensesForm.svelte`), all in `lib/Panel.svelte`;
@@ -60,7 +60,7 @@ every write against `schemas/character.json`.
 
 dnd5e has shipped, so the schema describes the shape characters already had. The sheet only adds
 optional keys (`inspiration`, `exhaustion`, `deathSaves`, `classes[].hitDiceSpent`,
-`conditions`, `otherConditions`, the story fields); changing an existing key needs a migration in `migrations/`.
+`conditions`, `otherConditions`, the story fields, `sheetColor`, `sheetBackground`); changing an existing key needs a migration in `migrations/`.
 
 The character's own bonuses (the entity's `modifiers`:
 `components/BonusForm.svelte`, with the targets its menu offers in `lib/bonuses.ts`), scores, the AC, initiative and proficiency bonus

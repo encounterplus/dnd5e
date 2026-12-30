@@ -984,7 +984,6 @@
   "Character.ProficiencyLevel": "Proficiency",
   "Character.OtherBonus": "Other Bonus",
   "Character.Override": "Override",
-  "Character.StatsForm": "Abilities & Overrides",
   "Character.BaseScore": "Base",
   "Character.Overrides": "Overrides",
   "Character.OverridesFormHint": "A value entered here is final: armor, items and features no longer change it. Clear it to go back to the calculated one.",
@@ -1043,5 +1042,18 @@
   "Character.OwnConditionPlaceholder": "Name",
   "Character.OtherConditionsHint": "Shown on this sheet only, not on the token.",
   "Character.ImmuneTo": "Immune",
-  "Character.RemoveCondition": "Remove {name}"
+  "Character.RemoveCondition": "Remove {name}",
+  "Character.SheetColor": "Sheet Color",
+  "Character.ColorHue": "Hue",
+  "Character.ColorStrength": "Strength",
+  "Character.UseClassColor": "Use Class Color",
+  "Character.SheetBackground": "Background",
+  "Character.Picture": "Picture",
+  "Character.PictureAddress": "Picture Address",
+  "Character.PictureAddressHint": "A web address (https://…), or a file in the folder of the character's module or campaign.",
+  "Character.AppearanceHint": "Everyone who opens this sheet sees its color and background.",
+  "Theme.Title": "Theme",
+  "Theme.Default": "Default",
+  "Theme.night": "Night",
+  "Theme.Hint": "For this browser only, in every sheet and page you open. Night shows while your device is in dark mode."
 }

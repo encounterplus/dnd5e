@@ -2,6 +2,7 @@
   import type { Character } from './lib/character'
   import { t } from './lib/labels'
   import { abilityScores, toggleAbilities } from './lib/abilities.svelte'
+  import { ownColor, paint, paintBackground, preview } from './lib/appearance.svelte'
   import { followEdited } from './lib/editing.svelte'
   import { layout } from './lib/layout.svelte'
   import { section, openSection } from './lib/section.svelte'
@@ -66,6 +67,13 @@
     const slug = first?.reference?.split('/').filter(Boolean)[1] ?? first?.name ?? ''
     document.documentElement.dataset.class = slug.trim().toLowerCase()
   })
+
+  // or the character's own (components/Appearance), while a slider is dragged the one it's at
+  $effect(() => {
+    paint(preview.color ?? ownColor($character.model.data))
+  })
+
+  $effect(() => paintBackground(character, $character))
 
   // the open entry form stays on its entry, and closes when the entry goes
   $effect(() => {

@@ -178,6 +178,11 @@
     "wis": "Ability.WIS",
     "cha": "Ability.CHA"
   },
+  // the picture behind the character sheet's boxes (sheetBackground.kind)
+  "SheetBackground": {
+    "portrait": "Character.Portrait",
+    "picture": "Character.Picture"
+  },
   // whether a character is proficient with one weapon, whatever its training says (the item
   // copy's proficiency; unset: from the training)
   "WeaponProficiency": {

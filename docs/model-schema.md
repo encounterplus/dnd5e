@@ -193,6 +193,7 @@ So a Belt of Giant Strength (`upgrade` 21) and a boon's +1 (`add`) give a Streng
 | Spells | `spellSlots.<1–9>` (`available`, `used`), `pactMagic` (`available`, `used`, `level`), `spells[]` (copies with `prepared`, `alwaysPrepared`, `source`, `castOnlyAsRitual`, `limitedUse`) |
 | Play state | `inspiration`, `exhaustion` (0–6), `deathSaves` (successes, failures), `concentrating`, `concentration` |
 | Story | `player`, `alignment`, `appearance`, `personality` (traits, ideals, bonds, flaws), `backstory`, `allies` |
+| Sheet's look | `sheetColor` (`hue`, `strength` in percent): the character's own color, in place of the class's; `sheetBackground` (`kind`: `portrait` or `picture`, `image`: the picture's address) |
 
 ### Proficiency levels
 

@@ -352,6 +352,23 @@
       }
     },
     "backstory": "text",
-    "allies": "text"
+    "allies": "text",
+
+    // THE SHEET'S LOOK: its color, in place of the first class's (styles/sheet.css, section 1): the
+    // hue (without one it's the class's), and how strong it is in percent
+    "sheetColor": {
+      "properties": {
+        "hue": { "type": "integer", "min": 0, "max": 359 },
+        "strength": { "type": "integer", "min": 0, "max": 120 }
+      }
+    },
+    // the picture behind its boxes: the character's portrait, or another by its address, a web one
+    // or a path in the folder of the character's module or campaign
+    "sheetBackground": {
+      "properties": {
+        "kind": "SheetBackground",
+        "image": "string"
+      }
+    }
   }
 }
