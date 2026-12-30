@@ -1101,12 +1101,6 @@
   }
 }
 
-@media (max-width: 475.98px) {
-  #character.sheet .sheet-stats .abilities {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
 /* one row: the proficiency bonus as wide as the initiative, the Hit Point Dice and the death saves
    as wide as their pips need, the hit points, then the defenses, which take what is left */
 #character.sheet .sheet-vitals {
@@ -1479,15 +1473,25 @@
       grid-column: span 2;
     }
 
+    /* as high as the fields beside it; its name a larger part of the smaller shield */
     .armor-class {
       align-self: center;
+      height: 4.4286rem;
+    }
+
+    .ac-shield {
+      padding-top: 17cqh;
+
+      .label {
+        font-size: 13.5cqh;
+      }
     }
 
     /* fields as wide as their columns, all with the same text sizes */
     :is(.sheet-stats .abilities, .sheet-vitals) > .stat {
       max-width: none;
-      min-height: 5.2857rem;
-      padding: 0.4rem 0.4rem 0.5rem;
+      min-height: 4.4286rem;    /* 62px */
+      padding: 0.3rem 0.4rem 0.4rem;
 
       > .label {
         font-size: 0.7143rem;
@@ -1609,34 +1613,109 @@
   }
 }
 
-/* on a phone the hit points beside the proficiency bonus, then the dice and the death saves, then the
-   defenses and the conditions */
+/* on a phone the abilities three across; the AC, the initiative, the speed and the proficiency bonus;
+   the death saves and the hit points; the defenses and the conditions. The Hit Point Dice are in the
+   Rest panel only */
 @media (max-width: 475.98px) {
-  #character.sheet .sheet-vitals {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.67fr) minmax(0, 2.05fr);
+  #character.sheet .sheet-top {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 0.6rem 0.5rem;
 
-    .hit-points {
-      grid-area: 1 / 2 / auto / span 2;
+    :is(.sheet-stats, .abilities, .sheet-vitals) {
+      display: contents;
+    }
+
+    .ability {
+      grid-column: span 4;
+    }
+
+    :is(.armor-class, .stat) {
+      grid-column: span 3;
+    }
+
+    /* as high as the fields beside it; its name a larger part of the smaller shield */
+    .armor-class {
+      align-self: center;
+      height: 4.4286rem;
+    }
+
+    .ac-shield {
+      padding-top: 17cqh;
+
+      .label {
+        font-size: 13.5cqh;
+      }
+    }
+
+    /* fields as wide as their columns, all with the same text sizes, clear of the frame at the
+       narrowest */
+    :is(.sheet-stats .abilities, .sheet-vitals) > .stat {
+      max-width: none;
+      min-height: 4.4286rem;    /* 62px */
+      padding: 0.3rem 0.25rem 0.4rem;
+
+      > .label {
+        font-size: clamp(0.6429rem, 2.5vw, 0.7143rem);
+      }
+
+      > .value {
+        font-size: 1.75rem;
+        line-height: 1;
+
+        small {
+          font-size: 0.8571rem;
+        }
+      }
     }
 
     .hit-dice {
-      grid-area: 2 / 1 / auto / span 2;
+      display: none;
+    }
+
+    .hit-points {
+      grid-column: span 7;
+    }
+
+    .hp-values .label {
+      font-size: clamp(0.5714rem, 2.5vw, 0.6429rem);
+      letter-spacing: -0.03em;
     }
 
     .death-saves {
-      grid-area: 2 / 3;
+      grid-column: span 5;
     }
 
-    .defense-box {
-      grid-area: 3 / 1 / auto / span 2;
+    :is(.defense-box, .conditions) {
+      grid-column: span 6;
     }
 
     .conditions {
-      grid-area: 3 / 3;
+      order: 3;
+    }
+
+    :is(.death-saves, .defense-box, .conditions) {
+      padding-inline: 0.6rem;
+    }
+
+    .track {
+      gap: 0.2rem;
+
+      .label {
+        font-size: 0.7143rem;
+      }
+
+      .pips {
+        flex-wrap: nowrap;
+        gap: 0.2rem;
+      }
+    }
+
+    .empty {
+      font-size: 0.8571rem;
     }
   }
 }
-
 
 /******** 4. Pips ********/
 

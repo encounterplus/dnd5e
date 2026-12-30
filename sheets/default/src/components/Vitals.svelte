@@ -50,8 +50,9 @@
 
 <!-- the proficiency bonus, the Hit Point Dice, the death saves, then what the damage taken needs, near
      the Armor Class over it: the hit points and the defenses. In one row where there is room; a
-     tablet has the defenses in the side column (App). In less room the hit points come second and
-     the conditions last (sheet.css) -->
+     tablet has the defenses in the side column (App). A narrow tablet has the hit points
+     second; below 768px the conditions come last, and a phone leaves the Hit Point Dice to the Rest
+     panel (sheet.css) -->
 <div class="sheet-vitals">
   <div class="stat box">
     <BreakdownLabel class="label" of={{ kind: 'proficiency' }}>{t('Character.ProficiencyBonus')}</BreakdownLabel>
