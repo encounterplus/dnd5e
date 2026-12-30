@@ -683,8 +683,13 @@
   }
 }
 
-/* six abilities, then AC, initiative and speed as low as the row under them, three across below 768px; the
-   proficiency bonus and the hit points, in the row of the vitals, are drawn as they are */
+/* six abilities, then AC, initiative and speed as low as the row under them; on a narrow tablet
+   (476px to 767px) the abilities alone in their row, on a phone three across. The proficiency bonus
+   and the hit points, in the row of the vitals, are drawn as they are */
+#character.sheet .sheet-top {
+  display: contents;
+}
+
 #character.sheet :is(.sheet-stats, .sheet-vitals) {
   .abilities {
     display: grid;
@@ -1009,11 +1014,9 @@
   }
 }
 
-@media (max-width: 767.98px) {
-  #character.sheet .sheet-stats {
-    .abilities {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
+@media (max-width: 475.98px) {
+  #character.sheet .sheet-stats .abilities {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -1297,29 +1300,114 @@
   }
 }
 
+/* on a narrow tablet one grid of twelve columns for the abilities and the vitals: the six abilities;
+   the AC, the initiative, the speed, the proficiency bonus and the hit points; the dice, the death
+   saves and the defenses; the conditions */
+@media (min-width: 476px) and (max-width: 767.98px) {
+  #character.sheet .sheet-top {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--sheet-gap);
+
+    :is(.sheet-stats, .abilities, .sheet-vitals) {
+      display: contents;
+    }
+
+    :is(.ability, .armor-class, .stat) {
+      grid-column: span 2;
+    }
+
+    .armor-class {
+      align-self: center;
+    }
+
+    /* fields as wide as their columns, all with the same text sizes */
+    :is(.sheet-stats .abilities, .sheet-vitals) > .stat {
+      max-width: none;
+      min-height: 5.2857rem;
+      padding: 0.4rem 0.4rem 0.5rem;
+
+      > .label {
+        font-size: 0.7143rem;
+      }
+
+      > .value {
+        font-size: 1.75rem;
+        line-height: 1;
+
+        small {
+          font-size: 0.8571rem;
+        }
+      }
+    }
+
+    :is(.hit-points, .hit-dice, .death-saves, .defense-box) {
+      grid-column: span 4;
+    }
+
+    /* after the hit points */
+    :is(.hit-dice, .death-saves, .defense-box) {
+      order: 1;
+    }
+
+    .conditions {
+      order: 2;
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+/* at its narrow end the hit points have no room beside four others: they share the next row with the
+   death saves, over the dice and the defenses */
+@media (min-width: 476px) and (max-width: 599.98px) {
+  #character.sheet .sheet-top {
+    :is(.armor-class, .stat) {
+      grid-column: span 3;
+    }
+
+    :is(.hit-points, .death-saves) {
+      grid-column: span 6;
+    }
+
+    .death-saves {
+      order: 0;
+    }
+
+    .hit-dice {
+      grid-column: span 5;
+    }
+
+    .defense-box {
+      grid-column: span 7;
+    }
+  }
+}
+
 /* on a phone the hit points beside the proficiency bonus, the defenses under them, then the dice and
    the death saves, then the conditions */
-#character.sheet.narrow .sheet-vitals {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0.67fr) minmax(0, 2.05fr);
+@media (max-width: 475.98px) {
+  #character.sheet .sheet-vitals {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.67fr) minmax(0, 2.05fr);
 
-  .hit-points {
-    grid-area: 1 / 2 / auto / span 2;
-  }
+    .hit-points {
+      grid-area: 1 / 2 / auto / span 2;
+    }
 
-  .defense-box {
-    grid-area: 2 / 1 / auto / -1;
-  }
+    .defense-box {
+      grid-area: 2 / 1 / auto / -1;
+    }
 
-  .hit-dice {
-    grid-area: 3 / 1 / auto / span 2;
-  }
+    .hit-dice {
+      grid-area: 3 / 1 / auto / span 2;
+    }
 
-  .death-saves {
-    grid-area: 3 / 3;
-  }
+    .death-saves {
+      grid-area: 3 / 3;
+    }
 
-  .conditions {
-    grid-column: 1 / -1;
+    .conditions {
+      grid-column: 1 / -1;
+    }
   }
 }
 
@@ -1411,7 +1499,7 @@
   }
 }
 
-/* the tabs: a row of pills, scrolled sideways when it doesn't fit; on a phone a menu that the
+/* the tabs: a row of pills, scrolled sideways when it doesn't fit; below 600px a menu that the
    round button opens (the bar is a popover: these undo the browser's popover style) */
 #character.sheet .tab-bar {
   position: relative;
@@ -1450,7 +1538,8 @@
   display: none;
 }
 
-@media (max-width: 475.98px) {
+/* up to where the six tabs fit, with room for the longer names of other languages */
+@media (max-width: 599.98px) {
   #character.sheet .sections-button {
     position: fixed;
     right: 1rem;

@@ -66,8 +66,11 @@
 <main id="character" class="container-fluid sheet" class:narrow={layout.narrow}>
   <fieldset class="contents" disabled={locked}>
     <Header {character} snapshot={$character} />
-    <Stats snapshot={$character} />
-    <Vitals {character} snapshot={$character} />
+    <!-- one grid for both on a narrow tablet, else each its own (sheet.css, section 3) -->
+    <div class="sheet-top">
+      <Stats snapshot={$character} />
+      <Vitals {character} snapshot={$character} />
+    </div>
   </fieldset>
 
   <!-- saves, senses and skills in a column beside the tabs; on a phone one column, where they are
@@ -90,7 +93,7 @@
     {/if}
 
     <div class="sheet-main">
-      <!-- the tabs; on a phone a menu that the round button in the corner opens (sheet.css) -->
+      <!-- the tabs; below 600px a menu that the round button in the corner opens (sheet.css) -->
       <button class="sections-button" popovertarget="sections" aria-label={t('Character.Sections')} title={t('Character.Sections')}>
         <!-- the icon: Lucide's layout-grid (ISC) -->
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
