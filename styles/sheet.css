@@ -1456,6 +1456,11 @@
   }
 }
 
+/* an ability's short name, for the folded line on a phone */
+#character.sheet .ability .short {
+  display: none;
+}
+
 /* the button that folds the abilities, on a phone only */
 #character.sheet .abilities-toggle {
   display: none;
@@ -1618,7 +1623,7 @@
   }
 }
 
-/* on a phone the abilities three across, which fold away; the AC, the initiative, the speed and the proficiency bonus;
+/* on a phone the abilities three across, which fold into a line; the AC, the initiative, the speed and the proficiency bonus;
    the death saves and the hit points; the defenses and the conditions. The Hit Point Dice are in the
    Rest panel only */
 @media (max-width: 475.98px) {
@@ -1661,8 +1666,54 @@
       order: -2;
     }
 
+    /* no fade between the page's light text and the boxes' dark when they fold */
+    .ability :is(.label, a.roll) {
+      transition: none;
+    }
+
+    /* folded, a line of the short names and the modifiers, on the page itself */
     &.folded .ability {
-      display: none;
+      grid-column: span 2;
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: clamp(0.15rem, 1vw, 0.3rem);
+      max-width: none;
+      aspect-ratio: auto;
+      filter: none;
+
+      &::before,
+      &::after,
+      .full,
+      .score {
+        display: none;
+      }
+
+      .short {
+        display: inline;
+      }
+
+      .label {
+        font-size: clamp(0.7143rem, 3vw, 0.7857rem);
+        letter-spacing: normal;
+        color: var(--page-text-color);
+      }
+
+      .modifier {
+        font-size: clamp(1rem, 4.2vw, 1.1429rem);
+      }
+
+      .modifier a.roll {
+        position: relative;
+        color: #fff;
+
+        /* a finger's room */
+        &::after {
+          content: "";
+          position: absolute;
+          inset: -0.5rem -0.3rem;
+        }
+      }
     }
 
     /* the chevron in a pill as the tabs are, in the gap of the panel's bottom line; folded, on a

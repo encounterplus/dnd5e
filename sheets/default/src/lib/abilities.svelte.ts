@@ -1,5 +1,5 @@
-// Whether the six abilities are folded away on a phone (sheet.css, section 3), remembered in this
-// browser (or web view) only. They start folded.
+// Whether the six abilities are folded on a phone into a line of their short names and modifiers
+// (sheet.css, section 3), remembered in this browser (or web view) only. They start folded.
 
 const key = 'dnd5e.character.abilities'
 

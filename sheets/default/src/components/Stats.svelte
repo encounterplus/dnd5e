@@ -34,10 +34,11 @@
      opens (StatsForm); a name opens how its number is worked out (Breakdown) -->
 <div class="sheet-stats">
   <div class="abilities">
+    <!-- folded on a phone, only the short names and the modifiers, in one line (sheet.css) -->
     {#each abilities as key}
       {@const ability = view.abilities?.[key] ?? {}}
       <div class="ability">
-        <BreakdownLabel class="label" of={{ kind: 'ability', key }}>{label('Ability', key)}</BreakdownLabel>
+        <BreakdownLabel class="label" of={{ kind: 'ability', key }}><span class="full">{label('Ability', key)}</span><span class="short">{label('AbilityAbbr', key)}</span></BreakdownLabel>
         <span class="modifier"><RollLink formula={d20(ability.checkBonus ?? ability.modifier, penalty, dice)} label={label('Ability', key)} type="check">{signed(ability.modifier)}</RollLink></span>
         <span class="score">{ability.value ?? 8}</span>
       </div>
