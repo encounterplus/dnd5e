@@ -342,7 +342,7 @@
   grid-template: "portrait name . actions" auto "portrait name . experience" auto / auto minmax(0, auto) 1fr auto;
   align-items: center;
   row-gap: 0.5rem;
-  margin-block: 0.75rem 0.5rem;
+  margin-block: 0.75rem 0;
   color: #fff;
   color-scheme: dark;
 
@@ -1453,6 +1453,29 @@
 @media (min-width: 768px) and (max-width: 959.98px) {
   #character.sheet .sheet-vitals {
     grid-template-columns: 6rem minmax(0, 1fr) minmax(0, 1.1fr) 14.5rem;
+  }
+}
+
+/* on a wide screen the six abilities on a faint panel, as a phone's, apart from the AC, the initiative
+   and the speed; group-wide.svg keeps its corners' size at any width */
+@media (min-width: 960px) {
+  #character.sheet .sheet-stats .abilities {
+    position: relative;
+    isolation: isolate;
+    padding-block: 0.7rem 0.6rem;
+
+    /* out of the grid's flow, over the area of the six and the padding around it */
+    &::before {
+      content: "";
+      position: absolute;
+      grid-area: 1 / 1 / 2 / 7;
+      inset: -0.7rem 0 -0.6rem;
+      z-index: -1;
+      background: var(--plate-light-color);
+      opacity: 0.4;
+      -webkit-mask: url("../images/group-wide.svg") 0 0 / 100% 100% no-repeat;
+      mask: url("../images/group-wide.svg") 0 0 / 100% 100% no-repeat;
+    }
   }
 }
 
