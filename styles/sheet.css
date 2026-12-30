@@ -575,8 +575,80 @@
   }
 }
 
-/* below 768px the experience and the buttons share a line under the name */
-@media (max-width: 767.98px) {
+/* on a narrow tablet in one row still, all of it smaller */
+@media (min-width: 476px) and (max-width: 767.98px) {
+  #character.sheet .sheet-title {
+    row-gap: 0.4rem;
+
+    .portrait {
+      width: 4.5rem;
+      height: 4.5rem;
+      margin: 12px 0.8rem 12px 14px;
+    }
+
+    hgroup {
+      padding-block: 0.8rem;
+      padding-right: 0;
+    }
+
+    h1.title {
+      --pico-font-size: 2rem;
+    }
+
+    .subtitle {
+      margin-top: 0.15rem;
+      line-height: 1.2;
+    }
+
+    .title-actions {
+      margin-left: 1rem;
+      gap: 0.4rem;
+
+      button {
+        width: 2.4rem;
+        height: 2.4rem;
+      }
+    }
+
+    .experience {
+      min-width: 13.5rem;
+      margin-left: 1rem;
+    }
+  }
+}
+
+/* at its narrow end the experience is as wide as the buttons, the XP under the level, both at the
+   right */
+@media (min-width: 476px) and (max-width: 599.98px) {
+  #character.sheet .sheet-title {
+    .title-actions {
+      gap: 0.7rem;
+    }
+
+    .experience {
+      min-width: 0;
+      width: 8.6rem;
+      line-height: 1.2;
+    }
+
+    .xp-line strong {
+      margin-left: auto;
+    }
+
+    .xp {
+      font-size: 0.8571rem;
+      white-space: nowrap;
+
+      input {
+        width: 3.4rem;
+        font-size: inherit;
+      }
+    }
+  }
+}
+
+/* on a phone the experience and the buttons share a line under the name */
+@media (max-width: 475.98px) {
   #character.sheet .sheet-title {
     grid-template: "portrait name name" auto "experience experience actions" auto / auto minmax(0, 1fr) auto;
     row-gap: 0.75rem;
