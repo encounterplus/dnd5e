@@ -332,9 +332,12 @@
 
 /******** 2. Header ********/
 
-/* on the page: a lighter plate with a slanted end behind the portrait and the name, as long as they
-   need; the buttons, the level and the experience at the right */
+/* on the page: a lighter plate that starts with the corners and the inner gold line of the Armor Class
+   shield, and ends in the jagged strokes behind its name, fading out under the buttons, the level and the
+   experience at the right. Both are masks (images/header-*.svg), so they take the sheet's colors */
 #character.sheet .sheet-title {
+  --plate-tail: min(32rem, 50%);
+  isolation: isolate;
   display: grid;
   grid-template: "portrait name . actions" auto "portrait name . experience" auto / auto minmax(0, auto) 1fr auto;
   align-items: center;
@@ -343,12 +346,26 @@
   color: #fff;
   color-scheme: dark;
 
-  &::before {
+  &::before,
+  &::after {
     content: "";
-    grid-area: 1 / portrait-start / -1 / name-end;
+    grid-area: 1 / 1 / -1 / -1;
     align-self: stretch;
-    background: linear-gradient(to bottom, #FFFFFF14, transparent 60%), linear-gradient(to right, var(--plate-dark-color), var(--plate-light-color));
-    clip-path: polygon(0 0, 100% 0, calc(100% - 3rem) 100%, 0 100%);
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  /* the tail starts a pixel under the panel, so no seam shows */
+  &::before {
+    background: linear-gradient(to bottom, #FFFFFF14, transparent 60%), linear-gradient(to right, var(--plate-dark-color), var(--plate-light-color) 55%, color-mix(in srgb, var(--plate-light-color) 25%, transparent));
+    -webkit-mask: url("../images/header-fill.svg?v=5") 0 0 / calc(100% - var(--plate-tail) + 1px) 100% no-repeat, url("../images/header-tail.svg") 100% 0 / var(--plate-tail) 100% no-repeat;
+    mask: url("../images/header-fill.svg?v=5") 0 0 / calc(100% - var(--plate-tail) + 1px) 100% no-repeat, url("../images/header-tail.svg") 100% 0 / var(--plate-tail) 100% no-repeat;
+  }
+
+  &::after {
+    background-color: var(--page-line-color);
+    -webkit-mask: url("../images/header-frame.svg?v=8") 0 0 / calc(100% - var(--plate-tail)) 100% no-repeat;
+    mask: url("../images/header-frame.svg?v=8") 0 0 / calc(100% - var(--plate-tail)) 100% no-repeat;
   }
 
   > * {
@@ -363,23 +380,37 @@
     grid-area: portrait;
     width: 5.5rem;
     height: 5.5rem;
-    margin: 0.6rem 1rem 0.6rem 0.6rem;
-    object-fit: cover;
-    border: 2px solid var(--page-line-color);
-    border-radius: 6px;
+    margin: 1.15rem 1rem 1.15rem 1.3rem;
+    /* in the boxes' frame (section 1), its corners cut to match */
     background-color: var(--page-field-color);
-    box-shadow: 0 2px 6px #0006;
+    clip-path: polygon(7.7px 0, calc(100% - 7.7px) 0, 100% 7.7px, 100% calc(100% - 7.7px), calc(100% - 7.7px) 100%, 7.7px 100%, 0 calc(100% - 7.7px), 0 7.7px);
+
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-color: var(--page-line-color);
+      -webkit-mask: url("../images/stat-frame.svg?v=3") 0 0 / 100% 100% no-repeat;
+      mask: url("../images/stat-frame.svg?v=3") 0 0 / 100% 100% no-repeat;
+    }
   }
 
   hgroup {
     grid-area: name;
     min-width: 0;
     margin: 0;
-    padding: 0.6rem 4.5rem 0.6rem 0;
+    padding: 1rem 1.5rem 1rem 0;
 
     /* no portrait before it */
     &:first-child {
-      padding-left: 1.2rem;
+      padding-left: 1.6rem;
     }
   }
 
@@ -418,14 +449,31 @@
       height: 2.6rem;
       margin: 0;
       padding: 0;
-      border: 1px solid color-mix(in srgb, var(--page-line-color) 70%, transparent);
-      border-radius: 6px;
-      background-color: var(--page-field-color);
+      position: relative;
+      isolation: isolate;
+      border: none;
+      border-radius: 7px;
+      background: none;
       color: var(--page-text-color);
+
+      /* cut corners as the boxes', with one line: the frame's second one would crowd the icon */
+      &::before,
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background-color: var(--button-line-color, var(--page-line-color));
+        clip-path: polygon(7px 0, calc(100% - 7px) 0, 100% 7px, 100% calc(100% - 7px), calc(100% - 7px) 100%, 7px 100%, 0 calc(100% - 7px), 0 7px);
+      }
+
+      &::after {
+        inset: 1.5px;
+        background-color: var(--page-field-color);
+      }
 
       @media (hover: hover) {
         &:hover {
-          border-color: var(--page-line-color);
           color: #fff;
         }
       }
@@ -448,7 +496,7 @@
 
     /* Heroic Inspiration: the crown is filled while the character has it */
     .inspiration.on {
-      border-color: #F6C65B;
+      --button-line-color: #F6C65B;
       color: #F6C65B;
 
       .crown {
@@ -527,19 +575,21 @@
   }
 }
 
-/* on a phone the experience and the buttons share a line under the name */
-@media (max-width: 475.98px) {
+/* below 768px the experience and the buttons share a line under the name */
+@media (max-width: 767.98px) {
   #character.sheet .sheet-title {
     grid-template: "portrait name name" auto "experience experience actions" auto / auto minmax(0, 1fr) auto;
     row-gap: 0.75rem;
 
-    &::before {
+    --plate-tail: 45%;
+
+    &::before,
+    &::after {
       grid-row: 1;
-      clip-path: polygon(0 0, 100% 0, calc(100% - 1.5rem) 100%, 0 100%);
     }
 
     hgroup {
-      padding-right: 2rem;
+      padding-right: 1rem;
     }
 
     .portrait {

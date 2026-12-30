@@ -1,0 +1,11 @@
+<!-- The start of the header's plate, a mask for a box of any size, at least 80px high (no viewBox:
+     percentages are the box's own, the rest px): the two left corners scooped in a
+     shallow arc, much as the shoulders of the Armor Class shield, always the same size, and the
+     rest filled. header-tail.svg goes on where it ends -->
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+<defs><path id="corner" d="M13,0A27.73,27.73 0 0 1 0,13L0,40L40,40L40,0Z"/></defs>
+<use href="#corner"/>
+<svg y="100%" overflow="visible"><g transform="scale(1,-1)"><use href="#corner"/></g></svg>
+<svg y="-39" width="40" height="100%"><rect y="78" width="40" height="100%"/></svg>
+<rect x="39" width="100%" height="100%"/>
+</svg>

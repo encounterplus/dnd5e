@@ -33,7 +33,7 @@
      inspiration, Rest (its panel: components/Rest) and the pencil of the scores and overrides
      (components/StatsForm) at the right, the level and experience under them -->
 <header class="sheet-title">
-  {#if portrait}<img class="portrait" alt={t('Character.Portrait')} src={portrait}>{/if}
+  {#if portrait}<div class="portrait"><img alt={t('Character.Portrait')} src={portrait}></div>{/if}
   <hgroup>
     <h1 class="title">{model.name ?? ''}</h1>
     <p class="subtitle">
