@@ -1,9 +1,9 @@
 {
   "author" : "Encounter+ Dev Team",
-  "banner" : "images/banner.jpg",
+  "banner" : "images/dnd5e-banner-unofficial.jpg",
   "descr" : "This game system provides support for **Dungeons & Dragons 5E** role playing game.",
   "id" : "dnd5e",
-  "image" : "images/icon.jpg",
+  "image" : "images/dnd5e-icon.jpg",
   "name" : "Dungeons & Dragons 5E",
   "package" : "https://github.com/encounterplus/dnd5e/releases/latest/download/manifest.json",
   "repository" : "https://github.com/encounterplus/dnd5e",

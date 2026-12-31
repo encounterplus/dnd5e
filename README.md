@@ -1,4 +1,4 @@
-![D&D 5E Game System Encounter+](images/banner.jpg)
+![D&D 5E Game System Encounter+](images/dnd5e-banner-unofficial.jpg)
 
 # D&D 5E game system for Encounter+
 
@@ -8,7 +8,7 @@ The fifth edition game system for Encounter+. It supports both the 2014 ruleset 
 
 - **Entity types:** characters, monsters, NPCs, vehicles, spells, items, feats, backgrounds, species (and the older races), classes, subclasses, rules and tables.
 - **Two rulesets:** choose the default ruleset in the system settings. Each entry records the ruleset it was written for, and monsters show the stat block of their ruleset: the 2014 parchment one or the 2024 one.
-- **SRD 5.2.1 content** in the [dnd5e-srd](https://github.com/encounterplus/dnd5e-srd) module: 335 monsters, 339 spells, 1,372 items, 12 classes with 12 subclasses, 9 species, 4 backgrounds, 17 feats, 86 rules entries and 48 tables.
+- **SRD 5.2.1 content** in the [dnd5e-srd](https://github.com/encounterplus/dnd5e-srd) module: 334 monsters, 339 spells, 1,303 items, 12 classes with 12 subclasses, 9 species, 4 backgrounds, 17 feats, 94 rules entries, 47 tables and 12 example characters.
 - **Combat tracker:** hit point bars, AC, passive scores and challenge rating shown on each combatant, with automatic initiative rolls for hostile and neutral combatants.
 - **Languages:** English, French and Swedish.
 
