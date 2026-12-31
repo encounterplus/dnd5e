@@ -60,7 +60,7 @@
     document.title = $character.model.name || t('Entity.Character')
   })
 
-  // the sheet's color is the first class's (sheet.css, section 1), told by its reference
+  // the sheet's color is the first class's (sheet.css, Settings), told by its reference
   // (/class/wizard/srd-521), whatever the language; by its name when it was written by hand
   $effect(() => {
     const first = $character.model.data.classes?.[0]
@@ -87,7 +87,7 @@
   <fieldset class="contents" disabled={locked}>
     <Header {character} snapshot={$character} />
   </fieldset>
-  <!-- one grid for both below 768px, else each its own (sheet.css, section 3) -->
+  <!-- one grid for both below 768px, else each its own (sheet.css, Abilities, Defenses & Vitals) -->
   <div class="sheet-top" class:folded={abilityScores.folded}>
     <!-- folds the abilities, on a phone only, at the foot of their panel; outside the fieldset, so a
          viewer who can't write folds them too -->

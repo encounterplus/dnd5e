@@ -4,7 +4,7 @@
   import { dialogs, type DialogName } from './dialogs.svelte'
   import { t } from './labels'
 
-  // A panel from the right (sheet.css, section 10), open while `dialogs.open` names it: a rest, a
+  // A panel from the right (sheet.css, Panels), open while `dialogs.open` names it: a rest, a
   // class's features. Escape, the close button and a tap outside close it. As Pirate Borg's and
   // Dračí Hlídka's sheets have it. `centered` makes it a small dialog in the middle instead, over the
   // same darkening (components/HitPoints).

@@ -1,96 +1,99 @@
 /*
  D&D 5E character sheet (sheets/default), on top of default.css
  ----------------
- Plain rounded boxes for now, the look comes later. The layout follows D&D Beyond's: header,
- abilities and defenses, vitals, then saving throws, senses and skills beside the tabs, at most
- 68rem wide as Daggerheart's; below 768px one column, where the side column becomes the Abilities
- tab (App.svelte).
+ To change the look, start in section 1: colors, text sizes, spacing and widths are variables there.
+ To start another system's sheet from this one, take sections 1 to 4 (settings, page, shared pieces,
+ boxes), then what you need of the rest.
 
- The page is dark in either theme, in the color of the character's first class (section 1), red
- without one. The boxes on it follow the app's
- interface as the views do: light, or with the night view theme under a dark interface
- (themes/night.css, and section 11 here) dark with light text. Colors are variables, so the theme only redefines them.
-
- Everything is under #character.sheet or :root.character-sheet: `.sheet` tells it from the GM card,
- which shares #character and whose pieces (default.css, section 10) the sheet reuses.
+ The page is dark in either theme, in the color of the character's first class. The boxes on it are
+ light, or dark with the night view theme under a dark interface.
 
  contents
-   1. page, boxes & form controls
-   2. header
-   3. abilities, defenses & vitals
-   4. pips
-   5. body columns & tabs
-   6. checks: saving throws & skills
-   7. tables: actions, spells, items
-   8. spellcasting, currency, features, story
-   9. roll card
-  10. panels: rest, features, the side boxes' forms
-  11. the night view theme
+   1. settings: sizes, colors, the classes' colors, the night theme
+   2. page & background picture
+   3. shared pieces: text, buttons, fields, menus, checkboxes & pips
+   4. boxes: frames & headings
+   5. header
+   6. abilities, defenses & vitals
+   7. conditions & defenses
+   8. columns & tabs
+   9. checks: saving throws, skills, senses
+  10. tables: actions, spells, items
+  11. entries: uses, forms, rolls
+  12. spellcasting, inventory, features, story
+  13. roll card
+  14. panels
+
+ scopes
+   :root.character-sheet          the whole page, panels and roll card too (the class is in index.html)
+   #character.sheet               the sheet itself. `.sheet` tells it from the GM card, which shares
+                                  #character and whose pieces (default.css, Character Card) it reuses
+   .panel-dialog, .outcome        the panels and the roll card, outside #character (App.svelte)
+
+ widths (media queries can't read variables; lib/layout.svelte.ts has the ones marked *)
+   up to 475.98px     phone: one column, the abilities fold
+   476 to 767.98px*   narrow tablet: one column; tighter below 720 and 600px
+   below 600px        the tabs are a menu, spells and actions take two lines
+   768 to 959.98px*   tablet: two columns, the defenses in the side one
+   from 960px         everything
 
  rules are in cascade order: many share a specificity, so moving one can change which wins
  */
 
-/******** 1. Page, Boxes & Form Controls ********/
+/******** 1. Settings ********/
 
-/* text sizes: what is read or entered is 1rem, the views' body size; the small lines beside it,
-   hints and small buttons 0.8571rem; labels, column headings and the notes under a stat 0.7143rem */
-
-/* the class is on <html> in the sheet's index.html: the scrollbar always shown, so tabs that fit
-   and tabs that don't keep the same width */
 :root.character-sheet {
-  overflow-y: scroll;
-}
-
-/* Pico's checked boxes, radios and primary buttons in the sheet's color, not its blue: on the page,
-   so the panels outside #character (section 10) have it too */
-:root.character-sheet {
-  --pico-primary-background: var(--tint-color);
-  --pico-primary-border: var(--tint-color);
-  --pico-primary-hover-background: var(--primary-color);
-  --pico-primary-hover-border: var(--primary-color);
-  --pico-primary-focus: color-mix(in srgb, var(--tint-color) 25%, transparent);
-  --pico-primary-inverse: #fff;
-
-  /* what the browser draws itself (number arrows, scrollbars, a select's list) matches the paper it
-     is on, not the interface; the night theme turns it */
-  --sheet-color-scheme: light;
+  /* sizes. Text that is read or entered is 1rem, the views' body size */
+  --text-large: 1.5rem;        /* the numbers */
+  --text-small: 0.8571rem;     /* lines beside the text, hints, small buttons */
+  --text-tiny: 0.7143rem;      /* labels, column headings, notes under a stat */
+  --sheet-width: 66.5rem;      /* the content, 68rem with the page's padding */
+  --side-width: 17rem;         /* the side column */
+  --sheet-gap: 0.75rem;        /* between boxes and columns */
+  --stat-height: 5.2857rem;    /* 74px: Armor Class, initiative, speed */
 
   /* the sheet's color: a hue and how strong it is, the books' red unless the first class has its own
      (below). Everything tinted is that hue at a set lightness, so text reads the same in all of them */
   --class-hue: 32;
   --class-chroma: 1;
-  --class-lift: 0;      /* lightness added to the page and the header's plate only, never to text */
+  --class-lift: 0;             /* lightness added to the page and the header's plate only, never to text */
 
-  /* default.css's reds in that color: titles, headings and links; rules, dividers and marks */
-  --tint-color: oklch(0.3131 calc(0.0965 * var(--class-chroma)) calc(var(--class-hue) + 0.2));
-  --primary-color: oklch(0.4636 calc(0.1517 * var(--class-chroma)) calc(var(--class-hue) - 0.8));
+  /* default.css's reds in that color */
+  --tint-color: oklch(0.3131 calc(0.0965 * var(--class-chroma)) calc(var(--class-hue) + 0.2));       /* titles, headings, links */
+  --primary-color: oklch(0.4636 calc(0.1517 * var(--class-chroma)) calc(var(--class-hue) - 0.8));    /* rules, dividers, marks */
   --table-row-color: color-mix(in srgb, var(--primary-color) 20%, transparent);
   --blockquote-color: color-mix(in srgb, var(--tint-color) 10%, transparent);
+  --alert-color: #9C2B1B;      /* what is wrong or suffered: red for every class */
 
-  /* what is wrong or suffered: red for every class */
-  --alert-color: #9C2B1B;
-
-  /* the page behind the boxes: dark in either theme, lit from the top. Past the sheet's ends too,
-     where the page is pulled further */
+  /* the page behind the boxes, lit from the top, and what stands on it */
   --page-light-color: oklch(calc(0.3519 + var(--class-lift)) calc(0.1139 * var(--class-chroma)) calc(var(--class-hue) - 0.9));
   --page-dark-color: oklch(0.1652 calc(0.0346 * var(--class-chroma)) calc(var(--class-hue) - 3.1));
-  --page-line-color: #D3AE73;      /* gold: the frames, the tabs, the lines on the page */
-  --page-text-color: #E3CBA8;      /* small text that stands on the page itself */
-  --page-field-color: oklch(0.1537 calc(0.0411 * var(--class-chroma)) calc(var(--class-hue) + 3.6));    /* the tabs and buttons on it */
-  --plate-light-color: oklch(calc(0.4275 + var(--class-lift)) calc(0.1355 * var(--class-chroma)) calc(var(--class-hue) - 0.5));    /* the header's plate */
+  --page-line-color: #D3AE73;  /* gold: the frames, the tabs, the lines */
+  --page-text-color: #E3CBA8;
+  --page-field-color: oklch(0.1537 calc(0.0411 * var(--class-chroma)) calc(var(--class-hue) + 3.6));    /* the tabs and buttons */
+  --page-rule: linear-gradient(var(--page-line-color) 2px, transparent 2px 4px, var(--page-line-color) 4px) center / 100% 5px no-repeat;    /* a double gold line: 2px, a gap of 2px, 1px */
+
+  /* the header's plate, the open tab, the panel behind the abilities */
+  --plate-light-color: oklch(calc(0.4275 + var(--class-lift)) calc(0.1355 * var(--class-chroma)) calc(var(--class-hue) - 0.5));
   --plate-dark-color: oklch(calc(0.3334 + var(--class-lift)) calc(0.1045 * var(--class-chroma)) calc(var(--class-hue) - 0.9));
-  --box-shadow-color: #00000066;
+
+  /* the boxes and panels */
   --panel-color: #FBF7EF;
-  background-color: var(--page-dark-color);
+  --box-shadow-color: #00000066;
+  --sheet-color-scheme: light;    /* for what the browser draws on them: number arrows, scrollbars, menus */
+
+  /* Pico's checked boxes, radios and primary buttons (their borders follow) */
+  --pico-primary-background: var(--tint-color);
+  --pico-primary-hover-background: var(--primary-color);
+  --pico-primary-focus: color-mix(in srgb, var(--tint-color) 25%, transparent);
 }
 
 /* the classes' colors, by the first class's reference (App.svelte sets data-class): close to their
-   icons on D&D Beyond (2014's or 2024's), adjusted to look good at the sheet's lightness and to
-   differ from each other. One that isn't here, homebrew too, keeps the red. Without the attribute the
-   character hasn't loaded yet: grey, so no other class's color flashes before its own. In :where(),
-   so they weigh no more than a custom.css rule on :root.character-sheet, which comes later and wins */
+   icons on D&D Beyond, adjusted to look good at the sheet's lightness and to differ from each other.
+   One that isn't here, homebrew too, keeps the red. In :where(), so they weigh no more than a
+   custom.css rule on :root.character-sheet, which comes later and wins */
 :root.character-sheet {
-  &:where(:not([data-class])) { --class-chroma: 0; }
+  &:where(:not([data-class])) { --class-chroma: 0; }    /* not loaded yet: grey, so no other class's color flashes */
   &:where([data-class="artificer"]) { --class-hue: 54; --class-chroma: 0.8; }     /* copper */
   &:where([data-class="barbarian"]) { --class-hue: 40; --class-chroma: 0.9; }     /* terracotta */
   &:where([data-class="bard"]) { --class-hue: 340; --class-chroma: 0.8; }         /* magenta */
@@ -108,14 +111,65 @@
   &:where([data-own-color]) { --class-hue: var(--own-hue); --class-chroma: var(--own-chroma); --class-lift: 0; }
 }
 
-/* a picture behind the boxes: the character's (lib/appearance.svelte.ts), or the one a module's or
-   campaign's custom.css sets as this layer's background-image, which wins (not through a variable: a relative url() in one is looked up beside this file).
-   It stays in place while the page scrolls, and shows only in part, so it takes the page's color and
-   the text on the page stays readable. This selector, --page-background-opacity, --class-hue and
-   --class-chroma are what README.md documents for custom.css: don't rename them */
-#character.sheet {
-  isolation: isolate;
+/* the night view theme under a dark interface, beside the colors themes/night.css sets.
+   :root[…].character-sheet outranks the settings above */
+@media (prefers-color-scheme: dark) {
+  :root[data-view-theme="night"].character-sheet {
+    /* themes/night.css's lifted reds in the class's color */
+    --tint-color: oklch(0.7565 calc(0.0921 * var(--class-chroma)) calc(var(--class-hue) + 7.5));
+    --primary-color: oklch(0.5926 calc(0.1377 * var(--class-chroma)) var(--class-hue));
+    --table-row-color: color-mix(in srgb, var(--primary-color) 20%, transparent);
+    --blockquote-color: color-mix(in srgb, var(--tint-color) 10%, transparent);
+    --alert-color: #C25A47;
 
+    /* the page near black with a trace of the class's color, so the gold frames stand out; the full
+       color stays on the header's plate, the open tab, titles and marks */
+    --page-light-color: oklch(0.235 calc(0.022 * var(--class-chroma)) var(--class-hue));
+    --page-dark-color: oklch(0.145 calc(0.008 * var(--class-chroma)) var(--class-hue));
+    --page-line-color: #A88B5E;
+    --page-field-color: oklch(0.17 calc(0.012 * var(--class-chroma)) var(--class-hue));
+    --plate-light-color: oklch(calc(0.3618 + var(--class-lift)) calc(0.1080 * var(--class-chroma)) calc(var(--class-hue) - 0.2));
+    --plate-dark-color: oklch(calc(0.2763 + var(--class-lift)) calc(0.0813 * var(--class-chroma)) calc(var(--class-hue) - 0.6));
+
+    /* the panels as in themes/night.css */
+    --panel-color: #211F1D;
+    --sheet-color-scheme: dark;
+
+    /* the stronger color, since their marks and text are white */
+    --pico-primary-background: var(--primary-color);
+    --pico-primary-hover-background: oklch(0.5290 calc(0.1290 * var(--class-chroma)) calc(var(--class-hue) - 0.1));
+  }
+}
+
+/******** 2. Page & Background Picture ********/
+
+:root.character-sheet {
+  overflow-y: scroll;    /* always, so tabs that fit and tabs that don't keep the same width */
+  background-color: var(--page-dark-color);    /* past the sheet's ends, where the page is pulled further */
+}
+
+/* across the window and down to its foot, the content in the middle */
+#character.sheet {
+  /* compact form controls */
+  --pico-form-element-spacing-vertical: 0.25rem;
+  --pico-form-element-spacing-horizontal: 0.4rem;
+  --pico-spacing: 0.75rem;
+
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sheet-gap);
+  min-height: 100dvh;
+  padding-inline: max(var(--pico-spacing), (100% - var(--sheet-width)) / 2);
+  background: radial-gradient(120% 50rem at 50% 0, var(--page-light-color), var(--page-dark-color)) no-repeat var(--page-dark-color);
+  line-height: 1.3;
+
+  /* a picture behind the boxes: the character's (lib/appearance.svelte.ts), or the one a module's or
+     campaign's custom.css sets as this layer's background-image, which wins (not through a variable:
+     a relative url() in one is looked up beside this file). It stays in place while the page scrolls,
+     and shows only in part, so it takes the page's color and the text on the page stays readable. This
+     selector, --page-background-opacity, --class-hue and --class-chroma are what README.md documents
+     for custom.css: don't rename them */
   &::before {
     content: "";
     position: fixed;
@@ -125,10 +179,32 @@
     opacity: var(--page-background-opacity, 0.4);
     pointer-events: none;
   }
+
+  /* the page's foot: a rule, then the token and where the character is */
+  > hr {
+    margin: 0;
+    background: color-mix(in srgb, var(--page-line-color) 60%, transparent);
+  }
+
+  > footer,
+  > footer p {
+    color: var(--page-text-color);
+
+    a {
+      color: var(--page-line-color);
+    }
+  }
+
+  /* what a viewer who can't change the character sees: App.svelte disables these fieldsets, so
+     the sheet's own buttons go grey with the inputs; rolls and tabs stay */
+  fieldset.contents {
+    display: contents;
+  }
 }
 
-/* the picture as it is, without the page's color over it (data.sheetBackground.tint is false). custom.css's
-   opacity still wins. What stands on the page itself gets a dark edge, for the light parts of a picture */
+/* the picture as it is, without the page's color over it (data.sheetBackground.tint is false).
+   custom.css's opacity still wins. What stands on the page itself gets a dark edge, for the light
+   parts of a picture */
 :root.character-sheet:where([data-untinted-background]) {
   --page-background-opacity: 1;
   --page-text-shadow: 0 0 2px #000, 0 0 4px #000C, 0 1px 6px #000C;
@@ -150,15 +226,230 @@
   filter: blur(12px);
 }
 
-#character.sheet,
-:root.character-sheet dialog.panel-dialog > article,
-:root.character-sheet .outcome {
-  color-scheme: var(--sheet-color-scheme);
+/******** 3. Shared Pieces ********/
+
+/* --- text --- */
+
+:root.character-sheet {
+  .label {
+    font-size: var(--text-tiny);
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--muted-color);
+  }
+
+  .hint {
+    font-size: var(--text-small);
+    color: var(--muted-color);
+  }
 }
 
+#character.sheet {
+  a {
+    color: var(--tint-color);
+  }
+
+  .label {
+    line-height: 1.15;
+  }
+
+  .hint {
+    margin: var(--sheet-gap) 0 0;
+  }
+
+  /* a note on the page itself, not in a box */
+  [role="tabpanel"] > .hint {
+    color: var(--page-text-color);
+  }
+
+  .empty,
+  .summary {
+    margin: 0;
+    font-size: var(--text-small);
+    color: var(--muted-color);
+  }
+
+  :is(.conditions, .defense-box) .empty {
+    font-size: 1rem;
+  }
+
+  /* more than the rules allow, such as four attuned items */
+  .over {
+    color: var(--alert-color);
+    font-weight: 600;
+  }
+
+  /* an entry added by hand that has no name yet */
+  .unnamed {
+    font-style: italic;
+    color: var(--muted-color);
+  }
+
+  .markdown p {
+    margin-bottom: 0.4rem;
+  }
+
+  details summary {
+    line-height: 1.3;
+  }
+
+  details summary small,
+  td small {
+    display: block;
+    font-size: var(--text-small);
+    color: var(--subtitle2-color);
+  }
+
+  /* an opened entry's name keeps its color: Pico mutes it */
+  details[open] > summary {
+    --pico-accordion-open-summary-color: var(--pico-color);
+    margin-bottom: 0.3rem;
+  }
+
+  /* the dice a roll adds after its bonus (RollLink's dice: Bless's +1d4) */
+  a.roll .dice {
+    font-size: 0.75em;
+    font-weight: 400;
+    white-space: nowrap;
+  }
+}
+
+/* --- buttons --- */
+
+#character.sheet button {
+  padding: 0.35rem 0.85rem;
+  line-height: 1.2;
+}
+
+/* Cast, Use, End */
+:root.character-sheet button.small,
+#character.sheet button.small {
+  padding: 0.3rem 0.7rem;
+  font-size: var(--text-small);
+}
+
+/* an icon alone: the pencil, remove, a heading's buttons, the Move menu, the info button */
+#character.sheet :is(.edit, .remove, .move, .breakdown-label.info) {
+  display: inline-flex;
+  padding: 0.2rem;
+  border: none;
+  background: none;
+  color: var(--muted-color);
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+  }
+}
+
+#character.sheet :is(.edit, .remove) {
+  &:hover {
+    color: var(--primary-color);
+  }
+
+  /* the pencil of the entry whose form is open */
+  &[aria-pressed="true"] {
+    color: var(--tint-color);
+  }
+}
+
+/* a button with the browser's own menu laid over it, unseen: a tap opens the system's menu. Move, and
+   Cast when there is more than one way to cast */
+#character.sheet :is(.move, .cast-menu) {
+  position: relative;
+  display: inline-flex;
+
+  select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+}
+
+#character.sheet .move {
+  vertical-align: middle;
+
+  &:hover,
+  &:focus-within {
+    color: var(--tint-color);
+  }
+}
+
+#character.sheet .cast-menu {
+  &:hover button,
+  &:focus-within button {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+  }
+}
+
+/* a number's name, which opens how it's worked out (lib/BreakdownLabel): plain until it's pointed
+   at, not Pico's [role=button] */
+#character.sheet .breakdown-label {
+  position: relative;
+  padding: 0;
+  border: none;
+  border-radius: 3px;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  text-align: inherit;
+  /* it changes nothing, so it opens for a viewer who can't write too: Pico turns buttons in a
+     disabled fieldset off */
+  opacity: 1;
+  pointer-events: auto;
+
+  &.label {
+    font-size: var(--text-tiny);
+    line-height: 1.15;
+    color: var(--muted-color);
+  }
+
+  /* a finger's room around the small ones over a stat */
+  &.label::after {
+    content: "";
+    position: absolute;
+    inset: -0.4rem -0.6rem -0.1rem;
+  }
+
+  &.info {
+    padding: 0.2rem;
+    color: var(--muted-color);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--tint-color);
+    outline-offset: 2px;
+  }
+
+  /* a table's edge would cut the ring off */
+  .casters &:focus-visible {
+    outline: none;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--tint-color);
+      text-decoration: underline dotted;
+      text-underline-offset: 0.2em;
+    }
+  }
+}
+
+/* --- fields --- */
+
+/* on the panel's colors, light or dark */
 #character.sheet,
 :root.character-sheet dialog.panel-dialog {
-  /* form controls on the panel's colors, light or dark */
   --pico-form-element-background-color: var(--panel-color);
   --pico-form-element-active-background-color: var(--panel-color);
   --pico-form-element-selected-background-color: var(--ability-cell-color);
@@ -169,35 +460,157 @@
   --pico-form-element-placeholder-color: var(--muted-color);
 }
 
+#character.sheet,
+:root.character-sheet dialog.panel-dialog > article,
+:root.character-sheet .outcome {
+  color-scheme: var(--sheet-color-scheme);
+}
+
 #character.sheet {
-  --sheet-gap: 0.75rem;
-  --box-radius: 10px;
-
-  /* compact form controls */
-  --pico-form-element-spacing-vertical: 0.25rem;
-  --pico-form-element-spacing-horizontal: 0.4rem;
-  --pico-spacing: 0.75rem;
-
-  display: flex;
-  flex-direction: column;
-  gap: var(--sheet-gap);
-  /* across the window and down to its foot, the content in the middle: 68rem with the padding */
-  background: radial-gradient(120% 50rem at 50% 0, var(--page-light-color), var(--page-dark-color)) no-repeat var(--page-dark-color);
-  min-height: 100dvh;
-  padding-inline: max(var(--pico-spacing), (100% - 66.5rem) / 2);
-  line-height: 1.3;
-
-  a {
-    color: var(--tint-color);
+  input:not([type="checkbox"], [type="radio"]),
+  select,
+  textarea,
+  label {
+    margin: 0;
   }
 
-  /* the boxes, in the printed sheet's frame with cut corners, gold as the abilities' (section 3):
-     the lines over the inside, both drawn at the box's own size with corners that are always the
-     same. The inside is cut to match (in px, as the frame's corners). --frame-color and
-     --frame-fill mark a box that stands out */
+  /* a unit or note beside a field, on its line: not Pico's help line under one */
+  input + small {
+    width: auto;
+    margin: 0;
+  }
+
+  /* a number written where it stands, not in a field: the XP, the hit points, the Hit Point Dice. A
+     line under it while it's edited, no arrows beside it */
+  :is(.xp, .hp-values, .dice-count) input {
+    height: auto;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    font-weight: 700;
+    color: var(--tint-color);
+    -moz-appearance: textfield;
+
+    &::-webkit-inner-spin-button,
+    &::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    &:focus {
+      box-shadow: inset 0 -1px 0 var(--tint-color);
+    }
+  }
+
+  /* a field under its label */
+  :is(.slot-level, .slot-editor label, .coins label, .choice-actions label, .story-columns label) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  /* lower menus: in a heading, a slot, a feature */
+  :is(.class-header, .attunement, .choice, .choice-actions) select {
+    padding-block: 0.2rem;
+  }
+
+  /* the smallest: a damage type beside its dice, a class under a spell's name */
+  :is(.damage-type, .spell-class) {
+    width: auto;
+    padding: 0.1rem 1.8rem 0.1rem 0.4rem;
+    background-position: center right 0.4rem;
+    font-size: var(--text-small);
+  }
+}
+
+/* --- checkboxes & pips --- */
+
+/* a tick shows whole at once: Pico fades the fill over 0.2s but not the mark, and in the app the
+   fade stops half way while the app works the change out */
+#character.sheet input[type="checkbox"] {
+  transition: none;
+}
+
+/* large enough for a finger, in the panels too; the tick grows with the box */
+#character.sheet,
+:root.character-sheet .panel-dialog {
+  input[type="checkbox"],
+  input[type="radio"] {
+    width: 1.2143rem;
+    height: 1.2143rem;
+  }
+
+  input[type="checkbox"]:checked {
+    background-size: 0.8rem auto;
+  }
+}
+
+/* checkboxes in a row: spell slots, death saves, exhaustion, uses. No larger: exhaustion's six have
+   to fit half a phone's width. Whole pixels (15 and 5 at 14px), or some circles come out oval */
+#character.sheet .pips,
+:root.character-sheet .panel-dialog .pips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.3571rem;
+
+  input[type="checkbox"] {
+    flex: none;
+    width: 1.0714rem;
+    height: 1.0714rem;
+    margin: 0;
+    border-color: var(--primary-color);
+    background-color: var(--panel-color);
+  }
+
+  &.round input[type="checkbox"] {
+    border-radius: 50%;
+  }
+
+  &.square input[type="checkbox"] {
+    border-radius: 3px;
+  }
+
+  input[type="checkbox"]:checked {
+    background-color: var(--pico-primary-background);
+    border-color: var(--pico-primary-background);
+  }
+}
+
+/******** 4. Boxes ********/
+
+/* what stands on the page, in the printed sheet's frames. A frame is two layers behind the content,
+   the inside (::before) and the gold lines (::after), each cut out by an image, so they take the
+   sheet's colors. --frame-color and --frame-fill mark one that stands out. (:where() leaves out the
+   skills' .ability without weighing more than the rules below) */
+#character.sheet :is(.box, :where(.sheet-stats) .ability, .ac-shield) {
+  position: relative;
+  isolation: isolate;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    mask: 0 0 / 100% 100% no-repeat;
+    pointer-events: none;
+  }
+
+  &::before {
+    background-color: var(--frame-fill, var(--panel-color));
+  }
+
+  &::after {
+    background-color: var(--frame-color, var(--page-line-color));
+  }
+}
+
+#character.sheet {
+  /* any size: stat-frame.svg's cut corners are always the same (7.7px), only its lines stretch, and
+     the inside is cut to match */
   .box {
-    position: relative;
-    isolation: isolate;
     min-width: 0;
     margin: 0;
     padding: 0.7rem 0.95rem;
@@ -206,24 +619,12 @@
     border-radius: 12px;
     box-shadow: 0 2px 5px var(--box-shadow-color);
 
-    &::before,
-    &::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      pointer-events: none;
-    }
-
     &::before {
-      background-color: var(--frame-fill, var(--panel-color));
       clip-path: polygon(7.7px 1px, calc(100% - 7.7px) 1px, calc(100% - 1px) 7.7px, calc(100% - 1px) calc(100% - 7.7px), calc(100% - 7.7px) calc(100% - 1px), 7.7px calc(100% - 1px), 1px calc(100% - 7.7px), 1px 7.7px);
     }
 
     &::after {
-      background-color: var(--frame-color, var(--page-line-color));
-      -webkit-mask: url("../images/stat-frame.svg?v=3") 0 0 / 100% 100% no-repeat;
-      mask: url("../images/stat-frame.svg?v=3") 0 0 / 100% 100% no-repeat;
+      mask-image: url("../images/stat-frame.svg?v=3");
     }
   }
 
@@ -239,44 +640,36 @@
 
     &::before {
       clip-path: none;
-      -webkit-mask: url("../images/panel-fill.svg?v=3") 0 0 / 100% 100% no-repeat;
-      mask: url("../images/panel-fill.svg?v=3") 0 0 / 100% 100% no-repeat;
+      mask-image: url("../images/panel-fill.svg?v=3");
     }
 
     &::after {
-      -webkit-mask-image: url("../images/panel-frame.svg?v=2");
       mask-image: url("../images/panel-frame.svg?v=2");
     }
   }
 
   /* the box's padding is the space at its foot: nothing in it adds its own */
   .box > :last-child,
-  .markdown > :last-child {
-    margin-bottom: 0;
-  }
-
+  .markdown > :last-child,
   .table-responsive {
     margin-bottom: 0;
   }
 
-  /* box headings: small capitals of the body font over a rule; as tall as a heading with a button */
+  /* headings: small capitals of the body font over a rule; as tall as a heading with a button */
   .box h3 {
-    margin: 0 0 0.4rem;
     padding: 0.2rem 0;
     border-bottom: 1px solid var(--primary-color);
     font-family: var(--pico-font-family);
-    --pico-font-size: 0.8571rem;
+    --pico-font-size: var(--text-small);
     --pico-font-weight: 700;
-    --pico-line-height: 1.2;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    color: var(--tint-color);
   }
 
   .box h4 {
     margin: 0.6rem 0 0.2rem;
     font-family: var(--pico-font-family);
-    --pico-font-size: 0.8571rem;
+    --pico-font-size: var(--text-small);
     --pico-font-weight: 700;
     color: var(--subtitle2-color);
   }
@@ -295,124 +688,9 @@
       border: none;
     }
   }
-
-  /* a unit or note beside a field, on its line: not Pico's help line under one */
-  input + small {
-    width: auto;
-    margin: 0;
-  }
-
-  .label {
-    font-size: 0.7143rem;
-    line-height: 1.15;
-    letter-spacing: 0.03em;
-    text-transform: uppercase;
-    color: var(--muted-color);
-  }
-
-  .empty,
-  .hint,
-  .summary {
-    margin: 0;
-    font-size: 0.8571rem;
-    color: var(--muted-color);
-  }
-
-  /* more than the rules allow, such as four attuned items */
-  .over,
-  .summary.over {
-    color: var(--alert-color);
-    font-weight: 600;
-  }
-
-  /* a note on the page itself, not in a box */
-  [role="tabpanel"] > .hint {
-    color: var(--page-text-color);
-  }
-
-  .hint {
-    margin-top: var(--sheet-gap);
-  }
-
-  input:not([type="checkbox"], [type="radio"]),
-  select,
-  textarea {
-    margin: 0;
-    font-size: 1rem;
-  }
-
-  textarea {
-    width: 100%;
-    resize: vertical;
-  }
-
-  label {
-    margin: 0;
-  }
-
-  button {
-    margin: 0;
-    padding: 0.35rem 0.85rem;
-    font-size: 1rem;
-    line-height: 1.2;
-  }
-
-  /* Cast, Use, End */
-  button.small {
-    padding: 0.3rem 0.7rem;
-    font-size: 0.8571rem;
-  }
-
-  details summary {
-    line-height: 1.3;
-  }
-
-  details summary small,
-  td small {
-    display: block;
-    font-size: 0.8571rem;
-    color: var(--subtitle2-color);
-  }
-
-  /* an opened entry's name keeps its color: Pico mutes it */
-  details[open] > summary {
-    --pico-accordion-open-summary-color: var(--pico-color);
-    margin-bottom: 0.3rem;
-  }
-
-  .markdown {
-    font-size: 1rem;
-
-    p {
-      margin-bottom: 0.4rem;
-    }
-  }
-
-  /* the page's foot: a rule, then the token and where the character is */
-  > hr {
-    margin: 0;
-    border: none;
-    height: 1px;
-    background: color-mix(in srgb, var(--page-line-color) 60%, transparent);
-  }
-
-  > footer,
-  > footer p {
-    color: var(--page-text-color);
-
-    a {
-      color: var(--page-line-color);
-    }
-  }
-
-  /* what a viewer who can't change the character sees: App.svelte disables the fieldsets, so
-     the sheet's own buttons go grey with the inputs; rolls and tabs stay */
-  fieldset.contents {
-    display: contents;
-  }
 }
 
-/******** 2. Header ********/
+/******** 5. Header ********/
 
 /* on the page: a lighter plate that starts with the corners and the inner gold line of the Armor Class
    shield, and ends in the jagged strokes behind its name, fading out under the buttons, the level and the
@@ -440,13 +718,11 @@
   /* the tail starts a pixel under the panel, so no seam shows */
   &::before {
     background: linear-gradient(to bottom, #FFFFFF14, transparent 60%), linear-gradient(to right, var(--plate-dark-color), var(--plate-light-color) 55%, color-mix(in srgb, var(--plate-light-color) 25%, transparent));
-    -webkit-mask: url("../images/header-fill.svg?v=5") 0 0 / calc(100% - var(--plate-tail) + 1px) 100% no-repeat, url("../images/header-tail.svg") 100% 0 / var(--plate-tail) 100% no-repeat;
     mask: url("../images/header-fill.svg?v=5") 0 0 / calc(100% - var(--plate-tail) + 1px) 100% no-repeat, url("../images/header-tail.svg") 100% 0 / var(--plate-tail) 100% no-repeat;
   }
 
   &::after {
     background-color: var(--page-line-color);
-    -webkit-mask: url("../images/header-frame.svg?v=14") 0 0 / round(down, 100% - 0.88 * var(--plate-tail), 1px) 100% no-repeat;
     mask: url("../images/header-frame.svg?v=14") 0 0 / round(down, 100% - 0.88 * var(--plate-tail), 1px) 100% no-repeat;
   }
 
@@ -458,12 +734,12 @@
     color: inherit;
   }
 
+  /* in the boxes' frame, its corners cut to match */
   .portrait {
     grid-area: portrait;
     width: 5.5rem;
     height: 5.5rem;
     margin: 16px 1rem 16px 18px;    /* whole pixels keep the plate's lines sharp */
-    /* in the boxes' frame (section 1), its corners cut to match */
     background-color: var(--page-field-color);
     clip-path: polygon(7.7px 0, calc(100% - 7.7px) 0, 100% 7.7px, 100% calc(100% - 7.7px), calc(100% - 7.7px) 100%, 7.7px 100%, 0 calc(100% - 7.7px), 0 7.7px);
 
@@ -479,7 +755,6 @@
       position: absolute;
       inset: 0;
       background-color: var(--page-line-color);
-      -webkit-mask: url("../images/stat-frame.svg?v=3") 0 0 / 100% 100% no-repeat;
       mask: url("../images/stat-frame.svg?v=3") 0 0 / 100% 100% no-repeat;
     }
   }
@@ -487,7 +762,6 @@
   hgroup {
     grid-area: name;
     min-width: 0;
-    margin: 0;
     padding: 1rem 1.5rem 1rem 0;
 
     /* no portrait before it */
@@ -497,7 +771,6 @@
   }
 
   h1.title {
-    margin: 0;
     --pico-font-size: 2.5rem;
     --pico-line-height: 1;
     color: #fff;
@@ -506,9 +779,8 @@
 
   /* species, classes, background: a dot between */
   .subtitle {
-    margin: 0.25rem 0 0;
+    margin-top: 0.25rem;
     color: var(--page-text-color);
-    font-size: 1rem;
 
     span + span::before {
       content: " · ";
@@ -529,7 +801,6 @@
       justify-content: center;
       width: 2.6rem;
       height: 2.6rem;
-      margin: 0;
       padding: 0;
       position: relative;
       isolation: isolate;
@@ -602,7 +873,6 @@
     column-gap: 0.75rem;
   }
 
-  /* the XP are written where they stand, as the hit points: a line under them while edited */
   .xp {
     display: flex;
     align-items: baseline;
@@ -612,27 +882,12 @@
 
     input {
       width: 4.2rem;
-      height: auto;
-      margin: 0;
-      padding: 0;
-      border: none;
-      border-radius: 0;
-      background: none;
-      box-shadow: none;
       color: #fff;
-      font-weight: 700;
       line-height: inherit;
       text-align: right;
-      -moz-appearance: textfield;
 
       &::placeholder {
         color: var(--page-text-color);
-      }
-
-      &::-webkit-inner-spin-button,
-      &::-webkit-outer-spin-button {
-        -webkit-appearance: none;
-        margin: 0;
       }
 
       &:focus {
@@ -657,7 +912,25 @@
   }
 }
 
-/* on a narrow tablet in one row still, all of it smaller */
+/* below 768px all of it smaller */
+@media (max-width: 767.98px) {
+  #character.sheet .sheet-title {
+    .subtitle {
+      line-height: 1.2;
+    }
+
+    .title-actions {
+      gap: 0.4rem;
+
+      button {
+        width: 2.4rem;
+        height: 2.4rem;
+      }
+    }
+  }
+}
+
+/* on a narrow tablet in one row still */
 @media (min-width: 476px) and (max-width: 767.98px) {
   #character.sheet .sheet-title {
     row-gap: 0.4rem;
@@ -679,17 +952,10 @@
 
     .subtitle {
       margin-top: 0.15rem;
-      line-height: 1.2;
     }
 
     .title-actions {
       margin-left: 1rem;
-      gap: 0.4rem;
-
-      button {
-        width: 2.4rem;
-        height: 2.4rem;
-      }
     }
 
     .experience {
@@ -718,7 +984,7 @@
     }
 
     .xp {
-      font-size: 0.8571rem;
+      font-size: var(--text-small);
       white-space: nowrap;
 
       input {
@@ -733,10 +999,9 @@
    three, a smaller plate and the level and the XP under it */
 @media (max-width: 475.98px) {
   #character.sheet .sheet-title {
+    --plate-tail: 45%;
     grid-template: "portrait name actions" 1fr "experience experience actions" auto / auto minmax(0, 1fr) auto;
     row-gap: 0.25rem;
-
-    --plate-tail: 45%;
 
     &::before,
     &::after {
@@ -760,7 +1025,6 @@
     .subtitle {
       margin-top: 0.1rem;
       font-size: 0.9286rem;
-      line-height: 1.2;
     }
 
     .experience {
@@ -772,89 +1036,15 @@
     .title-actions {
       flex-direction: column;
       align-self: start;
-      gap: 0.4rem;
       margin-left: 0.8rem;
-
-      button {
-        width: 2.4rem;
-        height: 2.4rem;
-      }
     }
   }
 }
 
-/******** 3. Abilities, Defenses & Vitals ********/
+/******** 6. Abilities, Defenses & Vitals ********/
 
-/* a number's name, which opens how it's worked out (lib/BreakdownLabel): plain until it's pointed
-   at, not Pico's [role=button] */
-#character.sheet .breakdown-label {
-  position: relative;
-  display: inline;
-  padding: 0;
-  border: none;
-  border-radius: 3px;
-  background: none;
-  box-shadow: none;
-  color: inherit;
-  font-size: inherit;
-  font-weight: inherit;
-  line-height: inherit;
-  text-align: inherit;
-  cursor: pointer;
-  /* it changes nothing, so it opens for a viewer who can't write too: Pico turns buttons in a
-     disabled fieldset off */
-  opacity: 1;
-  pointer-events: auto;
-
-  &.label {
-    font-size: 0.7143rem;
-    line-height: 1.15;
-    color: var(--muted-color);
-  }
-
-  /* a finger's room around the small ones over a stat */
-  &.label::after {
-    content: "";
-    position: absolute;
-    inset: -0.4rem -0.6rem -0.1rem;
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--tint-color);
-    outline-offset: 2px;
-  }
-
-  /* the info button in a box's heading (Weapon Attacks), as the heading's other buttons (.edit) */
-  &.info {
-    display: inline-flex;
-    padding: 0.2rem;
-    color: var(--muted-color);
-
-    svg {
-      width: 1rem;
-      height: 1rem;
-    }
-  }
-
-  /* a table's edge would cut the ring off */
-  .casters &:focus-visible {
-    outline: none;
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
-
-  @media (hover: hover) {
-    &:hover {
-      color: var(--tint-color);
-      text-decoration: underline dotted;
-      text-underline-offset: 0.2em;
-    }
-  }
-}
-
-/* six abilities, then AC, initiative and speed as low as the row under them; on a narrow tablet
-   (476px to 767px) the abilities alone in their row, on a phone three across. The proficiency bonus
-   and the hit points, in the row of the vitals, are drawn as they are */
+/* six abilities, then AC, initiative and speed as low as the row under them; under them one row of the
+   vitals. Below 768px both are one grid (at the end of this section) */
 #character.sheet .sheet-top {
   display: contents;
 }
@@ -867,13 +1057,28 @@
     grid-template-columns: repeat(9, minmax(0, 1fr));
   }
 
-  /* an ability in the printed sheet's frame: the name at the top, the modifier, the score in the
-     oval. The frame is two masks, so it takes the sheet's colors: ability-fill.svg the panel,
-     ability-frame.svg the gold lines (the oval's inner ring at a fifth). The rows and the text sizes
-     are parts of the frame, so its max-width scales them all */
+  /* the abilities' and the stats' names */
+  .label {
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--text-color);
+  }
+
+  .modifier,
+  .value {
+    font-size: var(--text-large);
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--tint-color);
+
+    small {
+      font-weight: 400;
+    }
+  }
+
+  /* the name at the top, the modifier, the score in the oval. The rows and the text sizes are parts of
+     the frame, so its max-width scales them all */
   .ability {
-    position: relative;
-    isolation: isolate;
     container-type: inline-size;
     display: grid;
     grid-template-rows: 6fr 14fr 49fr 3fr 23fr 5fr;
@@ -886,34 +1091,18 @@
     filter: drop-shadow(0 2px 2px var(--box-shadow-color));
     text-align: center;
 
-    &::before,
-    &::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      pointer-events: none;
-    }
-
     &::before {
-      background-color: var(--panel-color);
-      -webkit-mask: url("../images/ability-fill.svg?v=2") center / 100% 100% no-repeat;
-      mask: url("../images/ability-fill.svg?v=2") center / 100% 100% no-repeat;
+      mask-image: url("../images/ability-fill.svg?v=2");
     }
 
     &::after {
-      background-color: var(--page-line-color);
-      -webkit-mask: url("../images/ability-frame.svg") center / 100% 100% no-repeat;
-      mask: url("../images/ability-frame.svg") center / 100% 100% no-repeat;
+      mask-image: url("../images/ability-frame.svg");
     }
 
-    /* set tight, so the longest, Constitution, fits between the lines */
+    /* the longest, Constitution, just fits between the lines */
     .label {
       grid-row: 2;
       font-size: 10.8cqi;
-      letter-spacing: -0.03em;
-      font-weight: 700;
-      color: var(--text-color);
     }
 
     .modifier {
@@ -924,74 +1113,14 @@
 
     .score {
       grid-row: 5;
-      min-width: 0;
-      padding: 0;
-      border: none;
       font-size: 15cqi;
       font-weight: 700;
       line-height: 1;
     }
-  }
 
-  /* current / maximum, then temporary past a rule, each under its small label: inputs drawn as
-     plain values, no border or field of their own. The numbers stay on one line when a label takes
-     two (the maximum's average) */
-  .hp-values {
-    display: flex;
-    align-items: end;
-    gap: 0.2rem;
-
-    label {
-      display: flex;
-      flex: 1;
-      flex-direction: column;
-      align-items: center;
-      min-width: 0;
-    }
-
-    label .label {
-      order: -1;
-      font-size: 0.6429rem;
-    }
-
-    input {
-      width: 100%;
-      height: auto;
-      padding: 0;
-      border: none;
-      border-radius: 0;
-      background: none;
-      box-shadow: none;
-      font-size: 1.5rem;
-      font-weight: 700;
-      line-height: 1.15;
-      text-align: center;
-      color: var(--tint-color);
-      -moz-appearance: textfield;
-    }
-
-    /* no spinner arrows beside the numbers */
-    input::-webkit-inner-spin-button,
-    input::-webkit-outer-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
-
-    /* a line under the number being edited */
-    input:focus {
-      box-shadow: inset 0 -1px 0 var(--tint-color);
-    }
-
-    .slash {
-      font-size: 1.5rem;
-      line-height: 1.15;
-      color: var(--muted-color);
-    }
-
-    .temporary {
-      margin-left: 0.3rem;
-      padding-left: 0.5rem;
-      border-left: 1px solid var(--panel-border-color);
+    /* the short name, for the folded line on a phone */
+    .short {
+      display: none;
     }
   }
 
@@ -999,6 +1128,8 @@
     margin: 0;
   }
 
+  /* a number over its name: the name at the foot, as on the printed sheet, under a note too; the
+     number in the middle of what is left */
   .stat {
     display: flex;
     flex-direction: column;
@@ -1007,28 +1138,14 @@
     text-align: center;
 
     > .label {
-      font-weight: 700;
-      letter-spacing: -0.03em;
-      color: var(--text-color);
-    }
-
-    /* the name at the foot, as on the printed sheet, under a note too; the number in the middle of
-       what is left */
-    > .label {
       order: 1;
       margin-top: auto;
     }
 
-    > .value {
+    > .value,
+    > .hp-values {
       margin-top: auto;
     }
-  }
-
-  /* the numbers in the middle of what the name leaves */
-  .hp-values {
-    width: 100%;
-    margin-top: auto;
-    padding-bottom: 0.25rem;
   }
 
   /* initiative and speed: as high as the proficiency bonus, taller only when the speed has many
@@ -1038,7 +1155,7 @@
     justify-self: center;
     width: 100%;
     max-width: 6rem;
-    min-height: 5.2857rem;    /* 74px */
+    min-height: var(--stat-height);
     padding: 0.4rem 0.4rem 0.5rem;
 
     > .label {
@@ -1054,14 +1171,10 @@
         font-size: 14cqi;
       }
     }
-
-    .stat-note {
-      line-height: 1.1;
-    }
   }
 
-  /* Armor Class: the printed sheet's shield, drawn as the abilities' frame (ac-fill.svg,
-     ac-frame.svg), as high as the initiative; its text sizes are parts of that height */
+  /* Armor Class: the printed sheet's shield, as high as the initiative; its text sizes are parts of
+     that height */
   .armor-class {
     position: relative;
     container-type: size;
@@ -1071,12 +1184,10 @@
     justify-self: center;
     width: 100%;
     max-width: 6rem;
-    height: 5.2857rem;
+    height: var(--stat-height);
   }
 
   .ac-shield {
-    position: relative;
-    isolation: isolate;
     flex: none;
     display: flex;
     flex-direction: column;
@@ -1087,25 +1198,12 @@
     padding-top: 19cqh;
     text-align: center;
 
-    &::before,
-    &::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      pointer-events: none;
-    }
-
     &::before {
-      background-color: var(--panel-color);
-      -webkit-mask: url("../images/ac-fill.svg") center / 100% 100% no-repeat;
-      mask: url("../images/ac-fill.svg") center / 100% 100% no-repeat;
+      mask-image: url("../images/ac-fill.svg");
     }
 
     &::after {
-      background-color: var(--page-line-color);
-      -webkit-mask: url("../images/ac-frame.svg") center / 100% 100% no-repeat;
-      mask: url("../images/ac-frame.svg") center / 100% 100% no-repeat;
+      mask-image: url("../images/ac-frame.svg");
     }
 
     .value {
@@ -1117,41 +1215,15 @@
     .label {
       width: min-content;
       font-size: 12.5cqh;
-      font-weight: 700;
       line-height: 0.95;
-      letter-spacing: -0.03em;
-      color: var(--text-color);
     }
   }
 
-  .modifier,
-  .value {
-    font-size: 1.5rem;
-    font-weight: 700;
-    line-height: 1.15;
-    color: var(--tint-color);
-
-    small {
-      font-size: 0.8571rem;
-      font-weight: 400;
-    }
-  }
-
-  .score {
-    min-width: 2.2rem;
-    padding: 0 0.35rem;
-    border: 1px solid var(--panel-border-color);
-    border-radius: 999px;
-    font-size: 1rem;
-  }
-}
-
-/* what changes a stat, small under it: the Speed Exhaustion and too heavy armor take, the other
-   speeds, armor without training; the value marked when it's reduced or untrained */
-#character.sheet :is(.sheet-stats, .sheet-vitals) {
+  /* what changes a stat, small under it: the Speed Exhaustion and too heavy armor take, the other
+     speeds, armor without training; the value marked when it's reduced or untrained */
   .stat-note {
-    font-size: 0.7143rem;
-    line-height: 1.2;
+    font-size: var(--text-tiny);
+    line-height: 1.1;
     color: var(--muted-color);
   }
 
@@ -1169,22 +1241,60 @@
     color: var(--alert-color);
   }
 
-  /* the average maximum beside a stored one that differs */
-  .average {
-    font-size: inherit;
-    text-transform: none;
+  /* current / maximum, then temporary past a rule, each under its small label. The numbers stay on
+     one line when a label takes two (the maximum's average) */
+  .hp-values {
+    display: flex;
+    align-items: end;
+    gap: 0.2rem;
+    width: 100%;
+    padding-bottom: 0.25rem;
+
+    label {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .label {
+      order: -1;
+      font-size: 0.6429rem;
+      font-weight: 400;
+      letter-spacing: 0.03em;
+      color: var(--muted-color);
+    }
+
+    input {
+      width: 100%;
+      font-size: var(--text-large);
+      line-height: 1.15;
+      text-align: center;
+    }
+
+    .slash {
+      font-size: var(--text-large);
+      line-height: 1.15;
+      color: var(--muted-color);
+    }
+
+    .temporary {
+      margin-left: 0.3rem;
+      padding-left: 0.5rem;
+      border-left: 1px solid var(--panel-border-color);
+    }
+
+    /* the average maximum beside a stored one that differs */
+    .average {
+      font-size: inherit;
+      text-transform: none;
+    }
   }
 }
 
-/* nine boxes in less room: closer together before they shrink */
-@media (min-width: 768px) and (max-width: 959.98px) {
-  #character.sheet .sheet-stats .abilities {
-    column-gap: 0.4rem;
-  }
-}
-
-/* one row: the proficiency bonus as wide as the initiative, the Hit Point Dice and the death saves
-   as wide as their pips need, the hit points, then the defenses, which take what is left */
+/* the vitals in one row: the proficiency bonus as wide as the initiative, the Hit Point Dice and the
+   death saves as wide as their pips need, the hit points, then the defenses, which take what is left */
 #character.sheet .sheet-vitals {
   display: grid;
   grid-template-columns: 6rem 10rem 11.5rem 14.5rem minmax(0, 1fr);
@@ -1199,19 +1309,15 @@
     order: 1;
   }
 
+  .defense-box {
+    order: 2;
+  }
+
   /* the heart beside the name, where the defenses have their pencil */
   .hit-points .edit {
     position: absolute;
     right: 0.7143rem;
     bottom: 0.1429rem;    /* its middle at the name's */
-  }
-
-  .defense-box {
-    order: 2;
-  }
-
-  .box + .box {
-    margin: 0;
   }
 
   /* their names at the foot, as the proficiency bonus's; the pips in the middle of what is left */
@@ -1228,7 +1334,7 @@
       margin: auto 0 0;
       padding: 0.3rem 0 0;
       border: none;
-      --pico-font-size: 0.7143rem;
+      --pico-font-size: var(--text-tiny);
       --pico-line-height: 1.15;
       letter-spacing: -0.03em;
       text-align: center;
@@ -1244,32 +1350,34 @@
     }
   }
 
-  /* the pencil beside the name, at the right */
-  :is(.defense-box, .conditions) .box-header {
-    order: 1;
-    position: relative;
-    margin: auto 0 0;
-    border: none;
+  .defense-box,
+  .conditions {
+    /* the pencil beside the name, at the right */
+    .box-header {
+      order: 1;
+      position: relative;
+      margin: auto 0 0;
+      border: none;
 
-    button {
-      position: absolute;
-      right: 0;
-      bottom: 0;
+      button {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+      }
+    }
+
+    .box-header + * {
+      margin: auto 0 0;
+    }
+
+    .empty {
+      text-align: center;
     }
   }
 
-  :is(.defense-box, .conditions) .box-header + * {
-    margin: auto 0 0;
-  }
-
-  :is(.defense-box, .conditions) .empty {
-    text-align: center;
-  }
-
-  /* clear of the pencil */
   .conditions .condition-tags {
     justify-content: center;
-    padding-bottom: 0.15rem;
+    padding-bottom: 0.15rem;    /* clear of the pencil */
   }
 
   .conditions .exhaustion-effect {
@@ -1277,19 +1385,21 @@
     text-align: center;
   }
 
+  /* a line of the death saves: read as text, not as a label; no taller than its pips */
   .track {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 0.4rem;
-  }
 
-  /* the die and how many are left, over the pips */
-  .dice-left {
-    margin-bottom: 0.2rem;
-    text-align: center;
-    line-height: 1.2;
-    color: var(--muted-color);
+    .label {
+      font-size: var(--text-small);
+      font-weight: 400;
+      line-height: 1.2;
+      letter-spacing: normal;
+      text-transform: none;
+      color: var(--muted-color);
+    }
   }
 
   .track + .track {
@@ -1302,8 +1412,21 @@
     --frame-fill: color-mix(in srgb, var(--alert-color) 12%, var(--panel-color));
   }
 
-  /* a line of Hit Point Dice: the die, the class when there are several, the number left of the most.
-     The number is drawn as a plain value, as the hit points are */
+  /* one class's Hit Point Dice: the die and how many are left over the pips, in fives */
+  .dice-left {
+    margin-bottom: 0.2rem;
+    text-align: center;
+    line-height: 1.2;
+    color: var(--muted-color);
+  }
+
+  .hit-dice .pips {
+    align-self: center;
+    justify-content: center;
+    max-width: 8rem;
+  }
+
+  /* or a line for each: the die, the class when there are several, the number left of the most */
   .dice-count {
     display: flex;
     align-items: baseline;
@@ -1322,232 +1445,26 @@
     input {
       flex: none;
       width: 1.6rem;
-      height: auto;
-      margin: 0 -0.35rem 0 0;    /* up to its /10 */
-      padding: 0;
-      border: none;
-      border-radius: 0;
-      background: none;
-      box-shadow: none;
-      font-size: 1rem;
-      font-weight: 700;
+      margin-right: -0.35rem;    /* up to its /10 */
       line-height: inherit;
       text-align: right;
-      color: var(--tint-color);
-      -moz-appearance: textfield;
-    }
-
-    input::-webkit-inner-spin-button,
-    input::-webkit-outer-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
-
-    input:focus {
-      box-shadow: inset 0 -1px 0 var(--tint-color);
     }
   }
 
-  /* the death saves are read as a line of text, not as labels; no taller than their pips */
-  .track .label {
-    font-size: 0.8571rem;
+  /* three classes or more: smaller and closer, so the row stays low */
+  .hit-dice:has(.dice-count ~ .dice-count ~ .dice-count) .dice-count {
+    font-size: var(--text-small);
     line-height: 1.2;
-    letter-spacing: normal;
-    text-transform: none;
-  }
 
-  /* in fives */
-  .hit-dice .pips {
-    align-self: center;
-    justify-content: center;
-    max-width: 8rem;
+    input {
+      font-size: inherit;
+    }
   }
 }
 
-#character.sheet .conditions {
-  font-size: 1rem;
-
-  /* no word alone on a note's second line */
-  small {
-    text-wrap: balance;
-  }
-
-  /* what the character has, each a tag with its rule's link and a button that takes it off */
-  .condition-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.3rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .condition-tags li {
-    display: flex;
-    align-items: center;
-    min-width: 0;
-    margin: 0;
-    padding-left: 0.55rem;
-    border: 1px solid var(--alert-color);
-    border-radius: 1rem;
-    background: color-mix(in srgb, var(--alert-color) 10%, transparent);
-    font-size: 0.8571rem;
-    font-weight: 600;
-    line-height: 1.2;
-    list-style: none;
-    overflow-wrap: anywhere;
-
-    /* the name in the tag's red too, darker (lighter in the night theme) so it reads */
-    &:not(.concentration-tag) a {
-      color: color-mix(in srgb, var(--alert-color) 60%, var(--text-color));
-    }
-  }
-
-  .condition-tags button {
-    flex: none;
-    display: flex;
-    padding: 0.25rem 0.45rem 0.25rem 0.3rem;
-    border: none;
-    background: none;
-    color: var(--alert-color);
-
-    svg {
-      width: 0.8rem;
-      height: 0.8rem;
-    }
-  }
-
-  .empty {
-    font-size: 1rem;
-  }
-
-  /* the concentration as a tag (below 768px): its spell, the save that keeps it, and End. Not
-     something suffered, so not in their red */
-  .condition-tags .concentration-tag {
-    gap: 0.35rem;
-    max-width: 100%;
-    border-color: var(--muted-color);
-    background: none;
-
-    .focus {
-      flex: none;
-      width: 0.9rem;
-      height: 0.9rem;
-      color: var(--muted-color);
-    }
-
-    .spell {
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .save {
-      flex: none;
-      white-space: nowrap;
-    }
-
-    button {
-      padding-left: 0;
-      color: var(--muted-color);
-    }
-  }
-
-  /* a line for each of the rest: its name, then what it is */
-  .line {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.2rem 0.6rem;
-    margin: 0.45rem 0 0;
-  }
-
-  .line small {
-    font-size: 0.8571rem;
-    color: var(--muted-color);
-  }
-
-  /* Exhaustion's level, beside its name */
-  .condition-tags .level {
-    margin-left: 0.35rem;
-    font-weight: 700;
-    color: var(--alert-color);
-  }
-
-  .exhaustion-effect {
-    display: block;
-    margin-top: 0.3rem;
-    font-size: 0.8571rem;
-    line-height: 1.3;
-    color: var(--alert-color);
-  }
-
-  /* the spell takes the room, the save and End stay at the right; the save's DC rule under them */
-  .concentration .spell {
-    flex: 1;
-    min-width: 3rem;
-  }
-
-  .concentration .save {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    white-space: nowrap;
-  }
-
-  .concentration small {
-    flex-basis: 100%;
-  }
-}
-
-/* the kinds one after another as running text, each behind its shield; as small as the conditions'
-   tags */
-#character.sheet .defense-box {
-  .defense-list {
-    font-size: 0.8571rem;
-    line-height: 1.4;
-  }
-
-  .defense-group:not(:last-child) {
-    margin-right: 0.5rem;
-  }
-
-  .first {
-    white-space: nowrap;
-  }
-
-  .shield-icon {
-    margin-right: 0.25rem;
-    color: var(--tint-color);
-
-    svg {
-      width: 1.0714rem;
-      height: 1.0714rem;
-      vertical-align: -0.2em;
-    }
-  }
-
-  .empty {
-    font-size: 1rem;
-  }
-}
-
-/* three classes' dice or more, smaller and closer, so the row stays low */
-#character.sheet .hit-dice:has(.dice-count ~ .dice-count ~ .dice-count) .dice-count {
-  font-size: 0.8571rem;
-  line-height: 1.2;
-
-  input {
-    font-size: inherit;
-  }
-}
-
-/* on a tablet without the defenses, which are in the side column */
-@media (min-width: 768px) and (max-width: 959.98px) {
-  #character.sheet .sheet-vitals {
-    grid-template-columns: 6rem minmax(0, 1fr) minmax(0, 1.1fr) 14.5rem;
-  }
+/* the button that folds the abilities, on a phone only */
+#character.sheet .abilities-toggle {
+  display: none;
 }
 
 /* on a wide screen the six abilities on a faint panel, as a phone's, apart from the AC, the initiative
@@ -1567,27 +1484,27 @@
       z-index: -1;
       background: var(--plate-light-color);
       opacity: 0.4;
-      -webkit-mask: url("../images/group-wide.svg") 0 0 / 100% 100% no-repeat;
       mask: url("../images/group-wide.svg") 0 0 / 100% 100% no-repeat;
     }
   }
 }
 
-/* an ability's short name, for the folded line on a phone */
-#character.sheet .ability .short {
-  display: none;
+/* on a tablet the nine closer together before they shrink; the vitals without the defenses, which are
+   in the side column */
+@media (min-width: 768px) and (max-width: 959.98px) {
+  #character.sheet .sheet-stats .abilities {
+    column-gap: 0.4rem;
+  }
+
+  #character.sheet .sheet-vitals {
+    grid-template-columns: 6rem minmax(0, 1fr) minmax(0, 1.1fr) 14.5rem;
+  }
 }
 
-/* the button that folds the abilities, on a phone only */
-#character.sheet .abilities-toggle {
-  display: none;
-}
-
-/* on a narrow tablet one grid of twelve columns for the abilities and the vitals: the six abilities;
-   the AC, the initiative, the speed, the proficiency bonus and the hit points; then a row of the dice,
-   the death saves, the defenses and the conditions, as wide as each needs */
-@media (min-width: 476px) and (max-width: 767.98px) {
+/* below 768px one grid of twelve columns for the abilities and the vitals */
+@media (max-width: 767.98px) {
   #character.sheet .sheet-top {
+    --stat-height: 4.4286rem;    /* 62px */
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
     gap: var(--sheet-gap);
@@ -1596,14 +1513,13 @@
       display: contents;
     }
 
-    :is(.ability, .armor-class, .stat) {
-      grid-column: span 2;
+    .conditions {
+      order: 3;
     }
 
-    /* as high as the fields beside it; its name a larger part of the smaller shield */
+    /* the name a larger part of the smaller shield */
     .armor-class {
       align-self: center;
-      height: 4.4286rem;
     }
 
     .ac-shield {
@@ -1617,11 +1533,11 @@
     /* fields as wide as their columns, all with the same text sizes */
     :is(.sheet-stats .abilities, .sheet-vitals) > .stat {
       max-width: none;
-      min-height: 4.4286rem;    /* 62px */
+      min-height: var(--stat-height);
       padding: 0.3rem 0.4rem 0.4rem;
 
       > .label {
-        font-size: 0.7143rem;
+        font-size: var(--text-tiny);
       }
 
       > .value {
@@ -1629,9 +1545,20 @@
         line-height: 1;
 
         small {
-          font-size: 0.8571rem;
+          font-size: var(--text-small);
         }
       }
+    }
+  }
+}
+
+/* on a narrow tablet the six abilities; the AC, the initiative, the speed, the proficiency bonus and
+   the hit points; then a row of the dice, the death saves, the defenses and the conditions, as wide as
+   each needs */
+@media (min-width: 476px) and (max-width: 767.98px) {
+  #character.sheet .sheet-top {
+    :is(.ability, .armor-class, .stat) {
+      grid-column: span 2;
     }
 
     .hit-points {
@@ -1644,10 +1571,6 @@
       display: grid;
       grid-template-columns: minmax(0, 1.1fr) 11rem minmax(0, 1.3fr) minmax(0, 1.6fr);
       gap: var(--sheet-gap);
-    }
-
-    .conditions {
-      order: 3;
     }
 
     :is(.hit-dice, .death-saves, .defense-box, .conditions) {
@@ -1675,7 +1598,7 @@
     }
 
     .empty {
-      font-size: 0.8571rem;
+      font-size: var(--text-small);
     }
   }
 }
@@ -1704,7 +1627,6 @@
       gap: 0.1rem;
 
       .label {
-        font-size: clamp(0.5714rem, 1.7vw, 0.6429rem);
         letter-spacing: -0.03em;
       }
 
@@ -1722,16 +1644,13 @@
       margin-left: auto;
     }
 
-    .track {
+    .track,
+    .track .pips {
       gap: 0.2rem;
+    }
 
-      .label {
-        font-size: 0.7143rem;
-      }
-
-      .pips {
-        gap: 0.2rem;
-      }
+    .track .label {
+      font-size: var(--text-tiny);
     }
 
     .concentration-tag .focus {
@@ -1740,13 +1659,11 @@
   }
 }
 
-/* on a phone the abilities three across, which fold into a line; the AC, the initiative, the speed and the proficiency bonus;
-   the death saves and the hit points; the defenses and the conditions. The Hit Point Dice are in the
-   Rest panel only */
+/* on a phone the abilities three across, which fold into a line; the AC, the initiative, the speed and
+   the proficiency bonus; the death saves and the hit points; the defenses and the conditions. The Hit
+   Point Dice are in the Rest panel only */
 @media (max-width: 475.98px) {
   #character.sheet .sheet-top {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
     gap: 0.6rem 0.5rem;
     position: relative;
     isolation: isolate;
@@ -1768,14 +1685,8 @@
       z-index: -1;
       background: var(--plate-light-color);
       opacity: 0.4;
-      -webkit-mask: url("../images/group-top.svg") top / 100% auto no-repeat, url("../images/group-bottom.svg") bottom / 100% auto no-repeat;
-      -webkit-mask-composite: source-in;
       mask: url("../images/group-top.svg") top / 100% auto no-repeat, url("../images/group-bottom.svg") bottom / 100% auto no-repeat;
       mask-composite: intersect;
-    }
-
-    :is(.sheet-stats, .abilities, .sheet-vitals) {
-      display: contents;
     }
 
     .ability {
@@ -1879,45 +1790,19 @@
 
     &.folded .abilities-toggle {
       margin-top: 0;
-      background: linear-gradient(var(--page-line-color) 2px, transparent 2px 4px, var(--page-line-color) 4px) center / 100% 5px no-repeat;
+      background: var(--page-rule);
     }
 
     :is(.armor-class, .stat) {
       grid-column: span 3;
     }
 
-    /* as high as the fields beside it; its name a larger part of the smaller shield */
-    .armor-class {
-      align-self: center;
-      height: 4.4286rem;
-    }
-
-    .ac-shield {
-      padding-top: 17cqh;
-
-      .label {
-        font-size: 13.5cqh;
-      }
-    }
-
-    /* fields as wide as their columns, all with the same text sizes, clear of the frame at the
-       narrowest */
+    /* clear of the frame at the narrowest */
     :is(.sheet-stats .abilities, .sheet-vitals) > .stat {
-      max-width: none;
-      min-height: 4.4286rem;    /* 62px */
-      padding: 0.3rem 0.25rem 0.4rem;
+      padding-inline: 0.25rem;
 
       > .label {
         font-size: clamp(0.6429rem, 2.5vw, 0.7143rem);
-      }
-
-      > .value {
-        font-size: 1.75rem;
-        line-height: 1;
-
-        small {
-          font-size: 0.8571rem;
-        }
       }
     }
 
@@ -1930,7 +1815,6 @@
     }
 
     .hp-values .label {
-      font-size: clamp(0.5714rem, 2.5vw, 0.6429rem);
       letter-spacing: -0.03em;
     }
 
@@ -1942,99 +1826,203 @@
       grid-column: span 6;
     }
 
-    .conditions {
-      order: 3;
-    }
-
     :is(.death-saves, .defense-box, .conditions) {
       padding-inline: 0.6rem;
     }
 
-    .track {
+    .track,
+    .track .pips {
       gap: 0.2rem;
+    }
 
-      .label {
-        font-size: 0.7143rem;
-      }
+    .track .label {
+      font-size: var(--text-tiny);
+    }
 
-      .pips {
-        flex-wrap: nowrap;
-        gap: 0.2rem;
-      }
+    .track .pips {
+      flex-wrap: nowrap;
     }
 
     .empty {
-      font-size: 0.8571rem;
+      font-size: var(--text-small);
     }
   }
 }
 
-/******** 4. Pips ********/
+/******** 7. Conditions & Defenses ********/
 
-/* a tick shows whole at once: Pico fades the fill over 0.2s but not the mark, and in the app the
-   fade stops half way while the app works the change out */
-#character.sheet input[type="checkbox"] {
-  transition: none;
-}
-
-/* large enough for a finger, in the panels too; the tick grows with the box */
-#character.sheet,
-:root.character-sheet .panel-dialog {
-  input[type="checkbox"],
-  input[type="radio"] {
-    width: 1.2143rem;
-    height: 1.2143rem;
+/* among the vitals below 768px (their places are in section 6), else in the side column */
+#character.sheet .conditions {
+  /* no word alone on a note's second line */
+  small {
+    text-wrap: balance;
   }
 
-  input[type="checkbox"]:checked {
-    background-size: 0.8rem auto;
-  }
-}
-
-/* checkboxes in a row: spell slots, death saves, exhaustion, uses. No larger: exhaustion's six have
-   to fit half a phone's width. Whole pixels (15 and 5 at 14px), or some circles come out oval */
-#character.sheet .pips,
-:root.character-sheet .panel-dialog .pips {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 0.3571rem;
-
-  input[type="checkbox"] {
-    flex: none;
-    width: 1.0714rem;
-    height: 1.0714rem;
+  /* what the character has, each a tag with its rule's link and a button that takes it off */
+  .condition-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
     margin: 0;
-    border-color: var(--primary-color);
-    background-color: var(--panel-color);
+    padding: 0;
   }
 
-  &.round input[type="checkbox"] {
-    border-radius: 50%;
+  .condition-tags li {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    margin: 0;
+    padding-left: 0.55rem;
+    border: 1px solid var(--alert-color);
+    border-radius: 1rem;
+    background: color-mix(in srgb, var(--alert-color) 10%, transparent);
+    font-size: var(--text-small);
+    font-weight: 600;
+    line-height: 1.2;
+    list-style: none;
+    overflow-wrap: anywhere;
+
+    /* the name in the tag's red too, darker (lighter in the night theme) so it reads */
+    &:not(.concentration-tag) a {
+      color: color-mix(in srgb, var(--alert-color) 60%, var(--text-color));
+    }
   }
 
-  &.square input[type="checkbox"] {
-    border-radius: 3px;
+  .condition-tags button {
+    flex: none;
+    display: flex;
+    padding: 0.25rem 0.45rem 0.25rem 0.3rem;
+    border: none;
+    background: none;
+    color: var(--alert-color);
+
+    svg {
+      width: 0.8rem;
+      height: 0.8rem;
+    }
   }
 
-  input[type="checkbox"]:checked {
-    background-color: var(--pico-primary-background);
-    border-color: var(--pico-primary-background);
+  /* Exhaustion's level, beside its name, and what it does */
+  .condition-tags .level {
+    margin-left: 0.35rem;
+    font-weight: 700;
+    color: var(--alert-color);
+  }
+
+  .exhaustion-effect {
+    display: block;
+    margin-top: 0.3rem;
+    font-size: var(--text-small);
+    color: var(--alert-color);
+  }
+
+  /* the concentration as a tag (below 768px): its spell, the save that keeps it, and End. Not
+     something suffered, so not in their red */
+  .condition-tags .concentration-tag {
+    gap: 0.35rem;
+    max-width: 100%;
+    border-color: var(--muted-color);
+    background: none;
+
+    .focus {
+      flex: none;
+      width: 0.9rem;
+      height: 0.9rem;
+      color: var(--muted-color);
+    }
+
+    .spell {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .save {
+      flex: none;
+      white-space: nowrap;
+    }
+
+    button {
+      padding-left: 0;
+      color: var(--muted-color);
+    }
+  }
+
+  /* or as a line: the spell takes the room, the save and End stay at the right; the save's DC rule
+     under them */
+  .concentration {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.2rem 0.6rem;
+    margin-top: 0.45rem;
+
+    .spell {
+      flex: 1;
+      min-width: 3rem;
+    }
+
+    .save {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      white-space: nowrap;
+    }
+
+    > small {
+      flex-basis: 100%;
+      font-size: var(--text-small);
+      color: var(--muted-color);
+    }
   }
 }
 
-/******** 5. Body Columns & Tabs ********/
+/* the kinds one after another as running text, each behind its shield; as small as the conditions'
+   tags */
+#character.sheet .defense-box {
+  .defense-list {
+    font-size: var(--text-small);
+    line-height: 1.4;
+  }
 
-/* conditions, saves, senses, skills and proficiencies in a column beside the tabs; below 768px one column, where App.svelte
-   leaves the side column out */
+  .defense-group:not(:last-child) {
+    margin-right: 0.5rem;
+  }
+
+  .first {
+    white-space: nowrap;
+  }
+
+  .shield-icon {
+    margin-right: 0.25rem;
+    color: var(--tint-color);
+
+    svg {
+      width: 1.0714rem;
+      height: 1.0714rem;
+      vertical-align: -0.2em;
+    }
+  }
+}
+
+/******** 8. Columns & Tabs ********/
+
+/* conditions, saves, senses, skills and proficiencies in a column beside the tabs; below 768px one
+   column, where App.svelte leaves the side column out */
 #character.sheet .sheet-body {
   display: grid;
-  grid-template-columns: 17rem minmax(0, 1fr);
+  grid-template-columns: var(--side-width) minmax(0, 1fr);
   grid-template-areas:
     "side main"
     "skills main";
   grid-template-rows: auto 1fr;
   align-items: start;
   gap: var(--sheet-gap);
+
+  @media (max-width: 767.98px) {
+    display: block;
+  }
 }
 
 #character.sheet .sheet-side {
@@ -2050,14 +2038,8 @@
   min-width: 0;
 }
 
-@media (max-width: 767.98px) {
-  #character.sheet .sheet-body {
-    display: block;
-  }
-}
-
-/* the tabs: a row of pills, scrolled sideways when it doesn't fit; below 600px a menu that the
-   round button opens (the bar is a popover: these undo the browser's popover style) */
+/* the tabs: a row of pills on the double line, scrolled sideways when it doesn't fit; below 600px a
+   menu that the round button opens (the bar is a popover: these undo the browser's popover style) */
 #character.sheet .tab-bar {
   position: relative;
   inset: auto;
@@ -2065,13 +2047,10 @@
   justify-content: safe center;    /* from the left when they don't fit, so the first can be reached */
   gap: 0.4rem;
   width: auto;
-  height: auto;
   margin: 0 0 var(--sheet-gap);
   padding: 0;
   border: none;
-  /* a double gold line behind the pills, across the column: 2px as their border, then 1px
-     after a gap of 2px */
-  background: linear-gradient(var(--page-line-color) 2px, transparent 2px 4px, var(--page-line-color) 4px) center / 100% 5px no-repeat;
+  background: var(--page-rule);
   color: inherit;
   overflow-x: auto;
   scrollbar-width: none;
@@ -2127,7 +2106,7 @@
     flex-direction: column;
     padding: 0.5rem;
     border: 1px solid var(--page-line-color);
-    border-radius: var(--box-radius);
+    border-radius: 10px;
     background: var(--page-dark-color);
     box-shadow: 0 2px 8px var(--box-shadow-color);
 
@@ -2143,26 +2122,44 @@
   }
 }
 
-/* the dice a roll adds after its bonus (RollLink's dice: Bless's +1d4) */
-#character.sheet a.roll .dice {
-  font-size: 0.75em;
-  font-weight: 400;
-  white-space: nowrap;
-}
+/* the Abilities tab, in place of the side column: saves, skills and senses one under another; on a
+   narrow tablet in two columns, the skills, the longest, at the right of the rest */
+@media (min-width: 476px) and (max-width: 767.98px) {
+  #character.sheet .abilities-tab {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto 1fr;
+    align-items: start;
+    gap: var(--sheet-gap);
 
-/* beside the bonus, not under it: only a table's cells put small lines below */
-#character.sheet .track a.roll {
-  white-space: nowrap;
+    > .box {
+      grid-column: 1;
+      margin-top: 0;
+    }
 
-  .dice {
-    display: inline;
+    > .skills:not(.tools) {
+      grid-area: 1 / 2 / span 3;
+    }
+
+    /* the tools, a box more at the left */
+    &:has(> .tools) {
+      grid-template-rows: auto auto auto 1fr;
+
+      > .skills:not(.tools) {
+        grid-row-end: span 4;
+      }
+    }
+
+    /* room for the longest skill's name on one line */
+    @media (max-width: 599.98px) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr);
+    }
   }
 }
 
-/******** 6. Checks: Saving Throws & Skills ********/
+/******** 9. Checks: Saving Throws, Skills, Senses ********/
 
 #character.sheet .checks {
-  margin: 0;
   padding: 0;
 
   li {
@@ -2172,7 +2169,6 @@
     margin: 0;
     padding: 0.15rem 0;
     list-style: none;
-    font-size: 1rem;
   }
 
   li + li {
@@ -2196,16 +2192,13 @@
     white-space: nowrap;
   }
 
-  /* the proficiency mark (default.css, section 10) as a button: no padding or background of its own */
+  /* the proficiency mark (default.css, Character Card) as a button: no padding or background of its own */
   button.mark {
     position: relative;
     width: 1rem;
     height: 1rem;
     padding: 0;
-    border: 1px solid var(--primary-color);
-    border-radius: 50%;
     background-color: transparent;
-    cursor: pointer;
 
     /* takes the taps around it, as tall as its row */
     &::after {
@@ -2223,98 +2216,41 @@
   .half > button.mark {
     background: linear-gradient(90deg, var(--tint-color) 50%, transparent 50%);
   }
-}
 
-/* the Abilities tab on a phone: saves, skills and senses one under another */
-#character.sheet .abilities-tab .box + .box {
-  margin-top: var(--sheet-gap);
-}
-
-/* on a narrow tablet in two columns: the skills, the longest, at the right of the rest */
-@media (min-width: 476px) and (max-width: 767.98px) {
-  #character.sheet .abilities-tab {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: auto auto 1fr;
-    align-items: start;
-    gap: var(--sheet-gap);
-
-    > .box + .box {
-      margin-top: 0;
-    }
-
-    > .box {
-      grid-column: 1;
-    }
-
-    > .skills:not(.tools) {
-      grid-area: 1 / 2 / span 3;
-    }
-
-    /* the tools, a box more at the left */
-    &:has(> .tools) {
-      grid-template-rows: auto auto auto 1fr;
-
-      > .skills:not(.tools) {
-        grid-row-end: span 4;
-      }
-    }
+  /* Stealth's Disadvantage from the equipped armor, beside the skill */
+  .disadvantage {
+    font-size: var(--text-tiny);
+    color: var(--alert-color);
   }
 }
 
-/* room for the longest skill's name on one line */
-@media (min-width: 476px) and (max-width: 599.98px) {
-  #character.sheet .abilities-tab {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr);
-  }
-}
+#character.sheet .senses .passives {
+  margin: 0 0 0.25rem;
 
-#character.sheet .senses {
-  .passives {
-    margin: 0 0 0.25rem;
-
-    div {
-      display: flex;
-      justify-content: space-between;
-      font-size: 1rem;
-    }
-
-    div + div {
-      margin-top: 0.25rem;
-    }
-
-    dt {
-      font-weight: 400;
-    }
-
-    dd {
-      margin: 0;
-      font-weight: 700;
-    }
+  div {
+    display: flex;
+    justify-content: space-between;
   }
 
-  p {
-    font-size: 1rem;
+  div + div {
+    margin-top: 0.25rem;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 700;
   }
 }
 
 #character.sheet .proficiencies p {
   margin: 0 0 0.25rem;
-  font-size: 1rem;
 }
 
-/* Stealth's Disadvantage from the equipped armor, beside the skill */
-#character.sheet .checks .disadvantage {
-  font-size: 0.7143rem;
-  color: var(--alert-color);
-}
+/******** 10. Tables: Actions, Spells, Items ********/
 
-/******** 7. Tables: Actions, Spells, Items ********/
-
+/* an entry is a tbody: its row, then its description, details or form in a row under it (.detail) */
 #character.sheet .sheet-main table {
-  width: 100%;
   margin: 0;
-  font-size: 1rem;
 
   th,
   td {
@@ -2324,7 +2260,7 @@
   }
 
   th {
-    font-size: 0.7143rem;
+    font-size: var(--text-tiny);
     font-weight: 400;
     letter-spacing: 0.03em;
     text-transform: uppercase;
@@ -2362,83 +2298,60 @@
     width: 1.2143rem;
   }
 
-  /* a row's details under it, without a rule between */
   tr.detail td {
     padding-top: 0;
-  }
-
-  tr:has(+ tr.detail) td {
-    border-bottom: none;
+    padding-bottom: 0.5rem;
   }
 
   input[type="number"] {
     width: 4rem;
   }
 
-  /* an item's or spell's row centred on its name and line; opening it adds a row under it, so
-     it stays put */
-  &.items td,
-  &.spells td {
-    vertical-align: middle;
-  }
-
-  /* striped by item, action or spell, not by row: each is a tbody, its row and its description.
-     Items and actions count their tbodies; spells, between level or source headings, are marked */
-  &.items tbody tr:nth-child(odd),
-  &.actions tbody tr:nth-child(odd),
-  &.spells tbody tr:nth-child(odd) {
+  /* striped by entry, not by row. Items and actions count their tbodies; spells, between level or
+     source headings, are marked */
+  &:is(.items, .actions, .spells) tbody tr:nth-child(odd) {
     background-color: transparent;
   }
 
-  &.items tbody:nth-of-type(odd) tr,
-  &.actions tbody:nth-of-type(odd) tr,
+  &:is(.items, .actions) tbody:nth-of-type(odd) tr,
   &.spells tbody.odd tr {
     background-color: color-mix(in srgb, var(--table-row-color) 55%, transparent);
   }
 
-  /* a spell level's or a granted spell source's heading, inside the table so the columns line up */
-  &.spells tbody.heading th {
-    padding-top: 0.8rem;
-    font-size: 1rem;
-    font-weight: 700;
-    letter-spacing: 0;
-    text-transform: none;
-    color: var(--subtitle2-color);
-  }
-
-  tr.detail td {
-    padding-bottom: 0.5rem;
-  }
-
-  /* the actions are a table for each kind: the same columns in all of them */
-  &.actions th {
-    &:nth-child(1) {
-      width: 36%;
-    }
-
-    &:nth-child(2) {
-      width: 12%;
-    }
-
-    &:nth-child(3) {
-      width: 15%;
-    }
-  }
-
   /* what granted casting takes: charges, uses, at will */
   .cost {
-    font-size: 0.8571rem;
+    font-size: var(--text-small);
     color: var(--subtitle2-color);
   }
+}
 
-  /* the name and its line, the arrow beside them; the whole cell opens the row */
-  &.items td.name.expandable,
-  &.spells td.name.expandable {
+/* the actions are a table for each kind: the same columns in all of them */
+#character.sheet .sheet-main table.actions th {
+  &:nth-child(1) {
+    width: 36%;
+  }
+
+  &:nth-child(2) {
+    width: 12%;
+  }
+
+  &:nth-child(3) {
+    width: 15%;
+  }
+}
+
+/* an item's or spell's row is centred on its name and line; opening it adds a row under it, so it
+   stays put. The whole name cell opens it, the arrow at its right */
+#character.sheet .sheet-main table:is(.items, .spells) {
+  td {
+    vertical-align: middle;
+  }
+
+  td.name.expandable {
     cursor: pointer;
   }
 
-  &.items .name-line,
-  &.spells .name-line {
+  .name-line {
     display: flex;
     align-items: center;
     gap: 0.4rem;
@@ -2449,15 +2362,12 @@
     }
   }
 
-  &.items .expand,
-  &.spells .expand {
+  .expand {
     flex: none;
     width: 1rem;
     height: 1rem;
-    margin: 0;
     padding: 0;
     border: none;
-    cursor: pointer;
     background: var(--pico-icon-chevron) center / 1rem auto no-repeat;
     transform: rotate(-90deg);
     transition: transform var(--pico-transition);
@@ -2467,41 +2377,52 @@
     pointer-events: auto;
   }
 
-  &.items tr.open .expand,
-  &.spells tr.open .expand {
+  tr.open .expand {
     transform: none;
+  }
+}
+
+#character.sheet .sheet-main table.spells {
+  /* a spell level's or a granted spell source's heading, inside the table so the columns line up */
+  tbody.heading th {
+    padding-top: 0.8rem;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--subtitle2-color);
+  }
+
+  /* the source's kind beside its name: Item, Feat, Elf */
+  .source-kind {
+    margin-left: 0.4rem;
+    font-weight: normal;
+    font-style: italic;
+    opacity: 0.75;
   }
 
   /* an opened spell's duration, components and area, above its description, on one wrapping line */
-  &.spells .spell-facts {
+  .spell-facts {
     display: flex;
     flex-wrap: wrap;
     gap: 0.2rem 1rem;
     margin: 0 0 0.5rem;
-    font-size: 1rem;
   }
 
   /* a spell's uses of its own (Mystic Arcanum), under its name: the pips and how they come back */
-  &.spells .spell-uses {
+  .spell-uses {
     display: flex;
     align-items: center;
     gap: 0.4rem;
     margin-top: 0.2rem;
   }
 
-  /* the class a spell is cast with, under its name, when there is more than one casting class:
-     as small as the damage type menu */
-  &.spells .spell-class {
+  /* the class a spell is cast with, under its name, when there is more than one casting class */
+  .spell-class {
     display: block;
-    width: auto;
     max-width: 100%;
-    height: auto;
     margin: 0.2rem 0 0;
-    padding: 0.1rem 1.8rem 0.1rem 0.4rem;
-    background-position: center right 0.4rem;
-    font-size: 0.8571rem;
   }
-
 }
 
 /* beside the side column a tablet's spells are short of room: their columns closer together */
@@ -2516,22 +2437,6 @@
 @media (min-width: 834px) {
   #character.sheet .sheet-main table:is(.actions, .spells) tr:not(.detail) td:not(:first-child, .name, .spell-effect) {
     white-space: nowrap;
-  }
-}
-
-/* an entry's buttons, on one line: an item's Move menu, the pencil, the remove button */
-#character.sheet .row-actions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.1rem;
-}
-
-/* on a phone two icons to a line, so the names keep their width */
-@media (max-width: 599.98px) {
-  #character.sheet table.items .row-actions {
-    flex-wrap: wrap;
-    width: 2.9rem;
   }
 }
 
@@ -2616,10 +2521,6 @@
       }
     }
 
-    tr.detail td {
-      padding-inline: 0.4rem;
-    }
-
     /* the rolls side by side, the type after its dice */
     .effect-roll {
       display: inline-block;
@@ -2690,7 +2591,7 @@
       &:nth-last-child(2) {
         grid-area: weight;
         align-self: start;
-        font-size: 0.8571rem;
+        font-size: var(--text-small);
         color: var(--subtitle2-color);
       }
 
@@ -2706,62 +2607,43 @@
       text-align: center;
     }
   }
+}
 
-  #character.sheet .sheet-main .casters :is(th, td) {
-    padding-inline: 0.2rem;
-    letter-spacing: 0;
+/* an entry's buttons, on one line: an item's Move menu, the pencil, the remove button */
+#character.sheet .row-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.1rem;
+
+  /* on a phone two icons to a line, so the names keep their width */
+  .items & {
+    @media (max-width: 599.98px) {
+      flex-wrap: wrap;
+      width: 2.9rem;
+    }
   }
 }
 
-/* the Move menu: an icon like the remove button's, the native menu laid over it, unseen */
-#character.sheet .move {
-  position: relative;
-  display: inline-flex;
-  padding: 0.2rem;
-  color: var(--muted-color);
-  vertical-align: middle;
+/******** 11. Entries: Uses, Forms, Rolls ********/
 
-  svg {
-    width: 1rem;
-    height: 1rem;
-  }
-
-  select {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    padding: 0;
-    opacity: 0;
-    cursor: pointer;
-  }
-
-  &:hover,
-  &:focus-within {
-    color: var(--tint-color);
-  }
-}
-
+/* uses and charges: the label, the pips or the number spent, how they come back */
 #character.sheet .uses {
   display: flex;
   align-items: center;
   gap: 0.4rem;
   margin-bottom: 0.3rem;
-}
 
-/* what's left of the most, a size above its label: the uses of the pool an action spends
-   (Divine Spark: 2/2) */
-#character.sheet .uses-left {
-  font-size: 0.8571rem;
-}
+  /* what's left of the most, a size above its label: the uses of the pool an action spends
+     (Divine Spark: 2/2) */
+  .uses-left {
+    font-size: var(--text-small);
+  }
 
-/* a pool of uses (Lay on Hands, Focus Points): the number spent */
-#character.sheet .uses .uses-count {
-  width: 4.5rem;
-  margin: 0;
-  padding-top: 0.15rem;
-  padding-bottom: 0.15rem;
+  /* a pool of uses (Lay on Hands, Focus Points): the number spent */
+  .uses-count {
+    padding-block: 0.15rem;
+  }
 }
 
 /* an opened item's charges with Recharge beside them, and a weapon's mastery switch */
@@ -2782,7 +2664,6 @@
   align-items: center;
   gap: 0.4rem;
   margin-bottom: 0.3rem;
-  font-size: 1rem;
 
   /* the gap is the space beside the box, not Pico's margin too */
   input {
@@ -2790,42 +2671,42 @@
   }
 }
 
-/* a mastered weapon's property under its name */
-#character.sheet .actions .mastery {
+/* an action's or a spell's damage and healing rolls, one per line, the type beside each; the
+   damage type to pick when the action offers a choice (Breath Weapon's), Use for self-healing */
+#character.sheet .effect-roll {
   display: block;
-}
+  white-space: nowrap;
 
-#character.sheet .remove,
-#character.sheet .edit {
-  display: inline-flex;
-  padding: 0.2rem;
-  border: none;
-  background: none;
-  color: var(--muted-color);
-
-  svg {
-    width: 1rem;
-    height: 1rem;
+  small {
+    display: inline;
+    margin-left: 0.3rem;
   }
 
-  &:hover {
-    color: var(--primary-color);
+  .damage-type {
+    margin-left: 0.3rem;
   }
 
-  /* the pencil of the entry whose form is open */
-  &[aria-pressed="true"] {
-    color: var(--tint-color);
+  /* Use, under the rolls */
+  + button {
+    margin-top: 0.2rem;
   }
 }
 
-/* an entry added by hand that has no name yet */
-#character.sheet .unnamed {
-  font-style: italic;
-  color: var(--muted-color);
+/* on a phone, and for spells on a tablet, the damage type goes under its dice, so more of the row
+   fits */
+#character.sheet.narrow .effect-roll :is(small, .damage-type) {
+  display: block;
+  margin-left: 0;
 }
 
-/* an entry's form, open under its row (components/ItemForm): as many labelled fields in a line as
-   fit, long texts and sets of checkboxes across all of it; Done at its end */
+@media (max-width: 959.98px) {
+  #character.sheet .spells .effect-roll small {
+    display: block;
+    margin-left: 0;
+  }
+}
+
+/* an entry's form, open under its row (components/ItemForm); Done at its end */
 #character.sheet .entry-form {
   padding: 0.5rem 0.6rem;
   border: 1px solid var(--panel-border-color);
@@ -2833,8 +2714,8 @@
   background-color: var(--panel-color);
 }
 
-/* the fields, shared with a bonus's outside a form (the species') and the side boxes' forms in the
-   panels (section 10) */
+/* the fields, shared with a bonus's outside a form (the species') and the forms in the panels: as many
+   labelled fields in a line as fit, long texts and sets of checkboxes across all of it */
 #character.sheet .entry-form,
 #character.sheet .bonus-fields,
 :root.character-sheet .panel-dialog .panel-form {
@@ -2850,7 +2731,6 @@
     flex-direction: column;
     gap: 0.15rem;
     min-width: 0;
-    font-size: 1rem;
 
     > input:not([type="checkbox"]),
     > select,
@@ -2914,75 +2794,9 @@
   }
 }
 
-/* an action's or a spell's damage and healing rolls, one per line, the type beside each; the
-   damage type to pick when the action offers a choice (Breath Weapon's), Use for self-healing */
-#character.sheet .effect-roll {
-  display: block;
-  white-space: nowrap;
+/******** 12. Spellcasting, Inventory, Features, Story ********/
 
-  small {
-    display: inline;
-    margin-left: 0.3rem;
-  }
-
-  .damage-type {
-    display: inline-block;
-    width: auto;
-    height: auto;
-    margin: 0 0 0 0.3rem;
-    padding: 0.1rem 1.8rem 0.1rem 0.4rem;
-    background-position: center right 0.4rem;
-    font-size: 0.8571rem;
-  }
-
-  /* Use, under the rolls */
-  + button {
-    margin-top: 0.2rem;
-  }
-}
-
-/* on a phone, and for spells on a tablet, the damage type goes under its dice, so more of the row
-   fits */
-#character.sheet.narrow .effect-roll :is(small, .damage-type) {
-  display: block;
-  margin-left: 0;
-}
-
-@media (max-width: 959.98px) {
-  #character.sheet .spells .effect-roll small {
-    display: block;
-    margin-left: 0;
-  }
-}
-
-/* Cast: a button, or the button with the menu of slots laid over it, unseen (as the Move menu) */
-#character.sheet button.cast {
-  white-space: nowrap;
-}
-
-#character.sheet .cast-menu {
-  position: relative;
-  display: inline-flex;
-
-  select {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    padding: 0;
-    opacity: 0;
-    cursor: pointer;
-  }
-
-  &:hover button,
-  &:focus-within button {
-    border-color: var(--primary-color);
-    color: var(--primary-color);
-  }
-}
-
-/******** 8. Spellcasting, Currency, Features, Story ********/
+/* --- spellcasting --- */
 
 #character.sheet .spellcasting {
   /* the classes: plain rows on the box's edge, as the slots under them, no stripes. A heading of two
@@ -3018,17 +2832,19 @@
     margin-top: 0.5rem;
   }
 
-  .slot-level,
-  .slot-editor label {
-    display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
-  }
-
   .slot-editor input {
     width: 4.5rem;
   }
 }
+
+@media (max-width: 475.98px) {
+  #character.sheet .sheet-main .casters :is(th, td) {
+    padding-inline: 0.2rem;
+    letter-spacing: 0;
+  }
+}
+
+/* --- inventory --- */
 
 /* attunement: three slots in a row, one per row when narrow */
 #character.sheet .attunement .slots {
@@ -3054,13 +2870,6 @@
   /* an empty slot: dashed, its menu filling it */
   li.free {
     border-style: dashed;
-
-    select {
-      width: 100%;
-      margin: 0;
-      padding-top: 0.2rem;
-      padding-bottom: 0.2rem;
-    }
   }
 
   li.over {
@@ -3068,16 +2877,38 @@
   }
 }
 
-#character.sheet .currency .coins {
+#character.sheet .coins {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0.5rem;
+}
 
-  label {
-    display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
+/* --- features --- */
+
+/* a class's heading: its name, the subclass menu, the features picker's button */
+#character.sheet .class-header {
+  flex-wrap: wrap;
+  padding-bottom: 0.3rem;    /* the menu clear of the rule under it */
+
+  select {
+    width: auto;
+    min-width: 11rem;
   }
+
+  /* on a small phone the menu gives way, so the buttons stay on its line */
+  @media (max-width: 475.98px) {
+    flex-wrap: nowrap;
+
+    select {
+      flex: 0 1 11rem;
+      min-width: 0;
+    }
+  }
+}
+
+/* the note above the boxes while the modifiers of items and features are ignored */
+#character.sheet .modifiers-ignored {
+  margin: 0 0 var(--sheet-gap);
 }
 
 #character.sheet .feature + .feature,
@@ -3087,15 +2918,7 @@
   border-top: 1px solid var(--ability-mod-color);
 }
 
-/* an opened feature's text and an entry's form, clear of the rule or the row beside them */
-#character.sheet .feature[open] {
-  padding-bottom: 0.3rem;
-}
-
-#character.sheet .feat-row + .entry-form {
-  margin: 0.3rem 0;
-}
-
+/* a feature or a bonus with its buttons, its form under it */
 #character.sheet .feat-row {
   display: flex;
   align-items: start;
@@ -3118,30 +2941,39 @@
       margin-left: auto;
     }
   }
+
+  /* clear of the row above it */
+  + .entry-form {
+    margin: 0.3rem 0;
+  }
 }
 
-#character.sheet .feature summary small {
-  display: inline;
-  margin-left: 0.4rem;
+#character.sheet .feature {
+  /* its text clear of the rule under it */
+  &[open] {
+    padding-bottom: 0.3rem;
+  }
+
+  summary small {
+    display: inline;
+    margin-left: 0.4rem;
+  }
+
+  /* a choice not made yet (a trait's or feat's options, none chosen): marked for a review */
+  summary small.open-choice {
+    color: var(--alert-color);
+    font-style: italic;
+  }
 }
 
-/* a choice not made yet (a trait's or feat's options, none chosen): marked for a review */
-#character.sheet .feature summary small.open-choice {
-  color: var(--alert-color);
-  font-style: italic;
-}
-
-/* a trait's or feat's choice: the menu of its options, the chosen one's text under it; then the
-   names of the spells it grants, the ability they are cast with and Add Spell */
+/* a trait's or feat's choice: the menu of its options, the chosen one's text under it */
 #character.sheet .choice {
   margin-top: 0.4rem;
 
   select {
     width: auto;
     min-width: 12rem;
-    margin: 0 0 0.3rem;
-    padding-top: 0.2rem;
-    padding-bottom: 0.2rem;
+    margin-bottom: 0.3rem;
   }
 }
 
@@ -3153,15 +2985,12 @@
     grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
     gap: 0.15rem 0.8rem;
     margin: 0 0 0.4rem;
-    padding: 0;
-    border: 0;
   }
 
   label {
     display: flex;
     align-items: center;
     gap: 0.35rem;
-    margin: 0;
   }
 
   input[type="checkbox"] {
@@ -3177,15 +3006,8 @@
   }
 }
 
-/* a granted spell source's kind beside its name in the Granted Spells table: Item, Feat, Elf */
-#character.sheet .spells .source-kind {
-  margin-left: 0.4rem;
-  font-weight: normal;
-  font-style: italic;
-  opacity: 0.75;
-}
-
-/* the spells a trait or feat grants, by name (the Spells tab casts them) */
+/* the spells it grants, by name (the Spells tab casts them), the ability they are cast with and Add
+   Spell */
 #character.sheet .choice-spells {
   margin: 0.4rem 0 0;
 
@@ -3201,80 +3023,13 @@
   gap: 0.4rem 0.8rem;
   margin-top: 0.4rem;
 
-  label {
-    display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
-    margin: 0;
-  }
-
   select {
     width: auto;
-    margin: 0;
-    padding-top: 0.2rem;
-    padding-bottom: 0.2rem;
   }
 }
 
-/* the Story tab: two columns when there is room */
-#character.sheet .story-columns {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
-  gap: var(--sheet-gap);
-
-  .box + .box {
-    margin: 0;
-  }
-
-  .fields {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
-    gap: 0.4rem;
-  }
-
-  label {
-    display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
-  }
-
-  .personality label + label {
-    margin-top: 0.4rem;
-  }
-}
-
-/* a class's heading on the Features tab: its name, the subclass menu, the features picker's button */
-#character.sheet .class-header {
-  flex-wrap: wrap;
-  /* the menu clear of the rule under it */
-  padding-bottom: 0.3rem;
-
-  select.subclass {
-    width: auto;
-    min-width: 11rem;
-    margin: 0;
-    padding-top: 0.2rem;
-    padding-bottom: 0.2rem;
-
-    /* on a small phone it gives way, so the buttons stay on its line */
-    @media (max-width: 475.98px) {
-      flex: 0 1 11rem;
-      min-width: 0;
-    }
-  }
-
-  @media (max-width: 475.98px) {
-    flex-wrap: nowrap;
-  }
-}
-
-/* the note above the boxes while the modifiers of items and features are ignored */
-#character.sheet .modifiers-ignored {
-  margin: 0 0 var(--sheet-gap);
-}
-
-/* the character's own bonuses: a switch and the name, what the bonus does after it, and why one that
-   changes nothing doesn't count */
+/* a bonus: a switch and the name, what it does after it, and why one that changes nothing doesn't
+   count */
 #character.sheet .bonus {
   display: flex;
   flex: 1;
@@ -3282,13 +3037,11 @@
   align-items: center;
   gap: 0.2rem 0.6rem;
   min-width: 0;
-  font-size: 1rem;
 
   label {
     display: flex;
     align-items: center;
     gap: 0.4rem;
-    margin: 0;
   }
 
   input {
@@ -3307,7 +3060,8 @@
   }
 }
 
-/* the bonuses of an item, a feature or the species: the heading with its +, and the fields of the one being edited */
+/* the bonuses of an item, a feature or the species: the heading with its +, and the fields of the one
+   being edited */
 #character.sheet .bonuses-header {
   display: flex;
   align-items: end;
@@ -3331,6 +3085,7 @@
   }
 }
 
+/* what an entry gives, over its text */
 #character.sheet .bonus-line {
   margin: 0 0 0.4rem;
 
@@ -3343,11 +3098,33 @@
   }
 }
 
-/******** 9. Roll Card ********/
+/* --- story --- */
+
+/* two columns when there is room */
+#character.sheet .story-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: var(--sheet-gap);
+
+  .box + .box {
+    margin: 0;
+  }
+
+  .fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+    gap: 0.4rem;
+  }
+
+  .personality label + label {
+    margin-top: 0.4rem;
+  }
+}
+
+/******** 13. Roll Card ********/
 
 /* the roll card (components/Outcome): what a cast or an attack came to and the rolls that follow,
-   over the foot of the page, above the status line. It is outside #character (App.svelte), so
-   its buttons get the sheet's size here */
+   over the foot of the page, above the status line */
 :root.character-sheet .outcome {
   position: fixed;
   right: 0.75rem;
@@ -3362,7 +3139,6 @@
   background-color: var(--panel-color);
   box-shadow: 0 0.5rem 2rem var(--panel-shadow-color);
   color: var(--text-color);
-  font-size: 1rem;
 
   header {
     display: flex;
@@ -3382,7 +3158,6 @@
   }
 
   .close {
-    margin: 0;
     padding: 0 0.3rem;
     border: none;
     background: none;
@@ -3402,8 +3177,8 @@
     margin-top: 0.5rem;
   }
 
+  /* larger than the sheet's small ones: they're the next thing to tap */
   .actions button {
-    margin: 0;
     padding: 0.35rem 0.85rem;
     font-size: 1rem;
   }
@@ -3418,10 +3193,9 @@
   }
 }
 
-/******** 10. Panels: Rest, Features, the Side Boxes' Forms ********/
+/******** 14. Panels ********/
 
-/* the panels from the right (lib/Panel: components/Rest, ClassFeatures), as Pirate Borg's and
-   Dračí Hlídka's sheets have them. Outside #character (App.svelte), so their sizes are set here */
+/* the panels from the right (lib/Panel), as Pirate Borg's and Dračí Hlídka's sheets have them */
 :root.character-sheet dialog.panel-dialog {
   /* a slight darkening behind the panel, not Pico's blur, as the other systems' sheets */
   --pico-modal-overlay-backdrop-filter: none;
@@ -3449,7 +3223,6 @@
     background-color: var(--panel-color);
     box-shadow: 0 0 2rem var(--panel-shadow-color);
     color: var(--text-color);
-    font-size: 1rem;
     animation: panel-in 200ms ease-out;
   }
 
@@ -3469,13 +3242,8 @@
 
     h2 {
       margin: 0;
-      padding: 0;
       border: none;
-      background: none;
-      color: var(--tint-color);
-      font-family: var(--heading-font-family);
       font-size: 1.5rem;
-      font-weight: normal;
     }
   }
 
@@ -3484,7 +3252,6 @@
     place-items: center;
     width: 2rem;
     height: 2rem;
-    margin: 0;
     padding: 0;
     border: none;
     background: none;
@@ -3500,19 +3267,11 @@
     margin: 1rem 0 0.4rem;
     padding-bottom: 0.2rem;
     border-bottom: 1px solid var(--primary-color);
-    color: var(--tint-color);
     font-family: var(--pico-font-family);
-    font-size: 0.8571rem;
+    font-size: var(--text-small);
     font-weight: 700;
     letter-spacing: 0.03em;
     text-transform: uppercase;
-  }
-
-  .label {
-    font-size: 0.7143rem;
-    letter-spacing: 0.03em;
-    text-transform: uppercase;
-    color: var(--muted-color);
   }
 
   .empty {
@@ -3521,21 +3280,6 @@
 
   fieldset {
     margin: 0;
-    padding: 0;
-    border: 0;
-  }
-
-  /* a hint after a radio's text, on its line: not Pico's help line under a field */
-  label > input + small {
-    display: inline;
-    width: auto;
-    margin: 0;
-  }
-
-  button.small {
-    margin: 0;
-    padding: 0.3rem 0.7rem;
-    font-size: 0.8571rem;
   }
 
   input[type="checkbox"],
@@ -3571,66 +3315,15 @@
   }
 }
 
-/* damage and healing: the hit points now, the amount over its two buttons, the save that keeps
-   concentration, and the temporary hit points */
-:root.character-sheet .panel-dialog .hit-points-form {
-  input,
-  button {
-    margin: 0;
+@keyframes panel-in {
+  from {
+    transform: translateX(100%);
   }
+}
 
-  input {
-    text-align: center;
-  }
-
-  .now {
-    margin: 0 0 0.6rem;
-    text-align: center;
-    color: var(--muted-color);
-
-    strong {
-      font-size: 1.5rem;
-      line-height: 1.15;
-      color: var(--tint-color);
-    }
-  }
-
-  form {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.6rem;
-    margin: 0;
-
-    input {
-      grid-column: 1 / -1;
-      height: auto;
-      padding: 0.4rem;
-      font-size: 1.5rem;
-      font-weight: 700;
-    }
-
-    button {
-      padding: 0.55rem;
-      font-size: 1rem;
-    }
-  }
-
-  .save {
-    margin: 0.8rem 0 0;
-  }
-
-  .temporary {
-    display: grid;
-    grid-template-columns: 1fr 5.5rem;
-    align-items: center;
-    gap: 0.6rem;
-    margin: 0.9rem 0 0;
-
-    input {
-      height: auto;
-      padding: 0.35rem;
-      font-size: 1rem;
-    }
+@keyframes panel-out {
+  to {
+    transform: translateX(100%);
   }
 }
 
@@ -3648,26 +3341,78 @@
   }
 }
 
-@keyframes panel-in {
-  from {
-    transform: translateX(100%);
-  }
-}
-
-@keyframes panel-out {
-  to {
-    transform: translateX(100%);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   :root.character-sheet dialog.panel-dialog > article {
     animation: none !important;
   }
 }
 
-/* the Rest panel: Short or Long, the hit points, the Hit Point Dice (a Short Rest), the actions
-   used in the rest with their uses and text, what comes back, and Take */
+/* --- damage and healing --- */
+
+/* the hit points now, the amount over its two buttons, the save that keeps concentration, and the
+   temporary hit points */
+:root.character-sheet .panel-dialog .hit-points-form {
+  input,
+  button {
+    margin: 0;
+  }
+
+  input {
+    text-align: center;
+  }
+
+  .now {
+    margin: 0 0 0.6rem;
+    text-align: center;
+    color: var(--muted-color);
+
+    strong {
+      font-size: var(--text-large);
+      line-height: 1.15;
+      color: var(--tint-color);
+    }
+  }
+
+  form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+
+    input {
+      grid-column: 1 / -1;
+      height: auto;
+      padding: 0.4rem;
+      font-size: var(--text-large);
+      font-weight: 700;
+    }
+
+    button {
+      padding: 0.55rem;
+    }
+  }
+
+  .save {
+    margin: 0.8rem 0 0;
+  }
+
+  .temporary {
+    display: grid;
+    grid-template-columns: 1fr 5.5rem;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0.9rem 0 0;
+
+    input {
+      height: auto;
+      padding: 0.35rem;
+    }
+  }
+}
+
+/* --- rest --- */
+
+/* Short or Long, the hit points, the Hit Point Dice (a Short Rest), the actions used in the rest with
+   their uses and text, what comes back, and Take */
 :root.character-sheet .panel-dialog .rest {
   /* the hint under the name, not under the button */
   .choices label {
@@ -3735,39 +3480,30 @@
   }
 }
 
-/* the header's and the side boxes' forms (components/StatsForm, ChecksForm, SensesForm, ProficienciesForm): the entry forms'
-   fields (section 7), with the sheet's compact controls */
+/* --- the header's and the side boxes' forms --- */
+
+/* the entry forms' fields (section 11), with the sheet's compact controls */
 :root.character-sheet .panel-dialog .panel-form {
   --pico-form-element-spacing-vertical: 0.25rem;
   --pico-form-element-spacing-horizontal: 0.4rem;
 
-  label {
-    margin: 0;
-  }
-
+  label,
   input:not([type="checkbox"]),
   select {
     margin: 0;
-    font-size: 1rem;
   }
 
-  .fields .hint {
+  .hint {
     margin: 0;
   }
 
   > .hint {
-    margin: 0.6rem 0 0;
-  }
-
-  .hint {
-    font-size: 0.8571rem;
-    color: var(--muted-color);
+    margin-top: 0.6rem;
   }
 
   /* the sheet's look (components/Appearance): each slider's track shows what it picks */
   .sheet-color {
     --pico-range-thumb-color: var(--primary-color);
-    align-items: end;
 
     input[type="range"] {
       --track: linear-gradient(to right, oklch(0.55 0 0), oklch(0.55 0.18 var(--class-hue)));
@@ -3791,8 +3527,8 @@
     margin-top: 0.6rem;
   }
 
-  /* the ability scores, saving throws and skills: a row each, its fields in columns named once at the top; in a
-     narrow panel the name has a line of its own over them */
+  /* the ability scores, saving throws and skills: a row each, its fields in columns named once at the
+     top */
   .check-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 7.5rem 4.5rem 4.5rem;
@@ -3815,22 +3551,22 @@
   }
 
   /* each field's own name is the row's and the column's: read out, not shown */
-  .check-row .field > .label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
   .check-row .field {
     position: relative;
+
+    > .label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
   }
 
+  /* in a narrow panel the name has a line of its own over them */
   @media (max-width: 475.98px) {
-    .check-row,
-    .skills .check-row {
+    .check-row {
       grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
     }
 
@@ -3848,33 +3584,30 @@
   }
 }
 
+/* --- conditions --- */
+
 /* the conditions to choose from, in as many columns as fit (components/ConditionsForm) */
 :root.character-sheet .panel-dialog .condition-form {
-  > h3 {
-    margin-top: 1rem;
-  }
-
-  > h3:first-child {
-    margin-top: 0;
-  }
-
   .condition-list {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
     gap: 0.5rem 0.8rem;
-  }
 
-  .condition-list label {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
+    label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
 
-  .condition-list input[type="checkbox"] {
-    flex: none;
-    margin: 0;
+    input[type="checkbox"] {
+      margin: 0;
+    }
+
+    small {
+      color: var(--muted-color);
+    }
   }
 
   /* Exhaustion's levels, with what they do on a line below */
@@ -3887,32 +3620,26 @@
 
     small {
       flex-basis: 100%;
-      font-size: 0.8571rem;
+      font-size: var(--text-small);
       color: var(--alert-color);
     }
-  }
-
-  .condition-list small {
-    color: var(--muted-color);
   }
 
   form {
     display: flex;
     gap: 0.5rem;
     margin: 0.7rem 0 0;
-  }
 
-  form button {
-    flex: none;
-    width: auto;
-    margin: 0;
-    padding: 0.35rem 0.85rem;
-    font-size: 1rem;
+    button {
+      flex: none;
+      padding: 0.35rem 0.85rem;
+    }
   }
 }
 
-/* how a number is worked out (components/Breakdown): a part a line, where it comes from small under
-   its name, then the total */
+/* --- how a number is worked out --- */
+
+/* components/Breakdown: a part a line, where it comes from small under its name, then the total */
 :root.character-sheet .panel-dialog .breakdown {
   dl {
     margin: 0;
@@ -3929,7 +3656,6 @@
 
   dt {
     min-width: 0;
-    font-weight: 400;
     overflow-wrap: anywhere;
 
     small {
@@ -3977,8 +3703,6 @@
 
   .hint {
     margin: 1rem 0 0;
-    font-size: 0.8571rem;
-    color: var(--muted-color);
   }
 
   button.small {
@@ -3986,8 +3710,10 @@
   }
 }
 
-/* a class's features (components/ClassFeatures): by level, one column; levels the class hasn't
-   reached are muted, still pickable */
+/* --- a class's features --- */
+
+/* components/ClassFeatures: by level, one column; levels the class hasn't reached are muted, still
+   pickable */
 :root.character-sheet .panel-dialog .feature-picks {
   .feature-level {
     display: flex;
@@ -4010,40 +3736,5 @@
       margin-left: 0.4rem;
       color: var(--muted-color);
     }
-  }
-}
-
-
-/******** 11. The Night View Theme ********/
-
-/* with the night view theme under a dark interface, beside the colors themes/night.css sets.
-   :root[…].character-sheet outranks section 1 */
-@media (prefers-color-scheme: dark) {
-  :root[data-view-theme="night"].character-sheet {
-    --sheet-color-scheme: dark;
-
-    /* themes/night.css's lifted reds in the class's color, and the red of what is wrong */
-    --tint-color: oklch(0.7565 calc(0.0921 * var(--class-chroma)) calc(var(--class-hue) + 7.5));
-    --primary-color: oklch(0.5926 calc(0.1377 * var(--class-chroma)) var(--class-hue));
-    --alert-color: #C25A47;
-    --table-row-color: color-mix(in srgb, var(--primary-color) 20%, transparent);
-    --blockquote-color: color-mix(in srgb, var(--tint-color) 10%, transparent);
-
-    /* the page near black with a trace of the class's color, so the gold frames stand out; the full
-       color stays on the header's plate, the open tab, titles and marks. The panels as in
-       themes/night.css */
-    --page-light-color: oklch(0.235 calc(0.022 * var(--class-chroma)) var(--class-hue));
-    --page-dark-color: oklch(0.145 calc(0.008 * var(--class-chroma)) var(--class-hue));
-    --page-field-color: oklch(0.17 calc(0.012 * var(--class-chroma)) var(--class-hue));
-    --page-line-color: #A88B5E;
-    --plate-light-color: oklch(calc(0.3618 + var(--class-lift)) calc(0.1080 * var(--class-chroma)) calc(var(--class-hue) - 0.2));
-    --plate-dark-color: oklch(calc(0.2763 + var(--class-lift)) calc(0.0813 * var(--class-chroma)) calc(var(--class-hue) - 0.6));
-    --panel-color: #211F1D;
-
-    /* checked boxes and buttons: the stronger one, since their marks and text are white */
-    --pico-primary-background: var(--primary-color);
-    --pico-primary-border: var(--primary-color);
-    --pico-primary-hover-background: oklch(0.5290 calc(0.1290 * var(--class-chroma)) calc(var(--class-hue) - 0.1));
-    --pico-primary-hover-border: var(--pico-primary-hover-background);
   }
 }

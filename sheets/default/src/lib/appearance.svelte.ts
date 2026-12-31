@@ -1,5 +1,5 @@
 // The sheet's look, which the character can change (components/Appearance). The color is the first
-// class's (sheet.css, section 1), or one of the character's own (data.sheetColor): a hue and how
+// class's (sheet.css, Settings), or one of the character's own (data.sheetColor): a hue and how
 // strong it is, in percent. The lightness is always sheet.css's, so text reads the same in every
 // color. Behind the boxes there can be a picture (data.sheetBackground): the portrait or any other,
 // under the page's color or as it is.

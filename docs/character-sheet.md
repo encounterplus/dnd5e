@@ -76,7 +76,7 @@ The app rejects writes that don't fit the schema. Its errors reach the status li
 | Conditions and defenses | `components/Conditions.svelte` (conditions, Exhaustion, concentration), `components/Defenses.svelte`, their forms `ConditionsForm.svelte` and `DefensesForm.svelte`, `lib/conditions.svelte.ts` |
 | Labels | `lib/labels.ts`: the SDK's `t` and `label` (the system's `lang/*.json`, delivered with the first state), and `tf` for placeholders |
 | The sheet's color and background | `components/Appearance.svelte` (in the header pencil's form), `lib/appearance.svelte.ts`; what `custom.css` can change is in the [README](../README.md#styling-the-character-sheet) |
-| Styles | `styles/sheet.css`, on top of `styles/default.css`, whose pieces it shares with the GM card |
+| Styles | `styles/sheet.css`, on top of `styles/default.css`, whose pieces it shares with the GM card. Colors, text sizes and widths are variables in its first section, Settings; pieces used in more than one place (frames, icon buttons, fields, pips) are in Shared Pieces and Boxes |
 
 ## Key mechanisms
 

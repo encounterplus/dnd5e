@@ -3,7 +3,7 @@
   interface (it colors the navigation bar), so in the light interface the theme steps aside and the
   paper of default.css applies. Only variables, main's paper and the parchment stat block change;
   default.css draws everything else. The character sheet uses these colors too, and adds its own in
-  sheet.css's last section.
+  sheet.css's Settings.
 */
 @media (prefers-color-scheme: dark) {
 
@@ -37,7 +37,7 @@
     --pico-color: var(--text-color);
     --pico-muted-color: var(--muted-color);
 
-    /* the character card's outlines: the sheet's gold (--page-line-color in sheet.css, section 11).
+    /* the character card's outlines: the sheet's gold (--page-line-color in sheet.css's Settings).
        The rules under its headings and the proficiency marks stay red, as on the sheet */
     .character-card {
       --card-line-color: #A88B5E;
