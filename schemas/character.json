@@ -363,11 +363,13 @@
       }
     },
     // the picture behind its boxes: the character's portrait, or another by its address, a web one
-    // or a path in the folder of the character's module or campaign
+    // or a path in the folder of the character's module or campaign; tint: the sheet's
+    // color over it, on unless it's false
     "sheetBackground": {
       "properties": {
         "kind": "SheetBackground",
-        "image": "string"
+        "image": "string",
+        "tint": "boolean"
       }
     }
   }

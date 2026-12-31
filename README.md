@@ -45,7 +45,7 @@ For an overview of the data model and the character sheet, see [docs/model-schem
 
 ## Styling the character sheet
 
-The pencil in the sheet's header opens a form whose last section, Appearance, gives the character a color of its own in place of its class's, and a background: its portrait, or a picture by its address. In a browser it also has the theme, for that browser only; in the app the theme is the one in the system settings.
+The pencil in the sheet's header opens a form whose last section, Appearance, gives the character a color of its own in place of its class's, and a background: its portrait, or a picture by its address. The sheet's color covers part of it, unless Background Tint is off. In a browser it also has the theme, for that browser only; in the app the theme is the one in the system settings.
 
 For more, add a `styles/custom.css` to the module or campaign the character is in. It loads after the sheet's own styles, for every character there. To style one character, use its id, the `id=` in the address of its sheet:
 

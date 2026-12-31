@@ -60,6 +60,9 @@
     <div class="wide"><Field {character} path="data.sheetBackground.image" label={t('Character.PictureAddress')} placeholder="images/forest.jpg" /></div>
     <p class="hint wide">{t('Character.PictureAddressHint')}</p>
   {/if}
+  {#if data.sheetBackground?.kind}
+    <div class="wide"><Field {character} path="data.sheetBackground.tint" label={t('Character.BackgroundTint')} type="switch" on /></div>
+  {/if}
 </div>
 <p class="hint">{t('Character.AppearanceHint')}</p>
 {#if character.client === 'browser'}

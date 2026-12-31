@@ -1047,6 +1047,7 @@
   "Character.ColorStrength": "Styrka",
   "Character.UseClassColor": "Använd klassens färg",
   "Character.SheetBackground": "Bakgrund",
+  "Character.BackgroundTint": "Bakgrundston",
   "Character.Picture": "Bild",
   "Character.PictureAddress": "Bildens adress",
   "Character.PictureAddressHint": "En webbadress (https://…) eller en fil i mappen för rollpersonens modul eller kampanj.",

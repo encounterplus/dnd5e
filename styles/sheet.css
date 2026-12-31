@@ -59,6 +59,7 @@
      (below). Everything tinted is that hue at a set lightness, so text reads the same in all of them */
   --class-hue: 32;
   --class-chroma: 1;
+  --class-lift: 0;      /* lightness added to the page and the header's plate only, never to text */
 
   /* default.css's reds in that color: titles, headings and links; rules, dividers and marks */
   --tint-color: oklch(0.3131 calc(0.0965 * var(--class-chroma)) calc(var(--class-hue) + 0.2));
@@ -71,39 +72,40 @@
 
   /* the page behind the boxes: dark in either theme, lit from the top. Past the sheet's ends too,
      where the page is pulled further */
-  --page-light-color: oklch(0.3519 calc(0.1139 * var(--class-chroma)) calc(var(--class-hue) - 0.9));
+  --page-light-color: oklch(calc(0.3519 + var(--class-lift)) calc(0.1139 * var(--class-chroma)) calc(var(--class-hue) - 0.9));
   --page-dark-color: oklch(0.1652 calc(0.0346 * var(--class-chroma)) calc(var(--class-hue) - 3.1));
   --page-line-color: #D3AE73;      /* gold: the frames, the tabs, the lines on the page */
   --page-text-color: #E3CBA8;      /* small text that stands on the page itself */
   --page-field-color: oklch(0.1537 calc(0.0411 * var(--class-chroma)) calc(var(--class-hue) + 3.6));    /* the tabs and buttons on it */
-  --plate-light-color: oklch(0.4275 calc(0.1355 * var(--class-chroma)) calc(var(--class-hue) - 0.5));    /* the header's plate */
-  --plate-dark-color: oklch(0.3334 calc(0.1045 * var(--class-chroma)) calc(var(--class-hue) - 0.9));
+  --plate-light-color: oklch(calc(0.4275 + var(--class-lift)) calc(0.1355 * var(--class-chroma)) calc(var(--class-hue) - 0.5));    /* the header's plate */
+  --plate-dark-color: oklch(calc(0.3334 + var(--class-lift)) calc(0.1045 * var(--class-chroma)) calc(var(--class-hue) - 0.9));
   --box-shadow-color: #00000066;
   --panel-color: #FBF7EF;
   background-color: var(--page-dark-color);
 }
 
-/* the classes' colors, by the first class's reference (App.svelte sets data-class); one that isn't
-   here, homebrew too, keeps the red. Without the attribute the character hasn't loaded yet: grey,
-   so no other class's color flashes before its own. In :where(), so they weigh no more than a
-   custom.css rule on :root.character-sheet, which comes later and wins */
+/* the classes' colors, by the first class's reference (App.svelte sets data-class): close to their
+   icons on D&D Beyond (2014's or 2024's), adjusted to look good at the sheet's lightness and to
+   differ from each other. One that isn't here, homebrew too, keeps the red. Without the attribute the
+   character hasn't loaded yet: grey, so no other class's color flashes before its own. In :where(),
+   so they weigh no more than a custom.css rule on :root.character-sheet, which comes later and wins */
 :root.character-sheet {
   &:where(:not([data-class])) { --class-chroma: 0; }
-  &:where([data-class="artificer"]) { --class-hue: 66; --class-chroma: 0.8; }     /* copper */
-  &:where([data-class="barbarian"]) { --class-hue: 47; --class-chroma: 1; }       /* ember orange */
-  &:where([data-class="bard"]) { --class-hue: 350; --class-chroma: 1; }           /* magenta */
-  &:where([data-class="cleric"]) { --class-hue: 250; --class-chroma: 0.4; }       /* silver blue */
-  &:where([data-class="druid"]) { --class-hue: 125; --class-chroma: 0.65; }       /* moss */
-  &:where([data-class="fighter"]) { --class-hue: 55; --class-chroma: 0.42; }      /* leather brown */
-  &:where([data-class="monk"]) { --class-hue: 215; --class-chroma: 0.55; }        /* teal */
-  &:where([data-class="paladin"]) { --class-hue: 258; --class-chroma: 1; }        /* royal blue */
-  &:where([data-class="ranger"]) { --class-hue: 158; --class-chroma: 0.6; }       /* forest green */
-  &:where([data-class="rogue"]) { --class-hue: 270; --class-chroma: 0.1; }        /* slate */
-  &:where([data-class="sorcerer"]) { --class-hue: 18; --class-chroma: 1.1; }      /* crimson */
-  &:where([data-class="warlock"]) { --class-hue: 308; --class-chroma: 1; }        /* violet */
-  &:where([data-class="wizard"]) { --class-hue: 280; --class-chroma: 1; }         /* indigo */
-  /* the character's own, over the class's (lib/color.svelte.ts sets the attribute and its values) */
-  &:where([data-own-color]) { --class-hue: var(--own-hue); --class-chroma: var(--own-chroma); }
+  &:where([data-class="artificer"]) { --class-hue: 54; --class-chroma: 0.8; }     /* copper */
+  &:where([data-class="barbarian"]) { --class-hue: 40; --class-chroma: 0.9; }     /* terracotta */
+  &:where([data-class="bard"]) { --class-hue: 340; --class-chroma: 0.8; }         /* magenta */
+  &:where([data-class="cleric"]) { --class-hue: 260; --class-chroma: 0.52; }      /* soft blue */
+  &:where([data-class="druid"]) { --class-hue: 120; --class-chroma: 0.65; }       /* olive green */
+  &:where([data-class="fighter"]) { --class-hue: 42; --class-chroma: 0.33; }      /* leather brown */
+  &:where([data-class="monk"]) { --class-hue: 222; --class-chroma: 0.55; }        /* sky blue */
+  &:where([data-class="paladin"]) { --class-hue: 70; --class-chroma: 0.8; --class-lift: 0.07; }    /* gold: lighter, or it turns brown */
+  &:where([data-class="ranger"]) { --class-hue: 157; --class-chroma: 0.55; }      /* forest green */
+  &:where([data-class="rogue"]) { --class-hue: 300; --class-chroma: 0.1; }        /* charcoal */
+  &:where([data-class="sorcerer"]) { --class-hue: 17; --class-chroma: 0.98; }     /* crimson */
+  &:where([data-class="warlock"]) { --class-hue: 304; --class-chroma: 1; }        /* violet */
+  &:where([data-class="wizard"]) { --class-hue: 259; --class-chroma: 0.92; }      /* royal blue */
+  /* the character's own, over the class's (lib/appearance.svelte.ts sets the attribute and its values) */
+  &:where([data-own-color]) { --class-hue: var(--own-hue); --class-chroma: var(--own-chroma); --class-lift: 0; }
 }
 
 /* a picture behind the boxes: the character's (lib/appearance.svelte.ts), or the one a module's or
@@ -122,6 +124,23 @@
     background: var(--own-background, none) center / cover no-repeat;
     opacity: var(--page-background-opacity, 0.4);
     pointer-events: none;
+  }
+}
+
+/* the picture as it is, without the page's color over it (data.sheetBackground.tint is false). custom.css's
+   opacity still wins. What stands on the page itself gets a dark edge, for the light parts of a picture */
+:root.character-sheet:where([data-untinted-background]) {
+  --page-background-opacity: 1;
+  --page-text-shadow: 0 0 2px #000, 0 0 4px #000C, 0 1px 6px #000C;
+}
+
+:root[data-untinted-background] #character.sheet {
+  .sheet-title,
+  .sheet-title input,
+  .armor-class > .stat-note,
+  [role="tabpanel"] > .hint,
+  > footer {
+    text-shadow: var(--page-text-shadow);
   }
 }
 
@@ -1779,6 +1798,7 @@
       max-width: none;
       aspect-ratio: auto;
       filter: none;
+      text-shadow: var(--page-text-shadow, none);
 
       &::before,
       &::after,
@@ -4016,8 +4036,8 @@
     --page-dark-color: oklch(0.145 calc(0.008 * var(--class-chroma)) var(--class-hue));
     --page-field-color: oklch(0.17 calc(0.012 * var(--class-chroma)) var(--class-hue));
     --page-line-color: #A88B5E;
-    --plate-light-color: oklch(0.3618 calc(0.1080 * var(--class-chroma)) calc(var(--class-hue) - 0.2));
-    --plate-dark-color: oklch(0.2763 calc(0.0813 * var(--class-chroma)) calc(var(--class-hue) - 0.6));
+    --plate-light-color: oklch(calc(0.3618 + var(--class-lift)) calc(0.1080 * var(--class-chroma)) calc(var(--class-hue) - 0.2));
+    --plate-dark-color: oklch(calc(0.2763 + var(--class-lift)) calc(0.0813 * var(--class-chroma)) calc(var(--class-hue) - 0.6));
     --panel-color: #211F1D;
 
     /* checked boxes and buttons: the stronger one, since their marks and text are white */

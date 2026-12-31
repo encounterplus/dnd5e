@@ -1047,6 +1047,7 @@
   "Character.ColorStrength": "Strength",
   "Character.UseClassColor": "Use Class Color",
   "Character.SheetBackground": "Background",
+  "Character.BackgroundTint": "Background Tint",
   "Character.Picture": "Picture",
   "Character.PictureAddress": "Picture Address",
   "Character.PictureAddressHint": "A web address (https://…), or a file in the folder of the character's module or campaign.",

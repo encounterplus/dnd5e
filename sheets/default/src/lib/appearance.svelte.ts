@@ -1,7 +1,8 @@
 // The sheet's look, which the character can change (components/Appearance). The color is the first
 // class's (sheet.css, section 1), or one of the character's own (data.sheetColor): a hue and how
 // strong it is, in percent. The lightness is always sheet.css's, so text reads the same in every
-// color. Behind the boxes there can be a picture (data.sheetBackground): the portrait or any other.
+// color. Behind the boxes there can be a picture (data.sheetBackground): the portrait or any other,
+// under the page's color or as it is.
 
 import type { CharacterData } from '../../../../cache/schemas/character'
 import type { Character, CharacterSnapshot } from './character'
@@ -54,9 +55,10 @@ function whole(address: string) {
 
 /** Puts the character's picture behind the boxes, whole addresses only: a relative one in a variable is looked up beside sheet.css. */
 export function paintBackground(character: Character, { model }: CharacterSnapshot) {
-  const { kind, image } = model.data.sheetBackground ?? {}
+  const { kind, image, tint } = model.data.sheetBackground ?? {}
   const path = kind === 'portrait' ? model.image || model.token : kind === 'picture' ? image?.trim() : undefined
   const address = path ? whole(character.resolvePath(path)) : undefined
   document.documentElement.toggleAttribute('data-portrait-background', Boolean(address) && kind === 'portrait')
+  document.documentElement.toggleAttribute('data-untinted-background', Boolean(address) && tint === false)
   setVariable('--own-background', address ? `url(${JSON.stringify(address)})` : null)
 }
