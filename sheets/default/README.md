@@ -60,7 +60,7 @@ every write against `schemas/character.json`.
 
 dnd5e has shipped, so the schema describes the shape characters already had. The sheet only adds
 optional keys (`inspiration`, `exhaustion`, `deathSaves`, `classes[].hitDiceSpent`,
-`conditions`, `otherConditions`, the story fields, `sheetColor`, `sheetBackground`); changing an existing key needs a migration in `migrations/`.
+`conditions`, `otherConditions`, the story fields, `sheetColor`, `sheetBackground`, `rollMode`, the situational Advantage lists); changing an existing key needs a migration in `migrations/`.
 
 The character's own bonuses (the entity's `modifiers`:
 `components/BonusForm.svelte`, with the targets its menu offers in `lib/bonuses.ts`), scores, the AC, initiative and proficiency bonus

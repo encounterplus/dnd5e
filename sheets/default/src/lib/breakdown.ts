@@ -38,6 +38,8 @@ export type Section = {
   totals: { name: string, value: string, note?: string }[]
   /** What the roll adds besides the total: Exhaustion's penalty, Bless's dice. */
   rolls?: Part[]
+  /** The Advantage and Disadvantage it's marked with, by what gives them: reminders, no roll has them. */
+  modes?: Part[]
   /** The rules the parts leave out. */
   hint?: string
 }
@@ -179,6 +181,25 @@ function rollParts(snapshot: CharacterSnapshot, kind: 'save' | 'check' | 'attack
   return parts
 }
 
+/**
+ * What traits, items and the equipped armor mark a save or a skill with, by its `rollMode` path, each
+ * with its name: also while the player's own choice stands over them.
+ */
+export function givenModes(snapshot: CharacterSnapshot, path: string) {
+  const given = modifiersOf(snapshot, path)
+    .filter(({ value }) => value === 'advantage' || value === 'disadvantage')
+    .map((modifier) => ({ name: nameOfModifier(modifier), mode: String(modifier.value) }))
+  const armor = snapshot.view.activeArmor as any
+  if (path === 'data.skills.stealth.rollMode' && armor?.stealth) given.push({ name: armor.name ?? t('Class.Armor'), mode: 'disadvantage' })
+  return given
+}
+
+/** What marks a save or a skill with Advantage or Disadvantage: the player's own choice, else each source. */
+function modeParts(snapshot: CharacterSnapshot, path: string, stored: string | undefined): Part[] {
+  if (stored) return [{ name: t('Character.EnteredOnSheet'), value: label('D20Mode', stored) }]
+  return givenModes(snapshot, path).map(({ name, mode }) => ({ name, value: label('D20Mode', mode) }))
+}
+
 function armorClass(snapshot: CharacterSnapshot): Section[] {
   const view = snapshot.view.data
   const armor = snapshot.view.activeArmor as any
@@ -250,7 +271,8 @@ function savingThrow(snapshot: CharacterSnapshot, key: Ability): Section {
   return {
     parts: sum.finish(total, stored?.bonus, true),
     totals: [{ name: t('Character.SavingThrow'), value: signed(total) }],
-    rolls: rollParts(snapshot, 'save')
+    rolls: rollParts(snapshot, 'save'),
+    modes: modeParts(snapshot, `${path}.rollMode`, stored?.rollMode)
   }
 }
 
@@ -298,7 +320,8 @@ function skill(snapshot: CharacterSnapshot, key: Skill): Section[] {
   return [{
     parts: sum.finish(total, stored?.bonus, true),
     totals: [{ name: label('Skill', key), value: signed(total) }],
-    rolls: rollParts(snapshot, 'check')
+    rolls: rollParts(snapshot, 'check'),
+    modes: modeParts(snapshot, `${path}.rollMode`, stored?.rollMode)
   }]
 }
 

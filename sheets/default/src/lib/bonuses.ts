@@ -26,6 +26,8 @@ export interface Target {
   level?: boolean
   /** It's a list that takes text (a condition's name): only adding makes sense. */
   text?: boolean
+  /** The text that says what its value can be, when it isn't its kind's usual one. */
+  hint?: string
   /** The values that make it final once one is stored (the transform's overrides): no bonus counts then. */
   final?: { path: string, name: string }[]
 }
@@ -39,6 +41,13 @@ const proficiency = (path: string, name: string, final: Target['final'], short?:
 
 /** The modes the form offers, in the order the app applies them; `override` is final over the others. */
 const modes: Mode[] = ['add', 'multiply', 'downgrade', 'upgrade', 'override']
+
+/** The Advantage or Disadvantage a save or a skill is marked with: a stored one, None too, is final. */
+const rollMode = (path: string, name: string, short?: string): Target =>
+  ({ path, name, short, set: 'D20Mode', final: [{ path, name }] })
+
+/** A list of situational Advantages or Disadvantages, each a line of text. */
+const situational = (key: string, name: string): Target => ({ path: `data.${key}`, name: t(name), text: true, hint: 'Character.BonusSituationalHint' })
 
 interface TargetGroup { name: string, targets: Target[] }
 
@@ -119,6 +128,23 @@ const namedGroups = (): TargetGroup[] => {
       })
     },
     {
+      name: t('Character.BonusSaveModes'),
+      targets: abilities.map((key) => rollMode(`data.abilities.${key}.savingThrow.rollMode`, tf('Character.BonusSaveOf', { name: label('Ability', key) }), label('Ability', key)))
+    },
+    {
+      name: t('Character.BonusSkillModes'),
+      targets: skillsByName().map((key) => rollMode(`data.skills.${key}.rollMode`, label('Skill', key)))
+    },
+    {
+      name: t('Character.BonusSituational'),
+      targets: [
+        situational('savingThrowAdvantages', 'Character.BonusSaveAdvantage'),
+        situational('savingThrowDisadvantages', 'Character.BonusSaveDisadvantage'),
+        situational('skillAdvantages', 'Character.BonusSkillAdvantage'),
+        situational('skillDisadvantages', 'Character.BonusSkillDisadvantage')
+      ]
+    },
+    {
       name: t('Character.BonusDefenses'),
       targets: [
         { path: 'data.damageResistances', name: t('Character.BonusResistance'), set: 'Damage' },
@@ -159,6 +185,7 @@ export const modeName = (mode: string) => t(`Character.BonusMode.${mode}`)
 /** The text that says what the value of a bonus can be, `ofClass` a class feature's; none for one picked from a menu. */
 export function bonusHint(modifier: EPModifier | undefined, ofClass = false) {
   const target = targetOf(modifier?.attribute)
+  if (target?.hint) return target.hint
   if (target?.set) return undefined
   if (target?.text) return 'Character.BonusTextHint'
   if (target?.dice) return 'Character.BonusDiceHint'

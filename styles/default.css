@@ -1361,6 +1361,30 @@ main:is(#class, #subclass) {
   }
 }
 
+/* the letter that reminds of Advantage or Disadvantage on a saving throw or a skill, on the card and
+   the sheet (views/partials/roll-modes.html, the sheet's RollModes): green or red in both themes.
+   With abbr, to outrank Pico's dotted line under abbr[title] */
+abbr.roll-mode {
+  display: inline-block;
+  min-width: 1.25em;
+  padding: 0 0.2em;
+  border: 0;
+  border-radius: 3px;
+  background-color: #2F7A3E;
+  font-size: 0.7143rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  vertical-align: 0.08em;
+  color: #FFFFFF;
+  cursor: help;
+
+  &.disadvantage {
+    background-color: #B23A28;
+  }
+}
+
 /* the proficiency mark: an empty circle; half filled, filled, or filled with a ring for expertise */
 .mark {
   flex: none;

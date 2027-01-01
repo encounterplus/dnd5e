@@ -2216,11 +2216,32 @@
   .half > button.mark {
     background: linear-gradient(90deg, var(--tint-color) 50%, transparent 50%);
   }
+}
 
-  /* Stealth's Disadvantage from the equipped armor, beside the skill */
-  .disadvantage {
-    font-size: var(--text-tiny);
-    color: var(--alert-color);
+/* room for the A or D beside a long name (Sleight of Hand): the bonus takes only what it needs */
+#character.sheet .checks li:has(.roll-mode) a.roll {
+  min-width: 1.5rem;
+}
+
+#character.sheet .skills .ability {
+  width: 2.1rem;
+}
+
+/* the situational Advantage and Disadvantage under the saving throws or the skills, a line each */
+#character.sheet .situational {
+  margin: 0;
+  padding: 0.35rem 0 0;
+  border-top: 1px solid var(--primary-color);
+  font-size: var(--text-small);
+
+  li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0.1rem 0;
+    list-style: none;
+    overflow-wrap: anywhere;
   }
 }
 
@@ -3210,7 +3231,7 @@
   overflow: clip;
 
   > article {
-    /* wide enough for a skill's name and its four fields on one line */
+    /* wide enough for a skill's name and its five fields on one line */
     width: min(34rem, 100%);
     max-width: none;
     height: 100%;
@@ -3531,7 +3552,7 @@
      top */
   .check-row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 7.5rem 4.5rem 4.5rem;
+    grid-template-columns: minmax(0, 1fr) 7.5rem 4.5rem 4.5rem 5.4rem;
     gap: 0.2rem 0.4rem;
     align-items: center;
     padding: 0.25rem 0;
@@ -3543,11 +3564,21 @@
   }
 
   .skills .check-row {
-    grid-template-columns: minmax(0, 1fr) 4.6rem 7.8rem 4.2rem 4.4rem;
+    grid-template-columns: minmax(0, 1fr) 4.7rem 7rem 2.9rem 3.7rem 5.4rem;
+    column-gap: 0.3rem;
   }
 
   .check-row.head {
     align-items: end;
+  }
+
+  /* the situational Advantage and Disadvantage under the rows */
+  .situational-fields {
+    margin-top: 1rem;
+
+    textarea {
+      margin-bottom: 0;
+    }
   }
 
   /* each field's own name is the row's and the column's: read out, not shown */
@@ -3567,11 +3598,7 @@
   /* in a narrow panel the name has a line of its own over them */
   @media (max-width: 475.98px) {
     .check-row {
-      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
-    }
-
-    .skills .check-row {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr);
     }
 
     .scores .check-row {
@@ -3580,6 +3607,16 @@
 
     .check-row .name {
       grid-column: 1 / -1;
+    }
+
+    /* the skills' five fields on two lines */
+    .skills .check-row {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+
+      /* the proficiency, beside the ability; the numbers and the Advantage are under them */
+      > :nth-child(3) {
+        grid-column: span 2;
+      }
     }
   }
 }

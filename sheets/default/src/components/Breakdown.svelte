@@ -37,7 +37,7 @@
 
 <Panel bind:this={panel} name="breakdown" title={breakdownTitle(of)}>
   <div class="breakdown">
-    {#each sections as { title, parts, totals, rolls, hint }}
+    {#each sections as { title, parts, totals, rolls, modes, hint }}
       {#if title}<h3>{title}</h3>{/if}
       <dl>
         {#each parts as part}{@render row(part)}{/each}
@@ -48,6 +48,11 @@
       {#if rolls?.length}
         <p class="label">{t('Character.AddedToRolls')}</p>
         <dl>{#each rolls as part}{@render row(part)}{/each}</dl>
+      {/if}
+      {#if modes?.length}
+        <p class="label">{t('Character.RollMode')}</p>
+        <dl>{#each modes as part}{@render row(part)}{/each}</dl>
+        <p class="hint">{t('Character.RollModeReminder')}</p>
       {/if}
       {#if hint}<p class="hint">{hint}</p>{/if}
     {/each}

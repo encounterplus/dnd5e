@@ -343,6 +343,16 @@
     "proficient": "ProficiencyLevel.Proficient",
     "expertise": "ProficiencyLevel.Expertise"
   },
+  "D20Mode": {
+    "advantage": "Roll.Advantage",
+    "disadvantage": "Roll.Disadvantage",
+    "none": "Common.None"
+  },
+  "D20ModeAbbr": {
+    "advantage": "Character.AdvantageShort",
+    "disadvantage": "Character.DisadvantageShort",
+    "none": "Common.None"
+  },
   "ProficiencyMultiplier": {
     "half": 0.5,
     "proficient": 1,

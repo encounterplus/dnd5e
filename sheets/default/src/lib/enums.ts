@@ -3,7 +3,7 @@
 // or loses a key. The labels are the system's: `label('ItemType', key)`.
 
 import type {
-  Ability, ActivationUnit, AreaEffectShape, Armor, Attack, Condition, Damage, ItemMastery, ItemProperty, ItemRarity, ItemType, Language,
+  Ability, ActivationUnit, AreaEffectShape, Armor, Attack, Condition, D20Mode, Damage, ItemMastery, ItemProperty, ItemRarity, ItemType, Language,
   limitedUseResetType, ProficiencyLevel, SpellComponent, SpellDuration, SpellDurationUnit, SpellLevel, SpellRange, SpellSchool,
   SheetBackground, Weapon, WeaponProficiency
 } from '../../../../cache/schemas/character'
@@ -13,6 +13,10 @@ const keys = <Key extends string | number>(set: Record<Key, true>) => Object.key
 export const enums = {
   Ability: keys<Ability>({ str: true, dex: true, con: true, int: true, wis: true, cha: true }),
   ProficiencyLevel: keys<ProficiencyLevel>({ half: true, proficient: true, expertise: true }),
+  // what a bonus can mark a save or a skill with; the form of the box also has None, which takes
+  // the mark of a trait or the armor off (labels: D20ModeAbbr's)
+  D20Mode: keys<Exclude<D20Mode, 'none'>>({ advantage: true, disadvantage: true }),
+  D20ModeChoice: keys<D20Mode>({ advantage: true, disadvantage: true, none: true }),
   Armor: keys<Armor>({ light: true, medium: true, heavy: true, shield: true }),
   Weapon: keys<Weapon>({ simple: true, martial: true, firearm: true }),
   Language: keys<Language>({

@@ -326,6 +326,33 @@
             "partial": "character-skill"
           }
         },
+        // reminders, a line each ("Against Poisoned"): no roll reads them
+        {
+          "type": "group",
+          "title": "Character.BonusSituational",
+          "fields": [
+            {
+              "title": "Character.BonusSaveAdvantage",
+              "type": "tags",
+              "attribute": "data.savingThrowAdvantages"
+            },
+            {
+              "title": "Character.BonusSaveDisadvantage",
+              "type": "tags",
+              "attribute": "data.savingThrowDisadvantages"
+            },
+            {
+              "title": "Character.BonusSkillAdvantage",
+              "type": "tags",
+              "attribute": "data.skillAdvantages"
+            },
+            {
+              "title": "Character.BonusSkillDisadvantage",
+              "type": "tags",
+              "attribute": "data.skillDisadvantages"
+            }
+          ]
+        },
         {
           "type": "group",
           "title": "Common.Senses",

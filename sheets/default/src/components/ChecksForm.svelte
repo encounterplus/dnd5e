@@ -1,19 +1,25 @@
 <script lang="ts">
   import type { Character, CharacterSnapshot } from '../lib/character'
   import { label, skillsByName, t } from '../lib/labels'
+  import { givenModes } from '../lib/breakdown'
   import { abilities } from '../lib/rules'
   import EnumField from '../lib/EnumField.svelte'
   import Field from '../lib/Field.svelte'
+  import ListField from '../lib/ListField.svelte'
   import Panel from '../lib/Panel.svelte'
 
   // The form of the saving throws or the skills, the panel their box's pencil opens: for each, what
   // the app's form has (forms/partials/character-ability.json, character-skill.json): the
-  // proficiency, a bonus of another kind, a total that replaces the worked-out one and, for a
-  // skill, the ability it uses. Empty fields show what stands without them, from the view.
+  // proficiency, a bonus of another kind, a total that replaces the worked-out one, the mark for
+  // Advantage or Disadvantage and, for a skill, the ability it uses; then the situational ones, a
+  // line each. Empty fields show what stands without them, from the view.
   let { character, snapshot, locked, kind }: { character: Character, snapshot: CharacterSnapshot, locked: boolean, kind: 'saves' | 'skills' } = $props()
 
   const view = $derived(snapshot.view.data)
   const title = $derived(t(kind === 'saves' ? 'Character.SavingThrows' : 'Character.Skills'))
+
+  const situational = $derived(kind === 'saves' ? 'data.savingThrow' : 'data.skill')
+  const example = $derived(t(kind === 'saves' ? 'Character.SituationalSavePlaceholder' : 'Character.SituationalSkillPlaceholder'))
 
   const rows = $derived(kind === 'saves'
     ? abilities.map((key) => ({ key, name: label('Ability', key), path: `data.abilities.${key}.savingThrow`, shown: view.abilities?.[key]?.savingThrow }))
@@ -35,6 +41,7 @@
         <span class="label">{t('Character.ProficiencyLevel')}</span>
         <span class="label">{t('Character.OtherBonus')}</span>
         <span class="label">{t('Character.Override')}</span>
+        <span class="label">{t('Character.RollModeShort')}</span>
       </div>
       {#each rows as { key, name, path, shown } (key)}
         <div class="check-row">
@@ -47,9 +54,17 @@
             blank={standing(`${path}.proficiency`, 'ProficiencyLevel', shown?.proficiency, '—')} />
           <Field {character} path={`${path}.otherBonus`} label={`${name}: ${t('Character.OtherBonus')}`} type="number" step={1} placeholder="0" />
           <Field {character} path={`${path}.bonus`} label={`${name}: ${t('Character.Override')}`} type="number" step={1} placeholder={String(shown?.bonus ?? 0)} />
+          <!-- None only where a trait, an item or the armor gives a mark to hide (or it's stored:
+               EnumField lists that); the dash is nothing set by hand -->
+          <EnumField {character} path={`${path}.rollMode`} label={`${name}: ${t('Character.RollMode')}`} set={givenModes(snapshot, `${path}.rollMode`).length ? 'D20ModeChoice' : 'D20Mode'} names="D20ModeAbbr" />
         </div>
       {/each}
     </div>
-    <p class="hint">{t('Character.ChecksFormHint')}</p>
+    <p class="hint">{t('Character.ChecksFormHint')} {t('Character.RollModeHint')}</p>
+    <div class="fields situational-fields">
+      <ListField {character} path={`${situational}Advantages`} label={t('Character.SituationalAdvantage')} placeholder={example} lines />
+      <ListField {character} path={`${situational}Disadvantages`} label={t('Character.SituationalDisadvantage')} lines />
+      <p class="hint wide">{t('Character.SituationalHint')}</p>
+    </div>
   </fieldset>
 </Panel>

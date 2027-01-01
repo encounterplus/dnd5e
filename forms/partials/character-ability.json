@@ -43,6 +43,13 @@
           "attribute": "savingThrow.proficiency",
           "attributeType": "ProficiencyLevel"
         },
+        {
+          "title": "Character.RollMode",
+          "type": "picker",
+          "placeholder": "Common.Default",
+          "attribute": "savingThrow.rollMode",
+          "attributeType": "D20Mode"
+        },
       ]
     },
   ]

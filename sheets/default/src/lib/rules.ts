@@ -57,6 +57,15 @@ export function testDice(snapshot: CharacterSnapshot, kind: 'save' | 'check' | '
   return (dice.match(/[+-][^+-]+/g) ?? []).filter((term) => /^[+-](\d*d)?\d+$/i.test(term)).join('')
 }
 
+/**
+ * Whether a save or a skill of the view is marked with Advantage and with Disadvantage (the
+ * transform writes "true" or nothing). Reminders only: the player picks them in the roll link's menu.
+ */
+export function rollModes(check: unknown) {
+  const { advantage, disadvantage } = (check ?? {}) as { advantage?: unknown, disadvantage?: unknown }
+  return { advantage: !!advantage, disadvantage: !!disadvantage }
+}
+
 /** Dice added to a roll as they're shown after its bonus: `+1d4−1d6`. */
 export function signedDice(dice = '') {
   return dice.replaceAll('-', '−')

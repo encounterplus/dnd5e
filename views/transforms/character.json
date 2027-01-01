@@ -176,6 +176,11 @@
         "attribute": "data.abilities",
         "map": {
           "savingThrow.bonus": "#{{overrides.abilities[self.key].savingThrow.bonus|default: self.value.savingThrow.bonus}}",
+          // reminders for the player, which no roll reads: the stored one, else what modifiers add to
+          // rollMode as text (Gnomish Cunning: advantage), a list, so both can show. As one text
+          // (mode override) disadvantage contains advantage, hence the test before
+          "savingThrow.advantage": "{% if overrides.abilities[self.key].savingThrow.rollMode %}{% if overrides.abilities[self.key].savingThrow.rollMode == 'advantage' %}true{% endif %}{% elif self.value.savingThrow.rollMode == 'disadvantage' %}{% elif 'advantage' in self.value.savingThrow.rollMode %}true{% endif %}",
+          "savingThrow.disadvantage": "{% if overrides.abilities[self.key].savingThrow.rollMode %}{% if overrides.abilities[self.key].savingThrow.rollMode == 'disadvantage' %}true{% endif %}{% elif 'disadvantage' in self.value.savingThrow.rollMode %}true{% endif %}",
         }
       },
     },
@@ -233,20 +238,11 @@
         "attribute": "data.skills",
         "map": {
           "bonus": "#{{overrides.skills[self.key].bonus|default: self.value.bonus}}",
+          // as the saving throws'; the armor's Stealth Disadvantage is added under ITEMS
+          "advantage": "{% if overrides.skills[self.key].rollMode %}{% if overrides.skills[self.key].rollMode == 'advantage' %}true{% endif %}{% elif self.value.rollMode == 'disadvantage' %}{% elif 'advantage' in self.value.rollMode %}true{% endif %}",
+          "disadvantage": "{% if overrides.skills[self.key].rollMode %}{% if overrides.skills[self.key].rollMode == 'disadvantage' %}true{% endif %}{% elif 'disadvantage' in self.value.rollMode %}true{% endif %}",
         }
       },
-    },
-    {
-      // the finished skills by their translated name, for the GM card: a template goes through an
-      // object in the order of its keys, so this is what sorts them in every language
-      "skillsByName": {
-        "attribute": "data.skills",
-        "map": {
-          "name": "{{self.key|map: 'Skill'}}"
-        },
-        "transform": "array",
-        "arrayToObject": "name"
-      }
     },
     // HIT POINTS: the average maximum (Hit Points by level: the first class's hit die at level 1,
     // the die's average rounded up for every other level, Constitution modifier per level) and
@@ -295,6 +291,9 @@
         // what modifiers add to the defenses and languages (a Dwarf's poison resistance: add
         // "poison" to data.damageResistances), each entry once, after the ones the form stores
         "r/^data\\.(damageResistances|damageImmunities|damageVulnerabilities|conditionImmunities|languages)$",
+        // the situational Advantage and Disadvantage on saves and skills, a line each (a Dwarf's
+        // "Against Poisoned": add to data.savingThrowAdvantages), after the ones the form stores
+        "r/^data\\.(savingThrow|skill)(Advantages|Disadvantages)$",
         // bonuses to every class's spell attack and save DC, from modifiers only (a Wand of the
         // War Mage adds 1 to data.spellAttackBonus)
         "data.spellAttackBonus",
@@ -621,6 +620,22 @@
       // the walking Speed for the GM card, as the sheet's (lib/rules.ts walkingSpeed): the species',
       // less Exhaustion's and 10 ft. in heavy armor whose Strength requirement isn't met
       "walkingSpeed": "#max(0, {{data.species.speed.walk|default: 30}} - {{speedPenalty|default: 0}}{% if activeArmor.type == 'heavyArmor' and activeArmor.str > data.abilities.str.value %} - 10{% endif %})"
+    },
+    {
+      // equipped armor that gives Disadvantage on Stealth checks, unless the player stored a mode
+      "data.skills.stealth.disadvantage": "{% if data.skills.stealth.disadvantage %}true{% elif activeArmor.stealth and not overrides.skills.stealth.rollMode %}true{% endif %}"
+    },
+    {
+      // the finished skills by their translated name, for the GM card: a template goes through an
+      // object in the order of its keys, so this is what sorts them in every language
+      "skillsByName": {
+        "attribute": "data.skills",
+        "map": {
+          "name": "{{self.key|map: 'Skill'}}"
+        },
+        "transform": "array",
+        "arrayToObject": "name"
+      }
     },
     // ARMOR
     {

@@ -25,7 +25,8 @@
         "properties": {
           "otherBonus": "integer",
           "bonus": "integer",
-          "proficiency": "ProficiencyLevel"
+          "proficiency": "ProficiencyLevel",
+          "rollMode": "D20Mode"
         }
       }
     },
@@ -35,6 +36,7 @@
       "otherBonus": "integer",
       "bonus": "integer",
       "proficiency": "ProficiencyLevel",
+      "rollMode": "D20Mode",
       "ability": "Ability"
     },
 
@@ -153,6 +155,13 @@
     // ABILITIES AND SKILLS
     "abilities": { "map": "AbilityScore", "keys": "Ability" },
     "skills": { "map": "SkillScore", "keys": "Skill" },
+    // reminders only, no roll reads them: a save's and a skill's rollMode marks it with Advantage or
+    // Disadvantage (none: neither, whatever a trait or the armor gives), and these list the
+    // situational ones, a line each ("Against Poisoned")
+    "savingThrowAdvantages": ["string"],
+    "savingThrowDisadvantages": ["string"],
+    "skillAdvantages": ["string"],
+    "skillDisadvantages": ["string"],
     "senses": "Senses",
 
     // PROFICIENCIES. Tools aren't a types.json set: free text; a tool item whose name is in it is

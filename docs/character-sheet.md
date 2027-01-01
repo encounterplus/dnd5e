@@ -59,7 +59,7 @@ The app rejects writes that don't fit the schema. Its errors reach the status li
 3. **Nothing locked.** Limits such as prepared spell counts, attunement slots, armor training or carrying capacity are shown and marked, never enforced. The quick controls write only what the form can write. Choices are stored as data (`TraitOption.chosen`) so they can be reviewed later.
 4. **Light automation.** Only effects that are clear and easy to model are automated: spending uses, slots and charges, rests, death saves, Exhaustion, concentration. Situational bonuses stay as text. When in doubt, show the information and let the player apply it.
 5. **Stored overrides win.** A stored value (AC, maximum hit points, slots per level…) replaces the derived one. The sheet shows the derived value as a placeholder or hint and never overwrites the stored one.
-6. **Shipped data shape.** dnd5e has shipped. The sheet may add optional keys (`inspiration`, `exhaustion`, `deathSaves`, `hitDiceSpent`, `concentrating`, `conditions`, `otherConditions`, the story fields, `sheetColor`, `sheetBackground`), but changing an existing key needs a migration in `migrations/`.
+6. **Shipped data shape.** dnd5e has shipped. The sheet may add optional keys (`inspiration`, `exhaustion`, `deathSaves`, `hitDiceSpent`, `concentrating`, `conditions`, `otherConditions`, the story fields, `sheetColor`, `sheetBackground`, `rollMode` and the situational Advantage lists), but changing an existing key needs a migration in `migrations/`.
 
 ## Where things live
 
@@ -100,6 +100,16 @@ Items, actions, spells, class features, species traits and feats have a pencil t
 - **Fields save as they're left**, so there is no cancel: Done only closes the form. One form is open at a time.
 - **An entry without an id** gets one from its first edit, which changes its path under the open form, and the path of the actions in it. `rowKey()` keeps the row's key until the form closes, so the field being typed in isn't lost, and `followEdited()` moves the form to the new path.
 - **Menus** list `lib/enums.ts`, checked against the generated types. A stored value that isn't in the set is listed too.
+
+### Advantage and Disadvantage
+
+An **A** or **D** after a saving throw's or a skill's name, and the situational lines at the bottom of the same box, remind the player how to roll. No roll reads them: the player picks Advantage in the roll link's menu.
+
+- **Stored keys.** `rollMode` on a saving throw and a skill (`advantage`, `disadvantage` or `none`), and four lists of text: `savingThrowAdvantages`, `savingThrowDisadvantages`, `skillAdvantages` and `skillDisadvantages`. The pencil of each box edits them (`components/ChecksForm.svelte`), one situational line per row of text.
+- **Bonuses** add to the same paths with the mode `add`: `advantage` or `disadvantage` to a `rollMode` (Gnomish Cunning), or a line to a list (Dwarven Resilience: "Against Poisoned").
+- **The stored `rollMode` wins** over every bonus and over the equipped armor's Stealth Disadvantage. `none` hides their mark, so the sheet's form offers it only where there is one (`givenModes` in `lib/breakdown.ts`).
+- **The transform** turns them into `advantage` and `disadvantage` on the view's saving throw or skill. Both can be set, and then both letters show, since they cancel out.
+- A name's breakdown lists where its marks come from.
 
 ### Bonuses
 

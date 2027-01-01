@@ -4,7 +4,7 @@
    bonus to every ability check), then the saving throw and the ability's skills by name
    (skillsByName), each with its proficiency mark (none, half, proficient, expertise); testDice: the dice every save or
    check adds (Bless, Guidance); testPenalty: what Exhaustion takes from the roll, not from the bonus
-   shown, as on the sheet #}
+   shown, as on the sheet; roll-modes.html: the A and D that remind of Advantage and Disadvantage #}
 <section class="ability-box">
   <h4><a href="/roll/d20{{checkBonus|default: 0|signed}}{{testPenalty}}{{testDice.check}}/{{ability|map: 'Ability'}}/check">{{ability|map: 'Ability'}}</a></h4>
   <div class="score">
@@ -12,9 +12,9 @@
     <span class="value">{{value|default: 8}}</span>
   </div>
   <ul class="checks">
-    <li class="save {{savingThrow.proficiency}}"><i class="mark"></i><a href="/roll/d20{{savingThrow.bonus|default: 0|signed}}{{testPenalty}}{{testDice.save}}/{{ability|map: 'Ability'}}/save">{{savingThrow.bonus|default: 0|signed}}{{testDice.save}}</a> {{'Character.SavingThrow'|l}}</li>
+    <li class="save {{savingThrow.proficiency}}"><i class="mark"></i><a href="/roll/d20{{savingThrow.bonus|default: 0|signed}}{{testPenalty}}{{testDice.save}}/{{ability|map: 'Ability'}}/save">{{savingThrow.bonus|default: 0|signed}}{{testDice.save}}</a> {{'Character.SavingThrow'|l}}{% include "roll-modes.html" savingThrow %}</li>
     {% for name, skill in skillsByName %}{% if skill.ability == ability %}
-    <li class="{{skill.proficiency}}"><i class="mark"></i><a href="/roll/d20{{skill.bonus|default: 0|signed}}{{testPenalty}}{{testDice.check}}/{{name}}/check">{{skill.bonus|default: 0|signed}}{{testDice.check}}</a> {{name}}{% if skill.key == 'stealth' and activeArmor.stealth %} <small title="{{'Character.StealthDisadvantage'|l}}">{{'Character.DisadvantageShort'|l}}</small>{% endif %}</li>
+    <li class="{{skill.proficiency}}"><i class="mark"></i><a href="/roll/d20{{skill.bonus|default: 0|signed}}{{testPenalty}}{{testDice.check}}/{{name}}/check">{{skill.bonus|default: 0|signed}}{{testDice.check}}</a> {{name}}{% include "roll-modes.html" skill %}</li>
     {% endif %}{% endfor %}
   </ul>
 </section>

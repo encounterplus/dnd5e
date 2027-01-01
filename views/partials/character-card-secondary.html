@@ -2,6 +2,9 @@
    the proficiency bonus, senses with the passives, defenses (entered in the form), languages, armor, weapons and
    tools, each list with its free text after it. Items of a .list are
    <span>s, which default.css separates with commas; a .list without any is hidden #}
+{# the situational Advantage and Disadvantage, as under the sheet's saving throws and skills #}
+<p class="list"><strong>{{'Character.SavingThrows'|l}}</strong> {% for text in data.savingThrowAdvantages %}<span><abbr class="roll-mode advantage" title="{{'Roll.Advantage'|l}}">{{'Character.AdvantageShort'|l}}</abbr> {{text}}</span>{% endfor %}{% for text in data.savingThrowDisadvantages %}<span><abbr class="roll-mode disadvantage" title="{{'Roll.Disadvantage'|l}}">{{'Character.DisadvantageShort'|l}}</abbr> {{text}}</span>{% endfor %}</p>
+<p class="list"><strong>{{'Character.Skills'|l}}</strong> {% for text in data.skillAdvantages %}<span><abbr class="roll-mode advantage" title="{{'Roll.Advantage'|l}}">{{'Character.AdvantageShort'|l}}</abbr> {{text}}</span>{% endfor %}{% for text in data.skillDisadvantages %}<span><abbr class="roll-mode disadvantage" title="{{'Roll.Disadvantage'|l}}">{{'Character.DisadvantageShort'|l}}</abbr> {{text}}</span>{% endfor %}</p>
 <p><strong>{{'Monster.ProficiencyBonus'|l}}</strong> <a href="/roll/{{data.proficiencyBonus|default: 2|signed}}/{{'Character.ProficiencyBonus'|l}}">{{data.proficiencyBonus|default: 2|signed}}</a></p>
 <p><strong>{{'Monster.Senses'|l}}</strong> {{'Sense.PassivePerception'|l}} {{data.passivePerception}}, {% include "senses.md" data.senses %}{{'Sense.PassiveInvestigation'|l}} {{data.passiveInvestigation}}, {{'Sense.PassiveInsight'|l}} {{data.passiveInsight}}</p>
 <p class="list"><strong>{{'Monster.Resistances'|l}}</strong> {% for type in data.damageResistances %}<span>{{type|map: 'Damage'}}</span>{% endfor %}</p>
