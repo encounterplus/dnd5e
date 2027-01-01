@@ -4,6 +4,7 @@ on:
   push:
     tags:
       - '[0-9]+.[0-9]+.[0-9]+'
+      - '[0-9]+.[0-9]+.[0-9]+-beta.[0-9]+'
   workflow_dispatch:
     inputs:
       tag:
@@ -84,7 +85,10 @@ jobs:
           tag_name: ${{ steps.tag.outputs.tag }}
           name: ${{ steps.tag.outputs.tag }}
           generate_release_notes: true
-          make_latest: true
+          # A beta (1.0.0-beta.1) is a pre-release and never the latest release, so the
+          # app's update check and the package repository don't see it.
+          prerelease: ${{ contains(steps.tag.outputs.tag, '-') }}
+          make_latest: ${{ !contains(steps.tag.outputs.tag, '-') }}
           files: |
             ${{ env.SYSTEM_ID }}.system
             manifest.json

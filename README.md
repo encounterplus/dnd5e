@@ -98,6 +98,27 @@ Pushing a `major.minor.patch` tag triggers the [Release workflow](.github/workfl
 
 If the check fails, run `./scripts/bump-version.sh <tag>`, commit the fix, and tag again.
 
+### Beta releases
+
+A `major.minor.patch-beta.number` tag goes through the same workflow, but is published as a GitHub pre-release:
+
+```bash
+./scripts/bump-version.sh 1.0.0-beta.1 --tag
+git push origin HEAD && git push origin 1.0.0-beta.1
+```
+
+Keep the dot before the number: the app wouldn't offer 1.0.0 to testers on `1.0.0-beta1`.
+
+Pre-releases are never the latest release, so the app doesn't offer them as an update and the package repository doesn't list them. Testers install each beta with the manifest URL of its tag:
+
+```
+https://github.com/encounterplus/dnd5e/releases/download/1.0.0-beta.1/manifest.json
+```
+
+The app offers them the final version once it's released, but not the next beta, so share a new link for each one.
+
+Don't change a migration once a beta with it is out, since characters it already migrated won't run it again. Add one named after the next beta instead, such as `migrations/1.0.0-beta.2.js`.
+
 ## Credits and license
 
 This work includes material from the System Reference Document 5.2.1 ("SRD 5.2.1") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.

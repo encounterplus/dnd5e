@@ -8,6 +8,9 @@
 #   ./scripts/bump-version.sh 0.9.16 --commit   # + git commit
 #   ./scripts/bump-version.sh 0.9.16 --tag      # + git commit + annotated tag
 #
+# A beta is <major.minor.patch>-beta.<number>, for example 1.0.0-beta.1. The dot
+# before the number matters: the app doesn't offer 1.0.0 to testers on 1.0.0-beta1.
+#
 # Push the tag to trigger the Release workflow:
 #   git push origin main && git push origin 0.9.16
 
@@ -18,8 +21,8 @@ cd "$(dirname "$0")/.."
 VERSION="${1:-}"
 MODE="${2:-}"
 
-if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-  echo "usage: $0 <major.minor.patch> [--commit|--tag]" >&2
+if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-beta\.[0-9]+)?$ ]]; then
+  echo "usage: $0 <major.minor.patch>[-beta.<number>] [--commit|--tag]" >&2
   exit 1
 fi
 
