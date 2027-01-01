@@ -1,7 +1,7 @@
 <footer>
 
   <div class="source">
-    {% if token %}
+    {% if token and not hideToken %}
     <a href="{{token|resolvePath}}" target="_blank"><img src="{{token|resolvePath}}" /></a>
     {% endif %}
 

@@ -3,7 +3,7 @@
   import { ownSpells, type Character, type CharacterSnapshot } from '../lib/character'
   import { set } from '../lib/change'
   import { isEditing, rowKey } from '../lib/editing.svelte'
-  import { inFeet, label, levelValues, ordinal, properties, t, tf } from '../lib/labels'
+  import { byName, inFeet, label, levelValues, ordinal, properties, t, tf } from '../lib/labels'
   import { addBlank, addFromLibrary, copyKeys } from '../lib/library'
   import { openedRows } from '../lib/opened.svelte'
   import { cast, grantedCastOptions, ownCastOptions, spellEffect, type CastOption } from '../lib/casting'
@@ -28,7 +28,8 @@
   const casters = $derived<any[]>((snapshot.view.spellCasters as any[]) ?? [])
 
   // the spells the character's items, species traits, feats and class features grant (the transform's
-  // grantedSpells), by source: an item, a trait or a feat of the same name are separate sources
+  // grantedSpells), by source: an item, a trait or a feat of the same name are separate sources; within one by level,
+  // cantrips first, then by name, as the character's own
   const granted = $derived<any[]>((snapshot.view.grantedSpells as any[]) ?? [])
   const grantedBySource = $derived.by(() => {
     const bySource = new Map<string, { source: string, kind: string, spells: any[] }>()
@@ -37,6 +38,9 @@
       const group = bySource.get(key) ?? { source: spell.source ?? '', kind: kindLabel(spell.sourceKind), spells: [] as any[] }
       group.spells.push(spell)
       bySource.set(key, group)
+    }
+    for (const { spells } of bySource.values()) {
+      spells.sort((a, b) => (Number(a.level ?? 0) || 0) - (Number(b.level ?? 0) || 0) || byName(a.name, b.name))
     }
     return [...bySource.entries()]
   })
@@ -154,13 +158,29 @@
   // the character's own spells, with their description as HTML and their uses (lib/character)
   const spells = $derived(ownSpells(snapshot))
 
-  /** The spells by level, cantrips first; each with the path it is stored at. */
+  // the name a spell had when its form was opened, by row: it keeps its place until the form is
+  // closed, since a row that moves while it's being renamed takes the focus from the next field
+  const heldNames = new Map<string, string>()
+
+  function sortName(spell: any, path: string) {
+    const row = rowKey(path)
+    const name = spell.name ?? ''
+    if (!isEditing(path)) {
+      heldNames.delete(row)
+      return name
+    }
+    if (!heldNames.has(row)) heldNames.set(row, name)
+    return heldNames.get(row)
+  }
+
+  /** The spells by level, cantrips first, and by name within one; each with the path it is stored at. */
   const groups = $derived.by(() => {
-    const byLevel = new Map<number, { spell: any, path: string }[]>()
+    const byLevel = new Map<number, { spell: any, path: string, name: string | undefined }[]>()
     for (const { spell, path } of spells) {
       const level = Number(spell.level ?? 0) || 0
-      byLevel.set(level, [...(byLevel.get(level) ?? []), { spell, path }])
+      byLevel.set(level, [...(byLevel.get(level) ?? []), { spell, path, name: sortName(spell, path) }])
     }
+    for (const entries of byLevel.values()) entries.sort((a, b) => byName(a.name, b.name))
     return [...byLevel.entries()].sort(([a], [b]) => a - b)
   })
 

@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Character, CharacterSnapshot } from '../lib/character'
-  import { label, t } from '../lib/labels'
-  import { abilities, skills } from '../lib/rules'
+  import { label, skillsByName, t } from '../lib/labels'
+  import { abilities } from '../lib/rules'
   import EnumField from '../lib/EnumField.svelte'
   import Field from '../lib/Field.svelte'
   import Panel from '../lib/Panel.svelte'
@@ -17,7 +17,7 @@
 
   const rows = $derived(kind === 'saves'
     ? abilities.map((key) => ({ key, name: label('Ability', key), path: `data.abilities.${key}.savingThrow`, shown: view.abilities?.[key]?.savingThrow }))
-    : skills.map((key) => ({ key, name: label('Skill', key), path: `data.skills.${key}`, shown: view.skills?.[key] })))
+    : skillsByName().map((key) => ({ key, name: label('Skill', key), path: `data.skills.${key}`, shown: view.skills?.[key] })))
 
   /** What an empty menu stands for: what the view has while nothing is stored (a trait's proficiency, the skill's own ability). */
   function standing(path: string, set: string, shown: string | undefined, otherwise: string) {

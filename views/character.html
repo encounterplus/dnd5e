@@ -167,6 +167,8 @@
   </div>
   {% endif %}
 
+  {# no token in the footer: the portrait is in the header #}
+  {% set hideToken %}true{% endset %}
   {% include "footer.html" %}
 </main>
 {% endblock %}

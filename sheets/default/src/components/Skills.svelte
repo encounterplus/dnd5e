@@ -1,8 +1,8 @@
 <script lang="ts">
   import type { Character, CharacterSnapshot } from '../lib/character'
   import { set } from '../lib/change'
-  import { label, t, tf } from '../lib/labels'
-  import { d20, nextProficiency, signed, skills, testDice, testPenalty } from '../lib/rules'
+  import { label, skillsByName, t, tf } from '../lib/labels'
+  import { d20, nextProficiency, signed, testDice, testPenalty } from '../lib/rules'
   import BoxHeader from '../lib/BoxHeader.svelte'
   import BreakdownLabel from '../lib/BreakdownLabel.svelte'
   import RollLink from '../lib/RollLink.svelte'
@@ -39,7 +39,7 @@
 <section class="box framed skills">
   <BoxHeader title={t('Character.Skills')} form="skills" />
   <ul class="checks">
-    {#each skills as key}
+    {#each skillsByName() as key (key)}
       {@const skill = view.skills?.[key] ?? {}}
       <!-- the proficiency as the transform has it, a species trait's or feat's choice included
            (Keen Senses' Perception); a click stores the next one -->

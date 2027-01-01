@@ -236,6 +236,18 @@
         }
       },
     },
+    {
+      // the finished skills by their translated name, for the GM card: a template goes through an
+      // object in the order of its keys, so this is what sorts them in every language
+      "skillsByName": {
+        "attribute": "data.skills",
+        "map": {
+          "name": "{{self.key|map: 'Skill'}}"
+        },
+        "transform": "array",
+        "arrayToObject": "name"
+      }
+    },
     // HIT POINTS: the average maximum (Hit Points by level: the first class's hit die at level 1,
     // the die's average rounded up for every other level, Constitution modifier per level) and
     // the bonuses from modifiers (Dwarven Toughness: hpBonusPerLevel 1; Draconic Resilience:

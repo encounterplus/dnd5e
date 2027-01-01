@@ -161,7 +161,7 @@
   </div>
 
   <hr>
-  <Footer {character} snapshot={$character} />
+  <Footer snapshot={$character} />
 </main>
 <Status {character} snapshot={$character} />
 <!-- the panels from the right (lib/Panel): outside the fieldsets, so they always close -->

@@ -5,8 +5,8 @@
 
 import type { CharacterData } from '../../../../cache/schemas/character'
 import type { EnumName } from './enums'
-import { label, t, tf } from './labels'
-import { abilities, passives, senses, skills } from './rules'
+import { label, skillsByName, t, tf } from './labels'
+import { abilities, passives, senses } from './rules'
 
 export type Mode = NonNullable<EPModifier['mode']>
 
@@ -101,13 +101,13 @@ const namedGroups = (): TargetGroup[] => {
     {
       name: t('Character.Skills'),
       targets: [
-        ...skills.map((key) => overridable({ path: `data.skills.${key}.bonus`, name: label('Skill', key) })),
+        ...skillsByName().map((key) => overridable({ path: `data.skills.${key}.bonus`, name: label('Skill', key) })),
         ...passives.map(({ key, name }) => overridable({ path: `data.${key}`, name: t(name) }))
       ]
     },
     {
       name: t('Character.BonusSkillProficiencies'),
-      targets: skills.map((key) => proficiency(`data.skills.${key}.proficiency`, tf('Character.BonusProficiencyOf', { name: label('Skill', key) }),
+      targets: skillsByName().map((key) => proficiency(`data.skills.${key}.proficiency`, tf('Character.BonusProficiencyOf', { name: label('Skill', key) }),
         [{ path: `data.skills.${key}.bonus`, name: label('Skill', key) }], label('Skill', key)))
     },
     {

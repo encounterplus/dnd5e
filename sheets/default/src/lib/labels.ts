@@ -1,7 +1,19 @@
 // The system's texts, which come with the first state: main.ts mounts the sheet once it has the
 // entity, so these never give keys.
 
+import { skills } from './rules'
+
 export const { t, label } = EP
+
+/** Orders names as a reader looks them up: accents and case don't set them apart (Électricité by E). */
+export function byName(a: string | undefined, b: string | undefined) {
+  return (a ?? '').trim().localeCompare((b ?? '').trim(), undefined, { sensitivity: 'base', numeric: true })
+}
+
+/** The skills by their name in the system's language: Arcana is Arcanes in French, Stealth is Discrétion. */
+export function skillsByName() {
+  return [...skills].sort((a, b) => byName(label('Skill', a), label('Skill', b)))
+}
 
 /**
  * A text with its `{name}` placeholders filled in: `tf('Common.RollName', { name: 'Strength' })`.
