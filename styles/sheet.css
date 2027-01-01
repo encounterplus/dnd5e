@@ -2346,6 +2346,13 @@
   }
 }
 
+/* the search field over a long list (lib/ListFilter) */
+#character.sheet input.list-filter {
+  height: 2.2rem;
+  margin-block: 0.5rem;
+  padding-block: 0.2rem;
+}
+
 /* the actions are a table for each kind: the same columns in all of them */
 #character.sheet .sheet-main table.actions th {
   &:nth-child(1) {

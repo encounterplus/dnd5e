@@ -38,7 +38,8 @@ conditions and defenses stay above the tabs.
   rests); giving entries their ids (`ids.ts`); the entry forms' state and fields (`editing.svelte.ts`, `Field.svelte`, `EnumField.svelte`,
   `EnumSet.svelte`); rolls the sheet reads and the roll card after them (`dice.ts`, which also
   loads the app's 3D dice when the sheet has a browser tab of its own, `rolls.ts`, `outcome.svelte.ts`); casting a spell with a slot, a use or charges (`casting.ts`,
-  `CastButton.svelte`).
+  `CastButton.svelte`); the search field over the spells and the items (`ListFilter.svelte`,
+  `search.ts`), shown from 15 entries.
 - `src/components/` — the header, stats and vitals, the side columns, the tabs, the roll card
   (`Outcome.svelte`), the entries' forms (`ItemForm.svelte`, `ActionForm.svelte`, `SpellForm.svelte`,
   `FeatureForm.svelte`), and the panels from the right: the rest (`Rest.svelte`) and a class's

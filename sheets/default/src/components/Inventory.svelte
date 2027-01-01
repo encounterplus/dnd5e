@@ -8,10 +8,12 @@
   import { openedRows } from '../lib/opened.svelte'
   import { rechargeDice, rechargeItem } from '../lib/rolls'
   import { carryingCapacity, coins } from '../lib/rules'
+  import { matches, searchableFrom } from '../lib/search'
   import Charges from '../lib/Charges.svelte'
   import EditButton from '../lib/EditButton.svelte'
   import ExpandToggle from '../lib/ExpandToggle.svelte'
   import HeaderButton from '../lib/HeaderButton.svelte'
+  import ListFilter from '../lib/ListFilter.svelte'
   import Markdown from '../lib/Markdown.svelte'
   import Reference from '../lib/Reference.svelte'
   import RemoveButton from '../lib/RemoveButton.svelte'
@@ -46,6 +48,21 @@
 
   const loose = $derived(entries.filter(({ item }) => !parentOf(item)))
   const contentsOf = (id: string) => entries.filter(({ item }) => parentOf(item) === id)
+
+  // the search field, once there are many items: it covers Equipment and every container, and leaves
+  // out the containers with nothing found in them. The weights take every item, shown or not
+  let searchText = $state('')
+  const searchable = $derived(entries.length >= searchableFrom)
+  const search = $derived(searchable ? searchText.trim() : '')
+  /** Those of a list the search finds; the one being edited stays, whatever it's renamed to. */
+  const found = (list: Entry[]) => (search ? list.filter(({ item, path }) => isEditing(path) || matches(item.name, search)) : list)
+  const shownLoose = $derived(found(loose))
+  const shownContainers = $derived(containers
+    .map((container) => ({ container, contents: found(contentsOf(container.item.id)) }))
+    .filter(({ contents }) => !search || contents.length))
+
+  /** Shows every item again: before one is added, which the search could hide. */
+  const showAll = () => (searchText = '')
   // the weight of each container's contents, as the transform adds it up (not a container's inside it)
   const contentsWeight = $derived(new Map<string, number>((view.items?.container ?? []).map((container: any) => [container.id, container.contentsWeight ?? 0])))
   const pounds = (weight: number) => Math.round(weight * 100) / 100
@@ -297,26 +314,33 @@
 <section class="box">
   <div class="box-header">
     <h3>{t('Character.Equipment')}</h3>
-    <HeaderButton icon="library" title={t('Character.AddItem')} onclick={() => addFromLibrary(character, 'data.items', 'Item', copyKeys.Item)} />
-    <HeaderButton icon="new" title={t('Character.NewItem')} onclick={() => addBlank(character, 'data.items', { quantity: 1 })} />
+    <HeaderButton icon="library" title={t('Character.AddItem')} onclick={() => { showAll(); addFromLibrary(character, 'data.items', 'Item', copyKeys.Item) }} />
+    <HeaderButton icon="new" title={t('Character.NewItem')} onclick={() => { showAll(); addBlank(character, 'data.items', { quantity: 1 }) }} />
   </div>
   <p class="summary"><span class:over={carried > capacity} title={carried > capacity ? t('Character.OverCapacity') : undefined}>{tf('Character.TotalWeightOf', { weight: carried, capacity })}</span></p>
-  {@render itemTable(loose, false)}
+  {#if searchable}
+    <ListFilter bind:text={searchText} title={t('Character.SearchItems')} />
+  {/if}
+  {#if !search || shownLoose.length}
+    {@render itemTable(shownLoose, false)}
+  {:else if !shownContainers.length}
+    <p class="empty">{t('Character.NothingFound')}</p>
+  {/if}
 </section>
 
 <!-- each container's contents, with their weight against its capacity -->
-{#each containers as container (container.path)}
+{#each shownContainers as { container, contents } (container.path)}
   {@const weight = pounds(contentsWeight.get(container.item.id) ?? 0)}
   {@const capacity = container.item.capacity}
   <section class="box container">
     <div class="box-header">
       <h3>{containerTitle(container.item)}</h3>
-      <HeaderButton icon="library" title={t('Character.AddItem')} onclick={() => addToContainer(character, container.item.id)} />
-      <HeaderButton icon="new" title={t('Character.NewItem')} onclick={() => addBlank(character, 'data.items', { quantity: 1, parentId: container.item.id })} />
+      <HeaderButton icon="library" title={t('Character.AddItem')} onclick={() => { showAll(); addToContainer(character, container.item.id) }} />
+      <HeaderButton icon="new" title={t('Character.NewItem')} onclick={() => { showAll(); addBlank(character, 'data.items', { quantity: 1, parentId: container.item.id }) }} />
     </div>
     <p class="summary">
       <span class:over={capacity && weight > capacity}>{capacity ? tf('Character.ContainerWeightOf', { weight, capacity }) : tf('Character.ContainerWeight', { weight })}</span>{#if container.item.ignoreWeight}{' · '}{t('Character.IgnoresWeight')}{/if}
     </p>
-    {@render itemTable(contentsOf(container.item.id), true)}
+    {@render itemTable(contents, true)}
   </section>
 {/each}

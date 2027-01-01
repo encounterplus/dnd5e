@@ -6,6 +6,7 @@
   import { byName, inFeet, label, levelValues, ordinal, properties, t, tf } from '../lib/labels'
   import { addBlank, addFromLibrary, copyKeys } from '../lib/library'
   import { openedRows } from '../lib/opened.svelte'
+  import { matches, searchableFrom } from '../lib/search'
   import { cast, grantedCastOptions, ownCastOptions, spellEffect, type CastOption } from '../lib/casting'
   import { rollAttack, type Effect } from '../lib/rolls'
   import { d20, itemQuantity, signed, testDice, testPenalty } from '../lib/rules'
@@ -13,6 +14,7 @@
   import EditButton from '../lib/EditButton.svelte'
   import ExpandToggle from '../lib/ExpandToggle.svelte'
   import HeaderButton from '../lib/HeaderButton.svelte'
+  import ListFilter from '../lib/ListFilter.svelte'
   import Markdown from '../lib/Markdown.svelte'
   import Pips from '../lib/Pips.svelte'
   import Reference from '../lib/Reference.svelte'
@@ -34,6 +36,7 @@
   const grantedBySource = $derived.by(() => {
     const bySource = new Map<string, { source: string, kind: string, spells: any[] }>()
     for (const spell of granted) {
+      if (!matches(spell.name, search)) continue
       const key = `${spell.sourceKind ?? ''}\u0000${spell.source ?? ''}`
       const group = bySource.get(key) ?? { source: spell.source ?? '', kind: kindLabel(spell.sourceKind), spells: [] as any[] }
       group.spells.push(spell)
@@ -173,10 +176,21 @@
     return heldNames.get(row)
   }
 
+  // the search field, once the lists are long: it covers the granted spells too. The counts above
+  // take every spell, shown or not
+  let searchText = $state('')
+  const searchable = $derived(spells.length + granted.length >= searchableFrom)
+  const search = $derived(searchable ? searchText.trim() : '')
+
+  /** Shows every spell again: before one is added, which the search could hide. */
+  const showAll = () => (searchText = '')
+
   /** The spells by level, cantrips first, and by name within one; each with the path it is stored at. */
   const groups = $derived.by(() => {
     const byLevel = new Map<number, { spell: any, path: string, name: string | undefined }[]>()
     for (const { spell, path } of spells) {
+      // the one being edited stays, whatever it's renamed to
+      if (!isEditing(path) && !matches(spell.name, search)) continue
       const level = Number(spell.level ?? 0) || 0
       byLevel.set(level, [...(byLevel.get(level) ?? []), { spell, path, name: sortName(spell, path) }])
     }
@@ -360,9 +374,12 @@
 <section class="box">
   <div class="box-header">
     <h3>{t('Entity.Spell.many')}</h3>
-    <HeaderButton icon="library" title={t('Character.AddSpell')} onclick={() => addFromLibrary(character, 'data.spells', 'Spell', copyKeys.Spell)} />
-    <HeaderButton icon="new" title={t('Character.NewSpell')} onclick={() => addBlank(character, 'data.spells', { level: 0 })} />
+    <HeaderButton icon="library" title={t('Character.AddSpell')} onclick={() => { showAll(); addFromLibrary(character, 'data.spells', 'Spell', copyKeys.Spell) }} />
+    <HeaderButton icon="new" title={t('Character.NewSpell')} onclick={() => { showAll(); addBlank(character, 'data.spells', { level: 0 }) }} />
   </div>
+  {#if searchable}
+    <ListFilter bind:text={searchText} title={t('Character.SearchSpells')} />
+  {/if}
   <!-- every level in one table, a heading row each, so the columns line up; a spell per tbody,
        its description in a row under it when opened, striped by spell within its level -->
   {#if groups.length}
@@ -464,15 +481,17 @@
         {/each}
       </table>
     </div>
-  {:else}
+  {:else if !spells.length}
     <p class="empty">{t('Character.NoSpells')}</p>
+  {:else if !grantedBySource.length}
+    <p class="empty">{t('Character.NothingFound')}</p>
   {/if}
 </section>
 
 <!-- what each granted spell takes: the item's charges, uses of its own, or nothing (at will);
      Cast spends one of them or, for a species trait's or a feat's spell, a slot; its DC and attack
      are the source's, else the character's -->
-{#if granted.length}
+{#if grantedBySource.length}
   <section class="box">
     <h3>{t('Character.GrantedSpells')}</h3>
     <!-- every source in one table, a heading row each, as the spells above -->
