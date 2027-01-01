@@ -155,6 +155,14 @@ Only actions marked `selfHealing` apply their healing to hit points, through `he
 - `cast()` spends the chosen option. A concentration spell then calls `startConcentration`, and `spellEffect` and `atLevel` build the card at the level cast.
 - The view supplies the number of slots available (derived in the SPELL SLOTS group, possibly overridden). The model supplies the number used.
 
+### Spells in the Actions tab
+
+The Actions tab lists some spells after each group's actions, grouped by their casting time. They are the spells themselves, not copies: `actionSpells()` in `lib/spellcasting.ts` picks them, and their rolls and Cast are the Spells tab's.
+
+- By default these are spells with an `attackType` and cantrips that deal damage (`showsInActions`).
+- `showInActions` on the character's spell or on a granted spell overrides that: `always` or `never`. It is the player's choice, so it is never copied from the library entry.
+- The character's own spells are listed only while they can be cast, `always` included. A granted spell is listed while it is granted.
+
 ### Rests
 
 `shortRest` and `longRest` in `lib/rules.ts` are draft functions applied with `change()`. `storedActions()` walks every stored place that can hold uses: the character's actions and spells, items, feats, species traits, and class features with their options. It resets those uses according to `resetOn`, `shortRestRegain` and `shortRestFromLevel`.

@@ -285,6 +285,9 @@
           "alwaysPrepared": "boolean",
           "countsAsKnownSpell": "boolean",
           "castOnlyAsRitual": "boolean",
+          // whether the sheet's Actions tab lists it too, the player's choice: never copied from
+          // the entry. Unset: a spell with an attack roll or a cantrip that deals damage
+          "showInActions": "ShowInActions",
           // copied from the entry's data, as schemas/spell.json declares it (all but classes)
           "school": "SpellSchool",
           "activation": "Activation",

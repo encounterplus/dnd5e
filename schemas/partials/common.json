@@ -71,6 +71,8 @@
     "limitedUse": "LimitedUse",
     "minLevel": { "type": "integer", "min": 1, "max": 20 },
     "castWith": "GrantedSpellCast",
+    // whether the sheet's Actions tab lists it too, as a character's own spell's
+    "showInActions": "ShowInActions",
     "upcastCharges": { "type": "integer", "min": 0 },
     "maxLevel": { "type": "integer", "min": 1, "max": 9 },
     "saveDC": { "type": "integer", "min": 0 },

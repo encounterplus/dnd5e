@@ -231,6 +231,14 @@
           "type": "toggle",
           "attribute": "castOnlyAsRitual",
         },
+        // in the sheet's Actions tab too; unset: attack spells and damage cantrips
+        {
+          "title": "Spell.ShowInActions",
+          "type": "picker",
+          "placeholder": "Spell.ShowInActionsAutomatic",
+          "attribute": "showInActions",
+          "attributeType": "ShowInActions",
+        },
       ]
     },
     // casting it without a slot, so many times per rest (Mystic Arcanum: 1 per Long Rest)

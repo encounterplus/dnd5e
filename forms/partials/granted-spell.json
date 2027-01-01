@@ -28,6 +28,14 @@
           "type": "picker",
           "attribute": "castWith",
           "attributeType": "GrantedSpellCast"
+        },
+        // in the sheet's Actions tab too; unset: attack spells and damage cantrips
+        {
+          "title": "Spell.ShowInActions",
+          "type": "picker",
+          "placeholder": "Spell.ShowInActionsAutomatic",
+          "attribute": "showInActions",
+          "attributeType": "ShowInActions"
         }
       ]
     },

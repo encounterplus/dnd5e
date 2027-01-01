@@ -5,6 +5,7 @@
   import { inFeet, label, properties, t, tf } from '../lib/labels'
   import { addBlank } from '../lib/library'
   import { chargeCost, consumesItem, rollAttack, useAction, useSelfHealing, type Effect } from '../lib/rolls'
+  import { spellcasting, type ActionSpell } from '../lib/spellcasting'
   import { attackBonus, d20, damageFormula, healingFormula, itemChargesLeft, itemQuantity, otherRoll, poolOf, rollFormula, saveDC, signed, testDice, testPenalty, usesLeft } from '../lib/rules'
   import { openSection } from '../lib/section.svelte'
   import BreakdownLabel from '../lib/BreakdownLabel.svelte'
@@ -16,6 +17,7 @@
   import RemoveButton from '../lib/RemoveButton.svelte'
   import RollLink from '../lib/RollLink.svelte'
   import ActionForm from './ActionForm.svelte'
+  import ActionSpellRow from './ActionSpell.svelte'
 
   let { character, snapshot }: { character: Character, snapshot: CharacterSnapshot } = $props()
 
@@ -46,6 +48,15 @@
     return usable && !action.restAction && !(pools.has(action) && !action.activation?.unit)
   }
 
+  // the spells used as attacks are (attack spells, damage cantrips, and the ones their form adds):
+  // the spells themselves, after each group's actions
+  const casting = $derived(spellcasting(snapshot))
+  const spells = $derived(casting.actionSpells())
+  const hasSpells = $derived(casting.granted.length > 0 || !!snapshot.model.data.spells?.length)
+
+  /** Whether a group lists what takes this much time: Other, whatever isn't an action of some kind. */
+  const inGroup = (units: string[] | null, unit: string | undefined) => units ? units.includes(unit ?? '') : !['action', 'bonusAction', 'reaction'].includes(unit ?? '')
+
   const groups = $derived([
     { title: t('Monster.Actions'), units: ['action'] },
     { title: t('Monster.BonusActions'), units: ['bonusAction'] },
@@ -55,11 +66,9 @@
     ...group,
     entries: actions
       .map((action) => ({ action, usable: !!(action.limitedUse?.maxUses && action.path && !action.weapon), pool: poolOf(action, actions), charges: chargeCost(action), consumes: consumesItem(action) }))
-      .filter(({ action }) => {
-        const unit = action.activation?.unit
-        return group.units ? group.units.includes(unit) : !['action', 'bonusAction', 'reaction'].includes(unit)
-      })
-  })).filter((group) => group.entries.length))
+      .filter(({ action }) => inGroup(group.units, action.activation?.unit)),
+    spells: spells.filter(({ spell }) => inGroup(group.units, spell.activation?.unit))
+  })).filter((group) => group.entries.length || group.spells.length))
 
   // more uses than this are a number field rather than pips
   const manyUses = 10
@@ -72,6 +81,12 @@
       consumes ? tf('Character.QuantityLeft', { count: itemQuantity(action) }) : ''
     )
   }
+
+  /** What a granted spell's item pays for a cast at its own level. */
+  const spellCost = ({ spell, ownPath }: ActionSpell) => ownPath ? '' : itemCost(spell, chargeCost(spell), consumesItem(spell))
+
+  /** The class a spell of the character's is cast with, when there is more than one. */
+  const casterName = ({ spell }: ActionSpell) => casting.casters.length > 1 ? spell.source || casting.casters[0].name : ''
 
   /** Whether an action's name or source already names the pool it spends (Channel Divinity: Divine Spark). */
   function names(action: any, pool: any): boolean {
@@ -291,6 +306,9 @@
             {/if}
           </tbody>
         {/each}
+        {#each group.spells as entry (entry.key)}
+          <ActionSpellRow {character} {entry} cost={spellCost(entry)} caster={casterName(entry)} />
+        {/each}
       </table>
     </div>
   </section>
@@ -303,4 +321,4 @@
     <p class="empty">{t('Character.NoActions')}</p>
   </section>
 {/each}
-<p class="hint">{t('Character.ActionsHint')}</p>
+<p class="hint">{t('Character.ActionsHint')}{#if hasSpells}{' '}{t('Character.ActionsSpellsHint')}{/if}</p>

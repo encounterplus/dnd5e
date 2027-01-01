@@ -2651,6 +2651,16 @@
       width: 2.9rem;
     }
   }
+
+  /* a spell's Cast among the actions, a little before the pencil, and in line with the others
+     where there is none (a granted spell's) */
+  > :is(.cast, .cast-menu) {
+    margin-right: 0.3rem;
+  }
+
+  &.no-edit {
+    padding-right: 1.5rem;
+  }
 }
 
 /******** 11. Entries: Uses, Forms, Rolls ********/

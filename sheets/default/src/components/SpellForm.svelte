@@ -86,5 +86,7 @@
     {#if spell.limitedUse?.maxUses}
       <EnumField {character} path={`${path}.limitedUse.resetOn`} label={t('Action.ResetOn')} set="limitedUseResetType" />
     {/if}
+    <!-- in the Actions tab too: unset, attack spells and damage cantrips (lib/spellcasting) -->
+    <EnumField {character} path={`${path}.showInActions`} label={t('Spell.ShowInActions')} set="ShowInActions" blank={t('Spell.ShowInActionsAutomatic')} />
   </div>
 </EntryForm>

@@ -126,6 +126,7 @@ They may do arithmetic and use `floor`, `ceil`, `round`, `min`, `max` and `abs`,
 - `charges`, `upcastCharges` and `maxLevel` are the item's charges (Wand of Fireballs).
 - `limitedUse` gives the spell uses of its own (1 per Long Rest).
 - `castWith` restricts casting to `uses` only (Mystic Arcanum) or `slots` only (always-prepared spells).
+- `showInActions` says whether the sheet's Actions tab lists the spell: `always`, `never`, or unset for the default (see [Spells in the Actions tab](character-sheet.md#spells-in-the-actions-tab)).
 - `consumes` means casting uses up the item (Spell Scroll).
 - `minLevel` is the level the spell needs.
 - `saveDC`, `attackBonus` or `ability` are used when the source fixes them. Otherwise the character's spellcasting applies.
@@ -190,7 +191,7 @@ So a Belt of Giant Strength (`upgrade` 21) and a boon's +1 (`add`) give a Streng
 | Defenses | `damageResistances`, `damageImmunities`, `damageVulnerabilities`, `conditionImmunities`, `defensesOther` |
 | Actions | `actions[]`: the character's own actions. The transform adds granted ones |
 | Inventory | `currency` (cp, sp, ep, gp, pp) and `items[]`: a flat list. Container contents point at their container through `parentId` |
-| Spells | `spellSlots.<1–9>` (`available`, `used`), `pactMagic` (`available`, `used`, `level`), `spells[]` (copies with `prepared`, `alwaysPrepared`, `source`, `castOnlyAsRitual`, `limitedUse`) |
+| Spells | `spellSlots.<1–9>` (`available`, `used`), `pactMagic` (`available`, `used`, `level`), `spells[]` (copies with `prepared`, `alwaysPrepared`, `source`, `castOnlyAsRitual`, `showInActions`, `limitedUse`) |
 | Play state | `inspiration`, `exhaustion` (0–6), `deathSaves` (successes, failures), `concentrating`, `concentration` |
 | Story | `player`, `alignment`, `appearance`, `personality` (traits, ideals, bonds, flaws), `backstory`, `allies` |
 | Sheet's look | `sheetColor` (`hue`, `strength` in percent): the character's own color, in place of the class's; `sheetBackground` (`kind`: `portrait` or `picture`, `image`: the picture's address; `tint`: `false` shows it without the sheet's color over it) |

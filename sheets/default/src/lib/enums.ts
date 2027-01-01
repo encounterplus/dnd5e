@@ -5,7 +5,7 @@
 import type {
   Ability, ActivationUnit, AreaEffectShape, Armor, Attack, Condition, D20Mode, Damage, ItemMastery, ItemProperty, ItemRarity, ItemType, Language,
   limitedUseResetType, ProficiencyLevel, SpellComponent, SpellDuration, SpellDurationUnit, SpellLevel, SpellRange, SpellSchool,
-  SheetBackground, Weapon, WeaponProficiency
+  SheetBackground, ShowInActions, Weapon, WeaponProficiency
 } from '../../../../cache/schemas/character'
 
 const keys = <Key extends string | number>(set: Record<Key, true>) => Object.keys(set) as string[]
@@ -59,6 +59,7 @@ export const enums = {
     necromancy: true, transmutation: true
   }),
   SpellRange: keys<SpellRange>({ self: true, touch: true, sight: true, unlimited: true }),
+  ShowInActions: keys<ShowInActions>({ always: true, never: true }),
   SpellComponent: keys<SpellComponent>({ V: true, S: true, M: true }),
   SpellDuration: keys<SpellDuration>({ concentration: true, instantaneous: true, special: true, dispel: true, dispelOrTrigger: true }),
   SpellDurationUnit: keys<SpellDurationUnit>({ round: true, minute: true, hour: true, day: true }),

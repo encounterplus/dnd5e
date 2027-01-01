@@ -7,9 +7,9 @@
   import { addBlank, addFromLibrary, copyKeys } from '../lib/library'
   import { openedRows } from '../lib/opened.svelte'
   import { matches, searchableFrom } from '../lib/search'
-  import { cast, grantedCastOptions, ownCastOptions, spellEffect, type CastOption } from '../lib/casting'
-  import { rollAttack, type Effect } from '../lib/rolls'
-  import { d20, itemQuantity, signed, testDice, testPenalty } from '../lib/rules'
+  import { cast, type CastOption } from '../lib/casting'
+  import { d20, itemQuantity, signed } from '../lib/rules'
+  import { noEffect, noHit, noRange, slotLevels, spellcasting, spellRange } from '../lib/spellcasting'
   import CastButton from '../lib/CastButton.svelte'
   import EditButton from '../lib/EditButton.svelte'
   import ExpandToggle from '../lib/ExpandToggle.svelte'
@@ -21,18 +21,19 @@
   import RemoveButton from '../lib/RemoveButton.svelte'
   import BreakdownLabel from '../lib/BreakdownLabel.svelte'
   import RollLink from '../lib/RollLink.svelte'
+  import SpellHit from '../lib/SpellHit.svelte'
+  import SpellRolls from '../lib/SpellRolls.svelte'
   import SpellForm from './SpellForm.svelte'
 
   let { character, snapshot }: { character: Character, snapshot: CharacterSnapshot } = $props()
 
   const data = $derived(snapshot.model.data)
-  // each casting class's attack and DC (the transform's spellCasters)
-  const casters = $derived<any[]>((snapshot.view.spellCasters as any[]) ?? [])
+  // the casting classes, the slots, and what each spell does and how it's cast (lib/spellcasting)
+  const { casters, granted, penalty, dice, slotData, ownEffect, grantedEffect, castable, ownOptions, grantedOptions } = $derived(spellcasting(snapshot))
 
   // the spells the character's items, species traits, feats and class features grant (the transform's
   // grantedSpells), by source: an item, a trait or a feat of the same name are separate sources; within one by level,
   // cantrips first, then by name, as the character's own
-  const granted = $derived<any[]>((snapshot.view.grantedSpells as any[]) ?? [])
   const grantedBySource = $derived.by(() => {
     const bySource = new Map<string, { source: string, kind: string, spells: any[] }>()
     for (const spell of granted) {
@@ -59,66 +60,13 @@
     }
   }
 
-  // dice by character level, as cantrips scale (the transform's data.cantripDice)
-  const cantripDice = $derived(Number(snapshot.view.data.cantripDice ?? 1) || 1)
-  // what every D20 Test loses to Exhaustion (2024): spell attack rolls included
-  const penalty = $derived(testPenalty(snapshot))
-  // the dice every attack roll adds (Bless)
-  const dice = $derived(testDice(snapshot, 'attack'))
-
-  /** The casting class a spell of the character's is cast with: its source, else the first. */
-  const casterOf = (spell: any) => casters.find((caster) => caster.name === spell.source) ?? casters[0]
-
-  /**
-   * What a spell does at a level: its attack or DC, damage and healing with @{cantripDice} and
-   * @abilityModifier filled in (Fire Bolt at level 5: 2d10; Cure Wounds: 2d8 + Wis). The
-   * character's spells take their class's values, granted spells their own (the transform's).
-   */
-  function ownEffect(spell: any, level = Number(spell.level ?? 0) || 0): Effect {
-    const caster = casterOf(spell)
-    return spellEffect(spell, level, { attack: caster?.spellAttack, dc: caster?.spellDC, abilityModifier: caster?.abilityModifier, cantripDice, penalty, dice })
-  }
-
-  function grantedEffect(spell: any, level = Number(spell.level ?? 0) || 0): Effect {
-    return spellEffect(spell, level, { attack: spell.attackBonus, dc: spell.saveDC, abilityModifier: spell.abilityModifier, cantripDice, penalty, dice })
-  }
-
-  /**
-   * Whether one of the character's spells is ready to cast: a cantrip, a prepared or always
-   * prepared spell, or any spell of a class that doesn't prepare them (none set counts as not
-   * preparing).
-   */
-  const ready = (spell: any) => !Number(spell.level ?? 0) || spell.prepared || spell.alwaysPrepared || !casterOf(spell)?.prepareSpells
-
-  /** An unprepared ritual spell of a class that casts rituals unprepared (a Wizard's Ritual Adept): only as a ritual. */
-  const ritualOnly = (spell: any) => !ready(spell) && !!spell.ritual && !!casterOf(spell)?.ritualCaster
-
-  /** Whether the character can cast one of its spells: ready, or as a ritual only. */
-  const castable = (spell: any) => ready(spell) || ritualOnly(spell)
-
-  const levels = [1, 2, 3, 4, 5, 6, 7, 8, 9]
-
-  // the slots: how many from the view (the transform works them out from the classes, a number
-  // the form stores replaces one), how many are spent from the model, which the pips write
+  // how many slots the classes give (the transform's), which a number the form stores replaces
   const worked = $derived.by<Record<string, number>>(() => {
     const slots = (snapshot.view.data as any)?.spellSlots ?? {}
     const table = (snapshot.view.spellSlotTable as any) ?? {}
-    return { ...Object.fromEntries(levels.map((level) => [level, slots[level]?.worked])), pact: table.pact, pactLevel: table.pactLevel }
+    return { ...Object.fromEntries(slotLevels.map((level) => [level, slots[level]?.worked])), pact: table.pact, pactLevel: table.pactLevel }
   })
-  const slotData = $derived.by(() => {
-    const view = snapshot.view.data as any
-    const spellSlots: Record<string, { available: number, used: number }> = {}
-    for (const level of levels) {
-      spellSlots[level] = { available: Number(view.spellSlots?.[level]?.available ?? 0) || 0, used: data.spellSlots?.[level]?.used ?? 0 }
-    }
-    const pactMagic = {
-      available: Number(view.pactMagic?.available ?? 0) || 0,
-      level: Number(view.pactMagic?.level ?? 0) || undefined,
-      used: data.pactMagic?.used ?? 0
-    }
-    return { ...data, spellSlots, pactMagic }
-  })
-  const slotLevels = $derived(levels.filter((level) => slotData.spellSlots[level].available > 0))
+  const shownSlots = $derived(slotLevels.filter((level) => slotData.spellSlots[level].available > 0))
 
   /**
    * A casting class's cantrips and prepared spells against its table's row at its level (the
@@ -231,16 +179,6 @@
     }
     return list
   }
-
-  function range(spell: any) {
-    if (spell.rangeType) return label('SpellRange', spell.rangeType)
-    if (!spell.range) return '—'
-    return spell.rangeUnits === 'miles' ? `${spell.range} ${t('Common.Miles')}` : inFeet(spell.range)
-  }
-
-  // the cells with only a dash, left out where a row is two lines (sheet.css)
-  const noHit = ({ attack, saveAbility, dc }: Effect) => (attack === null || attack === undefined) && (!saveAbility || dc === undefined || dc === null)
-  const noEffect = ({ damage, extraDamage, healing }: Effect) => !damage && !extraDamage && !healing
 </script>
 
 <!-- an opened spell, the character's or a granted one: what the columns leave out, then its
@@ -252,39 +190,6 @@
     </p>
   {/if}
   {#if spell.descrHTML?.trim()}<Markdown html={spell.descrHTML} />{/if}
-{/snippet}
-
-<!-- a spell's attack roll (its card offers the damage after it) or save DC, at its own level -->
-{#snippet hit(effect: Effect)}
-  {#if effect.attack !== null && effect.attack !== undefined}
-    <RollLink formula={d20(effect.attack, penalty, dice)} label={effect.name} type="attack" {dice} run={() => rollAttack(effect)}>{signed(effect.attack)}</RollLink>
-  {:else if effect.saveAbility && effect.dc !== undefined && effect.dc !== null}
-    {t('Character.SaveDC')} {effect.dc} {label('AbilityAbbr', effect.saveAbility)}
-  {:else}—{/if}
-{/snippet}
-
-<!-- its damage (and the extra part of another type: Ice Storm's cold) and healing rolls at its own
-     level; Cast's card has them at the level cast at -->
-{#snippet effectCell(effect: Effect)}
-  {#if effect.damage}
-    <span class="effect-roll">
-      <RollLink formula={effect.damage} label={tf('Common.NameDamage', { name: effect.name })} type="damage">{effect.damage}</RollLink>
-      {#if effect.damageType}<small>{label('Damage', effect.damageType)}</small>{/if}
-    </span>
-  {/if}
-  {#if effect.extraDamage}
-    <span class="effect-roll">
-      <RollLink formula={effect.extraDamage} label={tf('Common.NameDamage', { name: effect.name })} type="damage">{effect.extraDamage}</RollLink>
-      {#if effect.extraDamageType}<small>{label('Damage', effect.extraDamageType)}</small>{/if}
-    </span>
-  {/if}
-  {#if effect.healing}
-    <span class="effect-roll">
-      <RollLink formula={effect.healing} label={tf('Common.NameHealing', { name: effect.name })} type="heal">{effect.healing}</RollLink>
-      <small>{t('Spell.Healing')}</small>
-    </span>
-  {/if}
-  {#if !effect.damage && !effect.healing}—{/if}
 {/snippet}
 
 <!-- spellcasting: each class's ability, attack and DC; the slots, ticked as spent; the spells by
@@ -334,7 +239,7 @@
   {#if editing}
     <!-- the form's Spell Slots: a number replaces what the classes give, shown when left empty -->
     <div class="slot-editor">
-      {#each levels as level}
+      {#each slotLevels as level}
         <label>
           <span class="label">{ordinal(level)}</span>
           <input type="number" min="0" placeholder={String(worked[level] || '—')} use:EP.field={{ store: character, path: `data.spellSlots.${level}.available` }}>
@@ -349,9 +254,9 @@
         <input type="number" min="1" max="9" placeholder={String(worked.pactLevel || '—')} use:EP.field={{ store: character, path: 'data.pactMagic.level' }}>
       </label>
     </div>
-  {:else if slotLevels.length || slotData.pactMagic.available}
+  {:else if shownSlots.length || slotData.pactMagic.available}
     <div class="slots">
-      {#each slotLevels as level}
+      {#each shownSlots as level}
         {@const slots = slotData.spellSlots[level]}
         <div class="slot-level">
           <span class="label">{ordinal(level)}</span>
@@ -452,12 +357,12 @@
                   </div>
                 </td>
                 <td class:none={!spell.activation?.unit}>{castingTime(spell)}</td>
-                <td class:none={!spell.rangeType && !spell.range}>{range(spell)}</td>
-                <td class:none={noHit(base)}>{@render hit(base)}</td>
-                <td class="spell-effect" class:none={noEffect(base)}>{@render effectCell(base)}</td>
+                <td class:none={noRange(spell)}>{spellRange(spell)}</td>
+                <td class:none={noHit(base)}><SpellHit effect={base} /></td>
+                <td class="spell-effect" class:none={noEffect(base)}><SpellRolls effect={base} />{#if noEffect(base)}—{/if}</td>
                 <td class="narrow">
                   {#if castable(spell)}
-                    <CastButton name={spell.name ?? ''} options={ownCastOptions(spell, slotData, path, ritualOnly(spell))}
+                    <CastButton name={spell.name ?? ''} options={ownOptions(spell, path)}
                       oncast={(option: CastOption) => cast(character, option, ownEffect(spell, option.level))} />
                   {/if}
                 </td>
@@ -533,9 +438,9 @@
                   </div>
                 </td>
                 <td class:none={!spell.activation?.unit}>{castingTime(spell)}</td>
-                <td class:none={!spell.rangeType && !spell.range}>{range(spell)}</td>
-                <td class:none={noHit(base)}>{@render hit(base)}</td>
-                <td class="spell-effect" class:none={noEffect(base)}>{@render effectCell(base)}</td>
+                <td class:none={noRange(spell)}>{spellRange(spell)}</td>
+                <td class:none={noHit(base)}><SpellHit effect={base} /></td>
+                <td class="spell-effect" class:none={noEffect(base)}><SpellRolls effect={base} />{#if noEffect(base)}—{/if}</td>
                 <td class="cost">
                   {#if spell.charges && spell.sourcePath}
                     {@const left = (spell.sourceCharges ?? 0) - (spell.sourceChargesUsed ?? 0)}
@@ -555,7 +460,7 @@
                   {/if}
                 </td>
                 <td class="narrow">
-                  <CastButton name={spell.name ?? ''} options={grantedCastOptions(spell, slotData)}
+                  <CastButton name={spell.name ?? ''} options={grantedOptions(spell)}
                     oncast={(option: CastOption) => cast(character, option, grantedEffect(spell, option.level))} />
                 </td>
                 <!-- a species trait's, a feat's or a class feature's spell can go (Magic Initiate's and Mystic Arcanum's picks); an item's is the item's -->
