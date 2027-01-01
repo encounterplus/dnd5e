@@ -192,6 +192,19 @@
   {#if spell.descrHTML?.trim()}<Markdown html={spell.descrHTML} />{/if}
 {/snippet}
 
+<!-- a level's slots and Pact Magic's, ticked as spent: in the Spellcasting box (every level, for
+     casting at a higher one too) and beside the heading of the level's spells -->
+{#snippet slotPips(level: number)}
+  {@const slots = slotData.spellSlots[level]}
+  <Pips value={slots.used} boxes={slots.available} shape="square" label={levelTitle(level)}
+    onchange={(count) => set(character, `data.spellSlots.${level}.used`, count)} />
+{/snippet}
+
+{#snippet pactPips()}
+  <Pips value={slotData.pactMagic.used} boxes={slotData.pactMagic.available} shape="square" label={t('Character.PactMagic')}
+    onchange={(count) => set(character, 'data.pactMagic.used', count)} />
+{/snippet}
+
 <!-- spellcasting: each class's ability, attack and DC; the slots, ticked as spent; the spells by
      level with what the 2024 sheet's list shows -->
 <section class="box spellcasting">
@@ -257,19 +270,16 @@
   {:else if shownSlots.length || slotData.pactMagic.available}
     <div class="slots">
       {#each shownSlots as level}
-        {@const slots = slotData.spellSlots[level]}
         <div class="slot-level">
           <span class="label">{ordinal(level)}</span>
-          <Pips value={slots.used} boxes={slots.available} shape="square" label={levelTitle(level)}
-            onchange={(count) => set(character, `data.spellSlots.${level}.used`, count)} />
+          {@render slotPips(level)}
         </div>
       {/each}
       {#if slotData.pactMagic.available}
         {@const pact = slotData.pactMagic}
         <div class="slot-level">
           <span class="label">{t('Character.PactMagic')}{pact.level ? ` (${ordinal(pact.level)})` : ''}</span>
-          <Pips value={pact.used} boxes={pact.available} shape="square" label={t('Character.PactMagic')}
-            onchange={(count) => set(character, 'data.pactMagic.used', count)} />
+          {@render pactPips()}
         </div>
       {/if}
     </div>
@@ -304,7 +314,20 @@
         </thead>
         {#each groups as [level, entries] (level)}
           <tbody class="heading">
-            <tr><th colspan="8">{levelTitle(level)}</th></tr>
+            <tr>
+              <th colspan="8">
+                <div class="level-heading">
+                  <span>{levelTitle(level)}</span>
+                  {#if shownSlots.includes(level)}
+                    <span class="heading-slots"><span class="label">{t('Character.Slots')}</span>{@render slotPips(level)}</span>
+                  {/if}
+                  <!-- Pact Magic's are all of one level, the first when none is set (lib/casting) -->
+                  {#if slotData.pactMagic.available && level === (slotData.pactMagic.level ?? 1)}
+                    <span class="heading-slots pact"><span class="label">{t('Character.PactMagic')}</span>{@render pactPips()}</span>
+                  {/if}
+                </div>
+              </th>
+            </tr>
           </tbody>
           {#each entries as { spell, path }, row (rowKey(path))}
             {@const form = isEditing(path)}

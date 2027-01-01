@@ -2421,6 +2421,35 @@
     color: var(--subtitle2-color);
   }
 
+  /* a level's slots at the right of its heading, then Pact Magic's, each with its name */
+  .level-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.2rem 1rem;
+
+    > :first-child {
+      margin-right: auto;
+    }
+
+    /* a phone has no room for both names in every language: beside Pact Magic's, the slots'
+       goes */
+    @media (max-width: 475.98px) {
+      column-gap: 0.7rem;
+
+      &:has(.pact) .heading-slots:not(.pact) .label {
+        display: none;
+      }
+    }
+  }
+
+  .heading-slots {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: normal;
+  }
+
   /* the source's kind beside its name: Item, Feat, Elf */
   .source-kind {
     margin-left: 0.4rem;
